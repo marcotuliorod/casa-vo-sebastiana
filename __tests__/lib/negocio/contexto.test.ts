@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest'
-import { NEGOCIO_CASA_ID, comNegocio, negocioAtualId } from '@/lib/negocio/contexto'
+import { NEGOCIO_CASA_ID, comNegocio, comoOperacaoGeral, negocioAtualId, negocioParaOBanco } from '@/lib/negocio/contexto'
 
 describe('negócio atual', () => {
   afterEach(() => {
@@ -37,5 +37,18 @@ describe('negócio atual', () => {
     ])
     expect(a).toBe('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
     expect(b).toBe('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+  })
+
+  it('algo que só roda quando aguardado (como uma consulta) ainda vê o negócio do trecho', async () => {
+    const preguicoso: PromiseLike<string> = { then: (ok) => Promise.resolve(ok?.(negocioAtualId())) as never }
+    expect(await comNegocio('cccccccc-cccc-4ccc-8ccc-cccccccccccc', () => preguicoso)).toBe(
+      'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+    )
+  })
+
+  it('a operação geral desliga a barreira do banco só dentro do trecho', async () => {
+    expect(negocioParaOBanco()).toBe(NEGOCIO_CASA_ID)
+    expect(await comoOperacaoGeral(async () => negocioParaOBanco())).toBeNull()
+    expect(negocioParaOBanco()).toBe(NEGOCIO_CASA_ID)
   })
 })

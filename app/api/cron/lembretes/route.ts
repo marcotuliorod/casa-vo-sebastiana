@@ -13,7 +13,7 @@ import { amanha } from '@/lib/utils/date'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { apagarClienteComHistorico, idsCadastrosVencidos } from '@/lib/db/clientes'
 import { listarIdsNegociosAtivos } from '@/lib/queries/negocios'
-import { comNegocio, doNegocio, negocioAtualId } from '@/lib/negocio/contexto'
+import { comNegocio, comoOperacaoGeral, doNegocio, negocioAtualId } from '@/lib/negocio/contexto'
 import { timingSafeEqual } from 'node:crypto'
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz'
 import { addHours } from 'date-fns'
@@ -120,12 +120,15 @@ export async function GET(request: NextRequest) {
   let registrosApagados = 0
   try {
     const limite = new Date(agora.getTime() - RETENCAO_REGISTROS_EMAIL_DIAS * 24 * 60 * 60 * 1000)
-    const logs = await db.delete(logsEmail).where(lt(logsEmail.criadoEm, limite)).returning({ id: logsEmail.id })
-    const fila = await db
-      .delete(emailQueue)
-      .where(and(lt(emailQueue.criadoEm, limite), ne(emailQueue.status, 'pendente')))
-      .returning({ id: emailQueue.id })
-    registrosApagados = logs.length + fila.length
+    // Vale para todos os negócios de uma vez: roda sem a barreira de negócio do banco
+    registrosApagados = await comoOperacaoGeral(async () => {
+      const logs = await db.delete(logsEmail).where(lt(logsEmail.criadoEm, limite)).returning({ id: logsEmail.id })
+      const fila = await db
+        .delete(emailQueue)
+        .where(and(lt(emailQueue.criadoEm, limite), ne(emailQueue.status, 'pendente')))
+        .returning({ id: emailQueue.id })
+      return logs.length + fila.length
+    })
   } catch (erro) {
     console.error('[Cron lembretes] Falha na limpeza de registros antigos:', erro instanceof Error ? erro.message : erro)
   }

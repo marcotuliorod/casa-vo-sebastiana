@@ -220,6 +220,14 @@ e os dados que já existiam passaram a ser dela.
   informações (endereço, contato) de cada um nos e-mails.
 - **Unicidades valem dentro do negócio:** telefone do consulente, grade de horários, bloqueios e a
   trava contra dois agendamentos no mesmo horário. Dois negócios podem atender no mesmo horário.
+- **Segunda barreira no banco (RLS):** a migração 0009 liga o Row Level Security do Postgres nas
+  tabelas com `negocio_id`. Toda consulta do sistema (`lib/db/isolamento.ts`) roda numa transação
+  com o papel `app_negocio` e `app.negocio_id` = negócio atual, e esse papel só lê e só grava
+  linhas desse negócio. Se um filtro for esquecido no código, o banco barra. Sem negócio definido,
+  nada aparece.
+- **Operação geral:** manutenção que vale para todos os negócios de uma vez (hoje, só apagar
+  registros de e-mail antigos no cron) roda dentro de `comoOperacaoGeral(...)`, sem a barreira.
+  Use só para isso.
 - `__tests__/db/isolamento-negocios.integration.test.ts` cria um segundo negócio e confere que
   nenhum dado de um aparece no outro.
 
