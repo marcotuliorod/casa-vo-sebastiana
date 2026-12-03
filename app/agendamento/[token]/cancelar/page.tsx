@@ -2,7 +2,8 @@
 
 import { use, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
+import { useCaminho } from '@/components/negocio/PrefixoNegocio'
+import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { Logo } from '@/components/shared/Logo'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -17,6 +18,7 @@ interface Props {
 export default function CancelarPage({ params }: Props) {
   const { token } = use(params)
   const router = useRouter()
+  const caminho = useCaminho()
   const [erro, setErro] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
   const [cancelado, setCancelado] = useState(false)
@@ -28,7 +30,7 @@ export default function CancelarPage({ params }: Props) {
         setErro(resultado.erro)
       } else {
         setCancelado(true)
-        setTimeout(() => router.push(`/agendamento/${token}`), 2000)
+        setTimeout(() => router.push(caminho(`/agendamento/${token}`)), 2000)
       }
     })
   }

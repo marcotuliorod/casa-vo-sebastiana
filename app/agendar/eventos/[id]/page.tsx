@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
+import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { CalendarRange } from 'lucide-react'
 import { getEvento, getOcorrenciasEvento } from '@/lib/queries/eventos'
 import { TextoFormatado } from '@/components/shared/TextoFormatado'

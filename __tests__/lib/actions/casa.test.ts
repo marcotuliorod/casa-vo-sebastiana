@@ -53,7 +53,7 @@ describe('salvarInfoCasa', () => {
     expect(await salvarInfoCasa(null, form())).toEqual({ ok: true })
     expect(values).toHaveBeenCalledWith(
       expect.objectContaining({
-        negocioId: NEGOCIO_CASA_ID,
+        negocioId: expect.anything(), // o negócio da consulta, decidido no banco (negocioDaConsulta)
         endereco: 'Rua das Flores, 10 — Centro',
         emailContato: 'contato@casa.org',
         politicaCancelamento: null,

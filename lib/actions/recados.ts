@@ -6,7 +6,7 @@ import { and, eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { recados } from '@/lib/db/schema'
 import { verificarAdmin } from '@/lib/auth/admin'
-import { doNegocio, negocioAtualId } from '@/lib/negocio/contexto'
+import { doNegocio, negocioDaConsulta } from '@/lib/negocio/contexto'
 
 const schemaRecado = z.object({
   titulo:    z.string().min(2, 'Título muito curto').max(100, 'Título muito longo'),
@@ -43,7 +43,7 @@ export async function criarRecado(
   }
 
   try {
-    await db.insert(recados).values({ ...parsed.data, negocioId: negocioAtualId() })
+    await db.insert(recados).values({ ...parsed.data, negocioId: negocioDaConsulta() })
   } catch {
     return { erro: 'Erro ao criar recado. Tente novamente.' }
   }

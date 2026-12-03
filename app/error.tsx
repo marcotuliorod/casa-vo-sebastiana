@@ -2,7 +2,7 @@
 
 // Erro inesperado numa página: mensagem em português e caminho de volta.
 import { useEffect } from 'react'
-import Link from 'next/link'
+import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { Logo } from '@/components/shared/Logo'
 import { RodapePublico } from '@/components/shared/RodapePublico'
 

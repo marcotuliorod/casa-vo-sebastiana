@@ -27,7 +27,8 @@ import { LIMITES, MENSAGEM_LIMITE, MENSAGEM_LIMITE_EMAIL, consumirLimite, ipDaRe
 import { MENSAGEM_ISCA, campoIscaPreenchido } from '@/lib/isca'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { MENSAGEM_CONSENTIMENTO, MENSAGEM_TELEFONE_DE_OUTRO_CADASTRO } from '@/lib/consentimento'
-import { doNegocio, negocioAtualId } from '@/lib/negocio/contexto'
+import { doNegocio, negocioDaConsulta } from '@/lib/negocio/contexto'
+import { caminhoDoNegocio, urlDoNegocio } from '@/lib/negocio/atual'
 
 // Campos do consulente, comuns ao agendamento e à inscrição em evento
 const campoNome = z
@@ -95,7 +96,7 @@ export async function criarAgendamento(
 
   const { data, hora_inicio, hora_fim, nome, telefone, email, notas } = resultado.data
   const telefoneNormalizado = normalizarTelefone(telefone)
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
+  const baseUrl = await urlDoNegocio()
 
   const erroData = erroDeData(data, hora_inicio)
   if (erroData) return { erro: erroData }
@@ -176,7 +177,7 @@ export async function criarAgendamento(
     ;[agendamento] = await db
       .insert(agendamentos)
       .values({
-        negocioId: negocioAtualId(),
+        negocioId: negocioDaConsulta(),
         clienteId: cliente.id,
         dataAgendada: data,
         horaInicio: hora_inicio,
@@ -228,7 +229,7 @@ export async function criarAgendamento(
   })
 
   // 5. Redirecionar para a página de confirmação
-  redirect(`/agendamento/${agendamento.tokenPublico}`)
+  redirect(await caminhoDoNegocio(`/agendamento/${agendamento.tokenPublico}`))
 }
 
 // ─── Inscrição em Evento ──────────────────────────────────────
@@ -262,7 +263,7 @@ export async function inscreverEmEvento(
 
   const { evento_id, data, nome, telefone, email, notas } = resultado.data
   const telefoneNormalizado = normalizarTelefone(telefone)
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
+  const baseUrl = await urlDoNegocio()
 
   if (!consumirLimite(`evento:${await ipDaRequisicao()}`, LIMITES.eventoPorIp)) {
     return { erro: MENSAGEM_LIMITE }
@@ -312,7 +313,7 @@ export async function inscreverEmEvento(
       const [novo] = await tx
         .insert(agendamentos)
         .values({
-          negocioId: negocioAtualId(),
+          negocioId: negocioDaConsulta(),
           clienteId: cliente.id,
           eventoId: evento_id,
           dataAgendada: data,
@@ -368,12 +369,12 @@ export async function inscreverEmEvento(
     tipo: 'admin',
   })
 
-  redirect(`/agendamento/${agendamento.tokenPublico}`)
+  redirect(await caminhoDoNegocio(`/agendamento/${agendamento.tokenPublico}`))
 }
 
 // ─── Cancelar agendamento pelo token público ──────────────────
 export async function cancelarAgendamento(token: string): Promise<{ erro?: string }> {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
+  const baseUrl = await urlDoNegocio()
 
   // Buscar o agendamento
   const agendamento = await db.query.agendamentos.findFirst({

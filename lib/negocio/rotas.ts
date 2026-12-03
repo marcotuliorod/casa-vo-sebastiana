@@ -1,0 +1,55 @@
+// Endereço de cada negócio: agenda.mtrm.tech/<slug-do-negócio>/...
+//
+// O proxy.ts reconhece o slug no começo do caminho, tira-o do caminho (as páginas
+// continuam em /agendar, /agendamento/..., etc.) e passa o slug adiante no
+// cabeçalho CABECALHO_NEGOCIO. Sem slug, vale o negócio padrão do servidor (a Casa),
+// então os endereços de hoje continuam funcionando.
+//
+// Este arquivo não pode importar nada do banco: o proxy roda antes de tudo.
+
+export const CABECALHO_NEGOCIO = 'x-negocio-slug'
+
+/** Páginas públicas que existem dentro do endereço de cada negócio. */
+export const ROTAS_PUBLICAS = ['agendar', 'agendamento', 'historico', 'mediuns', 'privacidade'] as const
+
+/** Primeiros trechos de caminho que nunca são slug de negócio. */
+export const SLUGS_RESERVADOS: ReadonlySet<string> = new Set([
+  ...ROTAS_PUBLICAS,
+  'admin',
+  'auth',
+  'api',
+  'painel',
+  'cadastro',
+  'entrar',
+  'planos',
+  'precos',
+  'ajuda',
+  'suporte',
+  'termos',
+  'blog',
+  'www',
+  'static',
+  'public',
+])
+
+const FORMATO_SLUG = /^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$/
+
+/** Slug com formato válido e fora da lista de reservados. */
+export function slugValido(slug: string): boolean {
+  return FORMATO_SLUG.test(slug) && !SLUGS_RESERVADOS.has(slug)
+}
+
+/**
+ * Separa o negócio do caminho: "/estudio-luz/agendar/2026-12-10" vira
+ * { slug: "estudio-luz", caminho: "/agendar/2026-12-10" }.
+ * Devolve null quando o caminho não começa com um slug (endereços sem negócio,
+ * arquivos como /icon.png) ou quando aponta para algo que não é página pública
+ * do negócio (ex.: /estudio-luz/admin), que então dá "página não encontrada".
+ */
+export function separarNegocio(pathname: string): { slug: string; caminho: string } | null {
+  const [, primeiro = '', segundo = '', ...resto] = pathname.split('/')
+  if (!slugValido(primeiro)) return null
+  if (segundo && !(ROTAS_PUBLICAS as readonly string[]).includes(segundo)) return null
+  const caminho = segundo ? `/${[segundo, ...resto].join('/')}` : '/'
+  return { slug: primeiro, caminho }
+}

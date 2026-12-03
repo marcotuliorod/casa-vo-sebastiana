@@ -300,7 +300,7 @@ describe('atualizarStatusAgendamento', () => {
     })
 
     const itemFilaEsperado = {
-      negocioId: NEGOCIO_CASA_ID,
+      negocioId: expect.anything(), // o negócio da consulta, decidido no banco (negocioDaConsulta)
       agendamentoId: 'ag-1',
       destinatarios: 'pedro@exemplo.com',
       assunto: 'assunto-cancelamento',
@@ -675,7 +675,7 @@ describe('atribuirMedium', () => {
     expect(resultado).toEqual({})
     expect(valoresInseridos.get(emailQueue)).toEqual([
       {
-        negocioId: NEGOCIO_CASA_ID,
+        negocioId: expect.anything(), // o negócio da consulta, decidido no banco (negocioDaConsulta)
         agendamentoId: 'ag-1',
         destinatarios: 'joao@exemplo.com',
         assunto: 'assunto-medium',

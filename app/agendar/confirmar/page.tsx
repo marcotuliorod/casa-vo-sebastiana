@@ -1,12 +1,13 @@
 // Passo 3: Preencher dados e confirmar
 import { notFound, redirect } from 'next/navigation'
-import Link from 'next/link'
+import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { ProgressSteps } from '@/components/booking/ProgressSteps'
 import { BookingForm } from '@/components/booking/BookingForm'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft } from 'lucide-react'
 import { formatarDataExtenso, ehDataPassada } from '@/lib/utils/date'
 import { verificarSlotEspecifico } from '@/lib/queries/availability'
+import { caminhoDoNegocio } from '@/lib/negocio/atual'
 
 interface Props {
   searchParams: Promise<{
@@ -31,7 +32,7 @@ export default async function ConfirmarPage({ searchParams }: Props) {
   if (!/^\d{2}:\d{2}$/.test(hora_inicio)) notFound()
 
   // US-15: redirecionar se data passada (não exibir formulário para datas inválidas)
-  if (ehDataPassada(data)) redirect('/agendar')
+  if (ehDataPassada(data)) redirect(await caminhoDoNegocio('/agendar'))
 
   // US-09: verificar se o slot ainda está disponível (RES-01: 1 query em vez de 3)
   const slotDisponivel = await verificarSlotEspecifico(data, hora_inicio, hora_fim)

@@ -2,7 +2,7 @@
 // coletado, para quê, quem acessa, envio ao exterior, prazos, segurança, incidentes,
 // menores e direitos. Revisada a partir de um parecer (IA) em 25/11/2026; ao mudar o
 // texto, atualize VERSAO_TEXTOS_LGPD e DATA_TEXTOS_LGPD em lib/consentimento.ts.
-import Link from 'next/link'
+import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { format, parseISO } from 'date-fns'
 import { Logo } from '@/components/shared/Logo'
 import { RodapePublico } from '@/components/shared/RodapePublico'

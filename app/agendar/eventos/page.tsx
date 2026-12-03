@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { CalendarRange, ChevronRight, Users } from 'lucide-react'
 import { listarEventosAtivos, getOcorrenciasEvento } from '@/lib/queries/eventos'
 import { removerFormatacao } from '@/lib/utils/texto-formatado'

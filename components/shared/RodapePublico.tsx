@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { cn } from '@/lib/utils/cn'
 
 /** Rodapé das páginas públicas: nome da Casa e link para a Política de Privacidade. */

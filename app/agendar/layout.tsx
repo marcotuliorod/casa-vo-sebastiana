@@ -1,7 +1,10 @@
 import { RodapePublico } from '@/components/shared/RodapePublico'
 import { Logo } from '@/components/shared/Logo'
+import { negocioAtual } from '@/lib/negocio/atual'
 
-export default function AgendarLayout({ children }: { children: React.ReactNode }) {
+export default async function AgendarLayout({ children }: { children: React.ReactNode }) {
+  // Endereço de negócio que não existe: página não encontrada
+  await negocioAtual()
   return (
     <div className="min-h-screen bg-gradient-to-b from-brand-light via-background to-background">
       {/* Header */}

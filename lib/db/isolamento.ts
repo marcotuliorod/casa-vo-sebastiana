@@ -26,20 +26,28 @@ async function preparar(tx: Transacao, negocioId: string) {
  * Devolve a mesma conexão, mas com a barreira de negócio em cada consulta.
  * `negocioDaConsulta` diz o negócio a impor, ou `null` para seguir sem barreira.
  */
-export function comIsolamentoPorNegocio(client: Sql, negocioDaConsulta: () => string | null): Sql {
+export function comIsolamentoPorNegocio(
+  client: Sql,
+  negocioDaConsulta: () => Promise<string | null>
+): Sql {
   return new Proxy(client, {
     get(alvo, prop, receptor) {
       if (prop === 'unsafe') {
         return (...args: Parameters<Sql['unsafe']>) => {
-          const negocioId = negocioDaConsulta()
-          if (negocioId === null) return alvo.unsafe(...args)
-          // O Drizzle usa `await client.unsafe(...)` ou `client.unsafe(...).values()`
-          const rodar = (comoValores: boolean) =>
-            alvo.begin(async (tx) => {
+          // O Drizzle usa `await client.unsafe(...)` ou `client.unsafe(...).values()`;
+          // a consulta só roda (e o negócio só é decidido) quando aguardada.
+          const rodar = async (comoValores: boolean) => {
+            const negocioId = await negocioDaConsulta()
+            if (negocioId === null) {
+              const consulta = alvo.unsafe(...args)
+              return comoValores ? await consulta.values() : await consulta
+            }
+            return alvo.begin(async (tx) => {
               await preparar(tx, negocioId)
               const consulta = tx.unsafe(...args)
               return comoValores ? await consulta.values() : await consulta
             })
+          }
           return {
             then: <A, B>(ok?: (v: unknown) => A, falha?: (e: unknown) => B) => rodar(false).then(ok, falha),
             values: () => rodar(true),
@@ -47,8 +55,8 @@ export function comIsolamentoPorNegocio(client: Sql, negocioDaConsulta: () => st
         }
       }
       if (prop === 'begin') {
-        return (...args: unknown[]) => {
-          const negocioId = negocioDaConsulta()
+        return async (...args: unknown[]) => {
+          const negocioId = await negocioDaConsulta()
           const begin = alvo.begin.bind(alvo) as (...a: unknown[]) => Promise<unknown>
           if (negocioId === null) return begin(...args)
           const fn = args.pop() as (tx: Transacao) => unknown

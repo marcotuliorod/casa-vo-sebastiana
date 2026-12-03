@@ -27,7 +27,9 @@ describe.skipIf(!DATABASE_URL)('salvarCliente — integração com Postgres real
   const marcador = `TESTE_CLI_${Date.now()}_`
 
   beforeAll(() => {
-    client = postgres(DATABASE_URL!)
+    // As funções recebem a conexão pronta; no sistema ela já vem com o negócio
+    // definido (lib/db/isolamento.ts). Aqui, a conexão nasce com a Casa.
+    client = postgres(DATABASE_URL!, { connection: { 'app.negocio_id': NEGOCIO_CASA_ID } })
     db = drizzle(client, { schema })
   })
 

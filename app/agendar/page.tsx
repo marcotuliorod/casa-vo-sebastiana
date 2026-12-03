@@ -1,5 +1,5 @@
 // Passo 1: Escolha a data
-import Link from 'next/link'
+import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { CalendarRange, ChevronRight } from 'lucide-react'
 import { ProgressSteps } from '@/components/booking/ProgressSteps'
 import { CalendarioAgendamento } from './CalendarioAgendamento'

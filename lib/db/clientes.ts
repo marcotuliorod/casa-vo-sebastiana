@@ -7,7 +7,7 @@ import { subYears } from 'date-fns'
 import type { db } from '@/lib/db'
 import { agendamentos, clientes, emailQueue } from '@/lib/db/schema'
 import { RETENCAO_CADASTRO_ANOS, VERSAO_TEXTOS_LGPD } from '@/lib/consentimento'
-import { doNegocio, negocioAtualId } from '@/lib/negocio/contexto'
+import { doNegocio, negocioDaConsulta } from '@/lib/negocio/contexto'
 
 type ExecutorInsert = Pick<typeof db, 'insert'>
 type ExecutorSelect = Pick<typeof db, 'select'>
@@ -56,7 +56,7 @@ export function salvarCliente(
     .insert(clientes)
     .values({
       ...dados,
-      negocioId: negocioAtualId(),
+      negocioId: negocioDaConsulta(),
       consentimentoEm: new Date(),
       consentimentoVersao: VERSAO_TEXTOS_LGPD,
     })
@@ -102,7 +102,7 @@ export async function idsCadastrosVencidos(executor: Pick<typeof db, 'execute'>,
   const linhas = await executor.execute<{ id: string }>(sql`
     SELECT c.id FROM ${clientes} c
     LEFT JOIN ${agendamentos} a ON a.cliente_id = c.id
-    WHERE c.negocio_id = ${negocioAtualId()}
+    WHERE c.negocio_id = ${negocioDaConsulta()}
     GROUP BY c.id
     HAVING COALESCE(MAX(a.data_agendada), (c.criado_em AT TIME ZONE 'America/Sao_Paulo')::date) < ${corte}::date
     LIMIT ${limite}

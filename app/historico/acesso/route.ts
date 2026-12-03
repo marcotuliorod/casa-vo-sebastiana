@@ -4,22 +4,25 @@
 
 import { NextResponse, type NextRequest } from 'next/server'
 import { COOKIE_HISTORICO, verificarTokenHistorico } from '@/lib/historico/token'
+import { caminhoDoNegocio } from '@/lib/negocio/atual'
 
 export async function GET(req: NextRequest) {
   const base = process.env.NEXT_PUBLIC_BASE_URL ?? req.url
   const token = req.nextUrl.searchParams.get('t')
   const valido = verificarTokenHistorico(token)
+  // Dentro do endereço do negócio de quem abriu o link (/<slug>/historico)
+  const historico = await caminhoDoNegocio('/historico')
 
   if (!valido) {
-    return NextResponse.redirect(new URL('/historico?link=invalido', base))
+    return NextResponse.redirect(new URL(`${historico}?link=invalido`, base))
   }
 
-  const resposta = NextResponse.redirect(new URL('/historico', base))
+  const resposta = NextResponse.redirect(new URL(historico, base))
   resposta.cookies.set(COOKIE_HISTORICO, token!, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
-    path: '/historico',
+    path: historico,
     expires: new Date(valido.expiraEm),
   })
   // O token não deve ir para a página seguinte via Referer

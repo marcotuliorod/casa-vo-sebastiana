@@ -7,7 +7,7 @@ vi.mock('@/lib/queries/casa', async (importOriginal) => {
   const real = await importOriginal<typeof import('@/lib/queries/casa')>()
   return { ...real, getInfoCasa: vi.fn(async () => real.INFO_CASA_VAZIA) }
 })
-vi.mock('next/navigation', () => ({ redirect: vi.fn() }))
+vi.mock('next/navigation', () => ({ redirect: vi.fn(), notFound: vi.fn(), unstable_rethrow: vi.fn() }))
 // A gravação do cadastro é a real; a consulta de conflito de telefone é controlada pelo teste
 const telefoneDeOutroCadastro = vi.fn(async () => false)
 vi.mock('@/lib/db/clientes', async (importOriginal) => ({
@@ -124,7 +124,7 @@ function enviosPara(quem: 'admin' | 'consulente') {
 
 function itemFila(nome: string, extra: { agendamentoId: string | null; destinatarios: string; tipo: string }) {
   return {
-    negocioId: NEGOCIO_CASA_ID,
+    negocioId: expect.anything(), // o negócio da consulta, decidido no banco (negocioDaConsulta)
     ...extra,
     assunto: `assunto-${nome}`,
     texto: `texto-${nome}`,

@@ -5,7 +5,7 @@ import { cache } from 'react'
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { configuracoesCasa } from '@/lib/db/schema'
-import { negocioAtualId } from '@/lib/negocio/contexto'
+import { negocioAtual } from '@/lib/negocio/atual'
 
 export interface InfoCasa {
   endereco: string | null
@@ -34,8 +34,8 @@ export const INFO_CASA_VAZIA: InfoCasa = {
  * Informações do negócio atual. Uma consulta por requisição e por negócio; se o
  * banco falhar, segue sem as informações (o site não cai).
  */
-export function getInfoCasa(): Promise<InfoCasa> {
-  return infoDoNegocio(negocioAtualId())
+export async function getInfoCasa(): Promise<InfoCasa> {
+  return infoDoNegocio(await negocioAtual())
 }
 
 const infoDoNegocio = cache(async (negocioId: string): Promise<InfoCasa> => {

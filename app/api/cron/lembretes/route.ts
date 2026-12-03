@@ -13,7 +13,8 @@ import { amanha } from '@/lib/utils/date'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { apagarClienteComHistorico, idsCadastrosVencidos } from '@/lib/db/clientes'
 import { listarIdsNegociosAtivos } from '@/lib/queries/negocios'
-import { comNegocio, comoOperacaoGeral, doNegocio, negocioAtualId } from '@/lib/negocio/contexto'
+import { comNegocio, comoOperacaoGeral, doNegocio, negocioDaConsulta } from '@/lib/negocio/contexto'
+import { urlDoNegocio } from '@/lib/negocio/atual'
 import { timingSafeEqual } from 'node:crypto'
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz'
 import { addHours } from 'date-fns'
@@ -36,7 +37,7 @@ async function enviarLembrete(agendamentoId: string, para: string, email: EmailM
   }
 
   await db.insert(logsEmail).values({
-    negocioId: negocioAtualId(),
+    negocioId: negocioDaConsulta(),
     agendamentoId,
     evento: 'lembrete_24h',
     paraEmail: para,
@@ -85,7 +86,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ erro: 'Não autorizado' }, { status: 401 })
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
   const dataAmanha = amanha()
   const agoraCron = new Date()
 
@@ -106,7 +106,7 @@ export async function GET(request: NextRequest) {
   try {
     for (const negocioId of await listarIdsNegociosAtivos()) {
       const parcial = await comNegocio(negocioId, () =>
-        processarNegocio({ baseUrl, dataAmanha, emailDisponivel, rodarLembretesHorario })
+        processarNegocio({ dataAmanha, emailDisponivel, rodarLembretesHorario })
       )
       somar(total, parcial)
     }
@@ -192,16 +192,16 @@ function somar(total: Contagem, parcial: Contagem) {
 
 /** Lembretes, fila de reenvio e limpeza de cadastros do negócio atual (comNegocio). */
 async function processarNegocio({
-  baseUrl,
   dataAmanha,
   emailDisponivel,
   rodarLembretesHorario,
 }: {
-  baseUrl: string
   dataAmanha: string
   emailDisponivel: boolean
   rodarLembretesHorario: boolean
 }): Promise<Contagem> {
+  // Links dos e-mails no endereço do próprio negócio
+  const baseUrl = await urlDoNegocio()
   const infoCasa = await getInfoCasa()
 
   // Buscar agendamentos confirmados de amanhã sem lembrete enviado (erro aqui vira 500)
@@ -356,7 +356,7 @@ async function processarNegocio({
     const eventoLog = eventoLogDoTipo(item.tipo)
     if (item.agendamentoId && eventoLog) {
       await db.insert(logsEmail).values({
-        negocioId: negocioAtualId(),
+        negocioId: negocioDaConsulta(),
         agendamentoId: item.agendamentoId,
         evento: eventoLog,
         paraEmail: item.destinatarios,

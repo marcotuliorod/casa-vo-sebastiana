@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { configuracoesCasa } from '@/lib/db/schema'
-import { negocioAtualId } from '@/lib/negocio/contexto'
+import { negocioDaConsulta } from '@/lib/negocio/contexto'
 import { getAdminUser, verificarAdmin } from '@/lib/auth/admin'
 import { mensagemErro } from '@/lib/db/errors'
 import { emailConfigurado, enviarEmail } from '@/lib/email/cliente'
@@ -72,7 +72,7 @@ export async function salvarInfoCasa(_estado: EstadoFormCasa, formData: FormData
   try {
     await db
       .insert(configuracoesCasa)
-      .values({ negocioId: negocioAtualId(), ...valores })
+      .values({ negocioId: negocioDaConsulta(), ...valores })
       .onConflictDoUpdate({ target: configuracoesCasa.negocioId, set: valores })
   } catch (erro) {
     return { erro: mensagemErro(erro) }
