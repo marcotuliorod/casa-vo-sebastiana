@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 
 // ─── Mocks globais ─────────────────────────────────────────────────────────────
 
@@ -299,6 +300,7 @@ describe('atualizarStatusAgendamento', () => {
     })
 
     const itemFilaEsperado = {
+      negocioId: NEGOCIO_CASA_ID,
       agendamentoId: 'ag-1',
       destinatarios: 'pedro@exemplo.com',
       assunto: 'assunto-cancelamento',
@@ -673,6 +675,7 @@ describe('atribuirMedium', () => {
     expect(resultado).toEqual({})
     expect(valoresInseridos.get(emailQueue)).toEqual([
       {
+        negocioId: NEGOCIO_CASA_ID,
         agendamentoId: 'ag-1',
         destinatarios: 'joao@exemplo.com',
         assunto: 'assunto-medium',

@@ -20,13 +20,14 @@ import { listaDeEmails } from '@/lib/email/cliente'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { apagarClienteComHistorico } from '@/lib/db/clientes'
 import type { AppointmentStatus } from '@/types/database'
+import { doNegocio, negocioAtualId } from '@/lib/negocio/contexto'
 
 const BASE_URL_PADRAO = 'http://localhost:3000'
 
 /** Dados do agendamento usados nos e-mails ao consulente. */
 async function buscarParaEmail(id: string) {
   return db.query.agendamentos.findFirst({
-    where: eq(agendamentos.id, id),
+    where: and(doNegocio(agendamentos), eq(agendamentos.id, id)),
     with: { cliente: true, evento: { columns: { titulo: true } } },
   })
 }
@@ -54,7 +55,7 @@ export async function atualizarStatusAgendamento(
         status: novoStatus,
         ...(novoStatus === 'cancelado' ? { motivoCancelamento: motivoLimpo } : {}),
       })
-      .where(eq(agendamentos.id, id))
+      .where(and(doNegocio(agendamentos), eq(agendamentos.id, id)))
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
@@ -124,6 +125,7 @@ export async function bloquearData(
 
   try {
     await db.insert(datasBloqueadas).values({
+      negocioId: negocioAtualId(),
       dataBloqueada: data,
       horaInicio: hora_inicio || null,
       horaFim: hora_fim || null,
@@ -146,7 +148,7 @@ export async function desbloquearData(id: string): Promise<{ erro?: string }> {
   if (erroAuth) return { erro: erroAuth }
 
   try {
-    await db.delete(datasBloqueadas).where(eq(datasBloqueadas.id, id))
+    await db.delete(datasBloqueadas).where(and(doNegocio(datasBloqueadas), eq(datasBloqueadas.id, id)))
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
@@ -174,7 +176,7 @@ export async function atualizarGradeHorarios(
   if (horarios.length === 0) {
     // Remover todos os slots do dia
     try {
-      await db.delete(gradeHorarios).where(eq(gradeHorarios.diaSemana, diaSemana))
+      await db.delete(gradeHorarios).where(and(doNegocio(gradeHorarios), eq(gradeHorarios.diaSemana, diaSemana)))
     } catch (erro) {
       return { erro: mensagemErro(erro) }
     }
@@ -185,6 +187,7 @@ export async function atualizarGradeHorarios(
         .insert(gradeHorarios)
         .values(
           horarios.map((h) => ({
+            negocioId: negocioAtualId(),
             diaSemana,
             horaInicio: h.hora_inicio,
             horaFim: h.hora_fim,
@@ -192,7 +195,7 @@ export async function atualizarGradeHorarios(
           }))
         )
         .onConflictDoUpdate({
-          target: [gradeHorarios.diaSemana, gradeHorarios.horaInicio],
+          target: [gradeHorarios.negocioId, gradeHorarios.diaSemana, gradeHorarios.horaInicio],
           set: { horaFim: sql`excluded.hora_fim`, ativo: sql`excluded.ativo` },
         })
     } catch (erro) {
@@ -204,7 +207,7 @@ export async function atualizarGradeHorarios(
     try {
       await db
         .delete(gradeHorarios)
-        .where(and(eq(gradeHorarios.diaSemana, diaSemana), notInArray(gradeHorarios.horaInicio, horasNovas)))
+        .where(and(doNegocio(gradeHorarios), eq(gradeHorarios.diaSemana, diaSemana), notInArray(gradeHorarios.horaInicio, horasNovas)))
     } catch (erro) {
       return { erro: mensagemErro(erro) }
     }
@@ -221,7 +224,7 @@ export async function toggleHorarioGrade(id: string, ativo: boolean): Promise<{ 
   if (erroAuth) return { erro: erroAuth }
 
   try {
-    await db.update(gradeHorarios).set({ ativo }).where(eq(gradeHorarios.id, id))
+    await db.update(gradeHorarios).set({ ativo }).where(and(doNegocio(gradeHorarios), eq(gradeHorarios.id, id)))
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
@@ -243,9 +246,9 @@ export async function ativarNovoSlot(
   try {
     await db
       .insert(gradeHorarios)
-      .values({ diaSemana, horaInicio, horaFim, ativo: true })
+      .values({ negocioId: negocioAtualId(), diaSemana, horaInicio, horaFim, ativo: true })
       .onConflictDoUpdate({
-        target: [gradeHorarios.diaSemana, gradeHorarios.horaInicio],
+        target: [gradeHorarios.negocioId, gradeHorarios.diaSemana, gradeHorarios.horaInicio],
         set: { horaFim, ativo: true },
       })
   } catch (erro) {
@@ -284,6 +287,7 @@ export async function criarMedium(
 
   try {
     await db.insert(mediuns).values({
+      negocioId: negocioAtualId(),
       nome,
       especialidade: especialidade || null,
       telefone: telefone || null,
@@ -302,7 +306,7 @@ export async function toggleMediumAtivo(id: string, ativo: boolean): Promise<{ e
   if (erroAuth) return { erro: erroAuth }
 
   try {
-    await db.update(mediuns).set({ ativo }).where(eq(mediuns.id, id))
+    await db.update(mediuns).set({ ativo }).where(and(doNegocio(mediuns), eq(mediuns.id, id)))
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
@@ -322,7 +326,7 @@ export async function atribuirMedium(
     await db
       .update(agendamentos)
       .set({ mediumId: mediumId || null })
-      .where(eq(agendamentos.id, agendamentoId))
+      .where(and(doNegocio(agendamentos), eq(agendamentos.id, agendamentoId)))
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
@@ -333,10 +337,10 @@ export async function atribuirMedium(
     try {
       const [ag, medium] = await Promise.all([
         db.query.agendamentos.findFirst({
-          where: eq(agendamentos.id, agendamentoId),
+          where: and(doNegocio(agendamentos), eq(agendamentos.id, agendamentoId)),
           with: { cliente: true },
         }),
-        db.query.mediuns.findFirst({ where: eq(mediuns.id, mediumId) }),
+        db.query.mediuns.findFirst({ where: and(doNegocio(mediuns), eq(mediuns.id, mediumId)) }),
       ])
 
       if (ag && medium?.email) {
@@ -431,6 +435,7 @@ export async function criarEvento(
 
   try {
     await db.insert(eventos).values({
+      negocioId: negocioAtualId(),
       titulo,
       descricao: descricao || null,
       dataInicio: data_inicio,
@@ -488,7 +493,7 @@ export async function editarEvento(
         dataFimRecorrencia: data_fim_recorrencia || null,
         lembreteHoras: lembrete_horas,
       })
-      .where(eq(eventos.id, id))
+      .where(and(doNegocio(eventos), eq(eventos.id, id)))
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
@@ -506,7 +511,7 @@ export async function toggleEventoAtivo(
   if (erroAuth) return { erro: erroAuth }
 
   try {
-    await db.update(eventos).set({ ativo }).where(eq(eventos.id, id))
+    await db.update(eventos).set({ ativo }).where(and(doNegocio(eventos), eq(eventos.id, id)))
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
@@ -524,7 +529,7 @@ export async function excluirEvento(id: string): Promise<{ erro?: string }> {
   const [{ value: totalAtivos }] = await db
     .select({ value: count() })
     .from(agendamentos)
-    .where(and(eq(agendamentos.eventoId, id), inArray(agendamentos.status, ['pendente', 'confirmado'])))
+    .where(and(doNegocio(agendamentos), eq(agendamentos.eventoId, id), inArray(agendamentos.status, ['pendente', 'confirmado'])))
 
   if (totalAtivos > 0) {
     return { erro: `Não é possível excluir: há ${totalAtivos} inscrição(ões) ativa(s) neste evento. Cancele-as primeiro.` }
@@ -532,8 +537,8 @@ export async function excluirEvento(id: string): Promise<{ erro?: string }> {
 
   try {
     // Remove agendamentos históricos (cancelados/realizados) antes de deletar o evento
-    await db.delete(agendamentos).where(eq(agendamentos.eventoId, id))
-    await db.delete(eventos).where(eq(eventos.id, id))
+    await db.delete(agendamentos).where(and(doNegocio(agendamentos), eq(agendamentos.eventoId, id)))
+    await db.delete(eventos).where(and(doNegocio(eventos), eq(eventos.id, id)))
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
@@ -592,6 +597,7 @@ export async function editarAgendamento(
         .from(datasBloqueadas)
         .where(
           and(
+            doNegocio(datasBloqueadas),
             eq(datasBloqueadas.dataBloqueada, data_agendada),
             or(
               isNull(datasBloqueadas.horaInicio),
@@ -615,7 +621,7 @@ export async function editarAgendamento(
         // Nova data: o lembrete da véspera precisa sair de novo
         ...(mudouHorario ? { lembreteEnviado: false } : {}),
       })
-      .where(eq(agendamentos.id, id))
+      .where(and(doNegocio(agendamentos), eq(agendamentos.id, id)))
 
     if (mudouHorario && (antes.status === 'pendente' || antes.status === 'confirmado')) {
       await enviarEmailComFila({
@@ -653,7 +659,7 @@ export async function excluirAgendamento(id: string): Promise<{ erro?: string }>
   if (erroAuth) return { erro: erroAuth }
 
   try {
-    await db.delete(agendamentos).where(eq(agendamentos.id, id))
+    await db.delete(agendamentos).where(and(doNegocio(agendamentos), eq(agendamentos.id, id)))
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
@@ -695,7 +701,7 @@ export async function editarCliente(
     await db
       .update(clientes)
       .set({ nome, telefone, email: email || null, notas: notas || null })
-      .where(eq(clientes.id, id))
+      .where(and(doNegocio(clientes), eq(clientes.id, id)))
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
@@ -711,7 +717,7 @@ export async function excluirCliente(id: string): Promise<{ erro?: string }> {
   const [{ value: totalAtivos }] = await db
     .select({ value: count() })
     .from(agendamentos)
-    .where(and(eq(agendamentos.clienteId, id), inArray(agendamentos.status, ['pendente', 'confirmado'])))
+    .where(and(doNegocio(agendamentos), eq(agendamentos.clienteId, id), inArray(agendamentos.status, ['pendente', 'confirmado'])))
 
   if (totalAtivos > 0) {
     return { erro: `Não é possível excluir: há ${totalAtivos} agendamento(s) ativo(s) para este consulente.` }
@@ -759,7 +765,7 @@ export async function editarMedium(
         telefone: telefone || null,
         email: email || null,
       })
-      .where(eq(mediuns.id, id))
+      .where(and(doNegocio(mediuns), eq(mediuns.id, id)))
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
@@ -774,8 +780,8 @@ export async function excluirMedium(id: string): Promise<{ erro?: string }> {
 
   try {
     // Remove vínculo de agendamentos antes de excluir
-    await db.update(agendamentos).set({ mediumId: null }).where(eq(agendamentos.mediumId, id))
-    await db.delete(mediuns).where(eq(mediuns.id, id))
+    await db.update(agendamentos).set({ mediumId: null }).where(and(doNegocio(agendamentos), eq(agendamentos.mediumId, id)))
+    await db.delete(mediuns).where(and(doNegocio(mediuns), eq(mediuns.id, id)))
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }

@@ -1,12 +1,13 @@
 // Lista de consulentes com histórico de agendamentos
 export const dynamic = 'force-dynamic'
 
-import { asc, desc, ne } from 'drizzle-orm'
+import { and, asc, desc, ne } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { agendamentos, clientes } from '@/lib/db/schema'
 import { mapCliente } from '@/lib/db/mappers'
 import { ConsulentesManager } from './ConsulentesManager'
 import type { Cliente } from '@/types/database'
+import { doNegocio } from '@/lib/negocio/contexto'
 
 export const metadata = {
   title: 'Consulentes',
@@ -19,11 +20,11 @@ interface ClienteComContagem extends Cliente {
 
 export default async function ConsulentesPage() {
   const [linhasClientes, linhasAgendamentos] = await Promise.all([
-    db.select().from(clientes).orderBy(asc(clientes.nome)),
+    db.select().from(clientes).where(doNegocio(clientes)).orderBy(asc(clientes.nome)),
     db
       .select({ clienteId: agendamentos.clienteId, dataAgendada: agendamentos.dataAgendada })
       .from(agendamentos)
-      .where(ne(agendamentos.status, 'cancelado'))
+      .where(and(doNegocio(agendamentos), ne(agendamentos.status, 'cancelado')))
       .orderBy(desc(agendamentos.dataAgendada)),
   ])
 

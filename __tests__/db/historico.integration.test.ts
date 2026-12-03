@@ -9,6 +9,7 @@ import postgres from 'postgres'
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { inArray, like } from 'drizzle-orm'
 import * as schema from '@/lib/db/schema'
+import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 import { getHistoricoPorEmail, getNomeClientePorEmail } from '@/lib/queries/appointments'
 
 const DATABASE_URL = process.env.DATABASE_URL
@@ -26,17 +27,17 @@ describe.skipIf(!DATABASE_URL)('histórico por e-mail — integração com Postg
     const [celular, fixo, outra] = await db
       .insert(schema.clientes)
       .values([
-        { nome: 'Maria (celular)', telefone: `${marcador}1`, email },
+        { negocioId: NEGOCIO_CASA_ID, nome: 'Maria (celular)', telefone: `${marcador}1`, email },
         // mesmo e-mail, outro telefone, gravado com maiúsculas
-        { nome: 'Maria (fixo)', telefone: `${marcador}2`, email: email.toUpperCase() },
-        { nome: 'Outra pessoa', telefone: `${marcador}3`, email: `${marcador.toLowerCase()}outra@exemplo.com` },
+        { negocioId: NEGOCIO_CASA_ID, nome: 'Maria (fixo)', telefone: `${marcador}2`, email: email.toUpperCase() },
+        { negocioId: NEGOCIO_CASA_ID, nome: 'Outra pessoa', telefone: `${marcador}3`, email: `${marcador.toLowerCase()}outra@exemplo.com` },
       ])
       .returning()
 
     await db.insert(schema.agendamentos).values([
-      { clienteId: celular.id, dataAgendada: '2031-07-01', horaInicio: '09:00', horaFim: '09:30', status: 'confirmado' },
-      { clienteId: fixo.id, dataAgendada: '2031-07-02', horaInicio: '10:00', horaFim: '10:30', status: 'pendente' },
-      { clienteId: outra.id, dataAgendada: '2031-07-03', horaInicio: '11:00', horaFim: '11:30', status: 'pendente' },
+      { negocioId: NEGOCIO_CASA_ID, clienteId: celular.id, dataAgendada: '2031-07-01', horaInicio: '09:00', horaFim: '09:30', status: 'confirmado' },
+      { negocioId: NEGOCIO_CASA_ID, clienteId: fixo.id, dataAgendada: '2031-07-02', horaInicio: '10:00', horaFim: '10:30', status: 'pendente' },
+      { negocioId: NEGOCIO_CASA_ID, clienteId: outra.id, dataAgendada: '2031-07-03', horaInicio: '11:00', horaFim: '11:30', status: 'pendente' },
     ])
   })
 

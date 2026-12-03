@@ -13,6 +13,7 @@ import postgres from 'postgres'
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { eq } from 'drizzle-orm'
 import * as schema from '@/lib/db/schema'
+import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 import { codigoPg } from '@/lib/db/errors'
 
 const DATABASE_URL = process.env.DATABASE_URL
@@ -34,7 +35,7 @@ describe.skipIf(!DATABASE_URL)('actions — padrões novos, integração com Pos
 
   it('onConflictDoUpdate faz upsert em lote corretamente (insere novo, atualiza existente)', async () => {
     // Estado inicial: um slot já existente que vai ser atualizado
-    await db.insert(schema.gradeHorarios).values({
+    await db.insert(schema.gradeHorarios).values({ negocioId: NEGOCIO_CASA_ID,
       diaSemana: diaTeste,
       horaInicio: '09:00',
       horaFim: '09:30',
@@ -46,11 +47,11 @@ describe.skipIf(!DATABASE_URL)('actions — padrões novos, integração com Pos
     await db
       .insert(schema.gradeHorarios)
       .values([
-        { diaSemana: diaTeste, horaInicio: '09:00', horaFim: '09:45', ativo: true },
-        { diaSemana: diaTeste, horaInicio: '10:00', horaFim: '10:30', ativo: true },
+        { negocioId: NEGOCIO_CASA_ID, diaSemana: diaTeste, horaInicio: '09:00', horaFim: '09:45', ativo: true },
+        { negocioId: NEGOCIO_CASA_ID, diaSemana: diaTeste, horaInicio: '10:00', horaFim: '10:30', ativo: true },
       ])
       .onConflictDoUpdate({
-        target: [schema.gradeHorarios.diaSemana, schema.gradeHorarios.horaInicio],
+        target: [schema.gradeHorarios.negocioId, schema.gradeHorarios.diaSemana, schema.gradeHorarios.horaInicio],
         set: { horaFim: schema.gradeHorarios.horaFim, ativo: true },
       })
 
@@ -66,7 +67,7 @@ describe.skipIf(!DATABASE_URL)('actions — padrões novos, integração com Pos
   })
 
   it('codigoPg() extrai 23505 (unique_violation) de um insert duplicado real', async () => {
-    await db.insert(schema.gradeHorarios).values({
+    await db.insert(schema.gradeHorarios).values({ negocioId: NEGOCIO_CASA_ID,
       diaSemana: diaTeste,
       horaInicio: '14:00',
       horaFim: '14:30',
@@ -77,7 +78,7 @@ describe.skipIf(!DATABASE_URL)('actions — padrões novos, integração com Pos
     try {
       // Mesma combinação (dia_semana, hora_inicio) já existe — sem onConflictDoUpdate,
       // deve violar a constraint única, igual bloquearData faz com datas_bloqueadas.
-      await db.insert(schema.gradeHorarios).values({
+      await db.insert(schema.gradeHorarios).values({ negocioId: NEGOCIO_CASA_ID,
         diaSemana: diaTeste,
         horaInicio: '14:00',
         horaFim: '15:00',

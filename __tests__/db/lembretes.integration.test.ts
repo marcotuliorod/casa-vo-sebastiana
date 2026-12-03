@@ -9,6 +9,7 @@ import postgres from 'postgres'
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { eq, inArray, like } from 'drizzle-orm'
 import * as schema from '@/lib/db/schema'
+import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 import { getAgendamentosParaLembrete } from '@/lib/queries/appointments'
 
 const DATABASE_URL = process.env.DATABASE_URL
@@ -28,19 +29,19 @@ describe.skipIf(!DATABASE_URL)('lembretes e tipos de e-mail — integração com
 
     const [cliente] = await db
       .insert(schema.clientes)
-      .values({ nome: 'Maria', telefone: `${marcador}1`, email: `${marcador.toLowerCase()}maria@exemplo.com` })
+      .values({ negocioId: NEGOCIO_CASA_ID, nome: 'Maria', telefone: `${marcador}1`, email: `${marcador.toLowerCase()}maria@exemplo.com` })
       .returning()
     const [evento] = await db
       .insert(schema.eventos)
-      .values({ titulo: `${marcador}Gira`, dataInicio: DATA, horaInicio: '19:00', horaFim: '21:00' })
+      .values({ negocioId: NEGOCIO_CASA_ID, titulo: `${marcador}Gira`, dataInicio: DATA, horaInicio: '19:00', horaFim: '21:00' })
       .returning()
     eventoId = evento.id
 
     const [atendimento, inscricao] = await db
       .insert(schema.agendamentos)
       .values([
-        { clienteId: cliente.id, dataAgendada: DATA, horaInicio: '09:00', horaFim: '09:30', status: 'confirmado' },
-        {
+        { negocioId: NEGOCIO_CASA_ID, clienteId: cliente.id, dataAgendada: DATA, horaInicio: '09:00', horaFim: '09:30', status: 'confirmado' },
+        { negocioId: NEGOCIO_CASA_ID,
           clienteId: cliente.id,
           eventoId,
           dataAgendada: DATA,
@@ -79,12 +80,12 @@ describe.skipIf(!DATABASE_URL)('lembretes e tipos de e-mail — integração com
 
   it('aceita os novos tipos de e-mail no log e na fila de reenvio', async () => {
     await db.insert(schema.logsEmail).values([
-      { agendamentoId: atendimentoId, evento: 'confirmacao_casa', paraEmail: 'x@exemplo.com', assunto: 'a', status: 'enviado' },
-      { agendamentoId: atendimentoId, evento: 'alteracao', paraEmail: 'x@exemplo.com', assunto: 'a', status: 'enviado' },
+      { negocioId: NEGOCIO_CASA_ID, agendamentoId: atendimentoId, evento: 'confirmacao_casa', paraEmail: 'x@exemplo.com', assunto: 'a', status: 'enviado' },
+      { negocioId: NEGOCIO_CASA_ID, agendamentoId: atendimentoId, evento: 'alteracao', paraEmail: 'x@exemplo.com', assunto: 'a', status: 'enviado' },
     ])
     await db.insert(schema.emailQueue).values([
-      { agendamentoId: atendimentoId, destinatarios: 'x@exemplo.com', assunto: 'a', texto: 't', html: 'h', tipo: 'confirmacao_casa' },
-      { agendamentoId: atendimentoId, destinatarios: 'x@exemplo.com', assunto: 'a', texto: 't', html: 'h', tipo: 'alteracao' },
+      { negocioId: NEGOCIO_CASA_ID, agendamentoId: atendimentoId, destinatarios: 'x@exemplo.com', assunto: 'a', texto: 't', html: 'h', tipo: 'confirmacao_casa' },
+      { negocioId: NEGOCIO_CASA_ID, agendamentoId: atendimentoId, destinatarios: 'x@exemplo.com', assunto: 'a', texto: 't', html: 'h', tipo: 'alteracao' },
     ])
 
     const logs = await db

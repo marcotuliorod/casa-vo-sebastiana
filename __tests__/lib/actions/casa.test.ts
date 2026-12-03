@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 const onConflictDoUpdate = vi.fn()
@@ -48,11 +49,11 @@ describe('salvarInfoCasa', () => {
     expect(values).not.toHaveBeenCalled()
   })
 
-  it('salva a linha única (id 1), com e-mail em minúsculas e campos vazios como null', async () => {
+  it('salva a linha do negócio atual, com e-mail em minúsculas e campos vazios como null', async () => {
     expect(await salvarInfoCasa(null, form())).toEqual({ ok: true })
     expect(values).toHaveBeenCalledWith(
       expect.objectContaining({
-        id: 1,
+        negocioId: NEGOCIO_CASA_ID,
         endereco: 'Rua das Flores, 10 — Centro',
         emailContato: 'contato@casa.org',
         politicaCancelamento: null,

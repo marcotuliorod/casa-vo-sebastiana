@@ -6,6 +6,7 @@ import { db } from '@/lib/db'
 import { gradeHorarios, datasBloqueadas, agendamentos } from '@/lib/db/schema'
 import { diaDaSemana } from '@/lib/utils/date'
 import type { SlotDisponivel } from '@/types/database'
+import { doNegocio } from '@/lib/negocio/contexto'
 
 const FUSO_BR = 'America/Sao_Paulo'
 
@@ -23,7 +24,7 @@ export async function getSlotsDisponiveis(data: string): Promise<ResultadoDispon
     grade = await db
       .select()
       .from(gradeHorarios)
-      .where(and(eq(gradeHorarios.diaSemana, diaSemana), eq(gradeHorarios.ativo, true)))
+      .where(and(doNegocio(gradeHorarios), eq(gradeHorarios.diaSemana, diaSemana), eq(gradeHorarios.ativo, true)))
       .orderBy(gradeHorarios.horaInicio)
   } catch (erro) {
     return { slots: [], erro: erro instanceof Error ? erro.message : 'Erro desconhecido' }
@@ -34,7 +35,7 @@ export async function getSlotsDisponiveis(data: string): Promise<ResultadoDispon
   const bloqueios = await db
     .select()
     .from(datasBloqueadas)
-    .where(eq(datasBloqueadas.dataBloqueada, data))
+    .where(and(doNegocio(datasBloqueadas), eq(datasBloqueadas.dataBloqueada, data)))
 
   const diaBloqueado = bloqueios.some((b) => b.horaInicio === null)
   if (diaBloqueado) return { slots: [] }
@@ -49,6 +50,7 @@ export async function getSlotsDisponiveis(data: string): Promise<ResultadoDispon
     .from(agendamentos)
     .where(
       and(
+        doNegocio(agendamentos),
         eq(agendamentos.dataAgendada, data),
         inArray(agendamentos.status, ['pendente', 'confirmado'])
       )
@@ -79,7 +81,7 @@ export async function getDatasBlockeadas(): Promise<string[]> {
     const bloqueios = await db
       .select({ dataBloqueada: datasBloqueadas.dataBloqueada })
       .from(datasBloqueadas)
-      .where(and(isNull(datasBloqueadas.horaInicio), gte(datasBloqueadas.dataBloqueada, hoje)))
+      .where(and(doNegocio(datasBloqueadas), isNull(datasBloqueadas.horaInicio), gte(datasBloqueadas.dataBloqueada, hoje)))
 
     return bloqueios.map((b) => b.dataBloqueada)
   } catch (erro) {
@@ -94,7 +96,7 @@ export async function getDiasAtivos(): Promise<number[]> {
   const grade = await db
     .select({ diaSemana: gradeHorarios.diaSemana })
     .from(gradeHorarios)
-    .where(eq(gradeHorarios.ativo, true))
+    .where(and(doNegocio(gradeHorarios), eq(gradeHorarios.ativo, true)))
 
   return [...new Set(grade.map((g) => g.diaSemana))]
 }
@@ -107,7 +109,7 @@ export async function getDatasComSlotsDisponiveis(datas: string[]): Promise<stri
   const gradeData = await db
     .select({ diaSemana: gradeHorarios.diaSemana, horaInicio: gradeHorarios.horaInicio })
     .from(gradeHorarios)
-    .where(eq(gradeHorarios.ativo, true))
+    .where(and(doNegocio(gradeHorarios), eq(gradeHorarios.ativo, true)))
 
   const slotsPorDia = new Map<number, Set<string>>()
   for (const g of gradeData) {
@@ -119,7 +121,7 @@ export async function getDatasComSlotsDisponiveis(datas: string[]): Promise<stri
   const bloqueiosData = await db
     .select({ dataBloqueada: datasBloqueadas.dataBloqueada, horaInicio: datasBloqueadas.horaInicio })
     .from(datasBloqueadas)
-    .where(inArray(datasBloqueadas.dataBloqueada, datas))
+    .where(and(doNegocio(datasBloqueadas), inArray(datasBloqueadas.dataBloqueada, datas)))
 
   const bloqueiosPorData = new Map<string, Set<string | null>>()
   for (const b of bloqueiosData) {
@@ -133,6 +135,7 @@ export async function getDatasComSlotsDisponiveis(datas: string[]): Promise<stri
     .from(agendamentos)
     .where(
       and(
+        doNegocio(agendamentos),
         inArray(agendamentos.dataAgendada, datas),
         inArray(agendamentos.status, ['pendente', 'confirmado'])
       )
@@ -178,6 +181,7 @@ export async function verificarSlotEspecifico(
     .from(agendamentos)
     .where(
       and(
+        doNegocio(agendamentos),
         eq(agendamentos.dataAgendada, data),
         eq(agendamentos.horaInicio, horaInicio),
         eq(agendamentos.horaFim, horaFim),

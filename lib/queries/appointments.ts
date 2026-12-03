@@ -7,13 +7,14 @@ import { db } from '@/lib/db'
 import { agendamentos, clientes } from '@/lib/db/schema'
 import { mapAgendamentoComCliente } from '@/lib/db/mappers'
 import type { AppointmentStatus } from '@/types/database'
+import { doNegocio } from '@/lib/negocio/contexto'
 
 const TZ = 'America/Sao_Paulo'
 
 // Buscar agendamento pelo token público (sem login)
 export async function getAgendamentoPorToken(token: string) {
   const linha = await db.query.agendamentos.findFirst({
-    where: eq(agendamentos.tokenPublico, token),
+    where: and(doNegocio(agendamentos), eq(agendamentos.tokenPublico, token)),
     with: { cliente: true },
   })
 
@@ -29,7 +30,7 @@ export async function listarAgendamentos(filtros?: {
   medium_id?: string
   tipo?: 'evento' | 'horario'
 }) {
-  const condicoes = []
+  const condicoes = [doNegocio(agendamentos)]
 
   if (filtros?.data) {
     condicoes.push(eq(agendamentos.dataAgendada, filtros.data))
@@ -82,7 +83,7 @@ export async function listarAgendamentos(filtros?: {
     const clientesEncontrados = await db
       .select({ id: clientes.id })
       .from(clientes)
-      .where(or(ilike(clientes.nome, padrao), ilike(clientes.telefone, padrao)))
+      .where(and(doNegocio(clientes), or(ilike(clientes.nome, padrao), ilike(clientes.telefone, padrao))))
 
     condicoes.push(inArray(agendamentos.clienteId, clientesEncontrados.map((c) => c.id)))
   }
@@ -98,7 +99,7 @@ export async function listarAgendamentos(filtros?: {
   }
 
   const linhas = await db.query.agendamentos.findMany({
-    where: condicoes.length ? and(...condicoes) : undefined,
+    where: and(...condicoes),
     with: { cliente: true },
     orderBy: [asc(agendamentos.dataAgendada), asc(agendamentos.horaInicio)],
   })
@@ -117,13 +118,14 @@ export async function getEstatisticas() {
     db
       .select({ value: count() })
       .from(agendamentos)
-      .where(and(eq(agendamentos.dataAgendada, hoje), ne(agendamentos.status, 'cancelado'))),
+      .where(and(doNegocio(agendamentos), eq(agendamentos.dataAgendada, hoje), ne(agendamentos.status, 'cancelado'))),
 
     db
       .select({ value: count() })
       .from(agendamentos)
       .where(
         and(
+          doNegocio(agendamentos),
           gte(agendamentos.dataAgendada, hoje),
           lte(agendamentos.dataAgendada, daqui7),
           ne(agendamentos.status, 'cancelado')
@@ -133,11 +135,11 @@ export async function getEstatisticas() {
     db
       .select({ value: count() })
       .from(agendamentos)
-      .where(and(gte(agendamentos.criadoEm, inicioMes), ne(agendamentos.status, 'cancelado'))),
+      .where(and(doNegocio(agendamentos), gte(agendamentos.criadoEm, inicioMes), ne(agendamentos.status, 'cancelado'))),
 
-    db.select({ value: count() }).from(clientes),
+    db.select({ value: count() }).from(clientes).where(doNegocio(clientes)),
 
-    db.select({ value: count() }).from(agendamentos).where(eq(agendamentos.status, 'pendente')),
+    db.select({ value: count() }).from(agendamentos).where(and(doNegocio(agendamentos), eq(agendamentos.status, 'pendente'))),
   ])
 
   return {
@@ -157,7 +159,7 @@ async function idsClientesPorEmail(email: string): Promise<string[]> {
   const linhas = await db
     .select({ id: clientes.id })
     .from(clientes)
-    .where(sql`lower(${clientes.email}) = ${email.trim().toLowerCase()}`)
+    .where(and(doNegocio(clientes), sql`lower(${clientes.email}) = ${email.trim().toLowerCase()}`))
   return linhas.map((l) => l.id)
 }
 
@@ -166,7 +168,7 @@ export async function getNomeClientePorEmail(email: string): Promise<string | nu
   const [linha] = await db
     .select({ nome: clientes.nome })
     .from(clientes)
-    .where(sql`lower(${clientes.email}) = ${email.trim().toLowerCase()}`)
+    .where(and(doNegocio(clientes), sql`lower(${clientes.email}) = ${email.trim().toLowerCase()}`))
     .orderBy(desc(clientes.atualizadoEm))
     .limit(1)
   return linha?.nome ?? null
@@ -179,7 +181,7 @@ export async function getHistoricoPorEmail(email: string) {
   if (ids.length === 0) return []
 
   const linhas = await db.query.agendamentos.findMany({
-    where: inArray(agendamentos.clienteId, ids),
+    where: and(doNegocio(agendamentos), inArray(agendamentos.clienteId, ids)),
     with: { cliente: true },
     orderBy: (a, { desc }) => [desc(a.dataAgendada), desc(a.horaInicio)],
   })
@@ -191,6 +193,7 @@ export async function getHistoricoPorEmail(email: string) {
 export async function getAgendamentosParaLembrete(data: string) {
   const linhas = await db.query.agendamentos.findMany({
     where: and(
+      doNegocio(agendamentos),
       eq(agendamentos.dataAgendada, data),
       eq(agendamentos.status, 'confirmado'),
       eq(agendamentos.lembreteEnviado, false),

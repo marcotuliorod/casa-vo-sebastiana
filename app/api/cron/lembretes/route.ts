@@ -12,6 +12,8 @@ import { emailLembrete24h, emailLembreteEvento } from '@/lib/email/templates'
 import { amanha } from '@/lib/utils/date'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { apagarClienteComHistorico, idsCadastrosVencidos } from '@/lib/db/clientes'
+import { listarIdsNegociosAtivos } from '@/lib/queries/negocios'
+import { comNegocio, doNegocio, negocioAtualId } from '@/lib/negocio/contexto'
 import { timingSafeEqual } from 'node:crypto'
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz'
 import { addHours } from 'date-fns'
@@ -34,6 +36,7 @@ async function enviarLembrete(agendamentoId: string, para: string, email: EmailM
   }
 
   await db.insert(logsEmail).values({
+    negocioId: negocioAtualId(),
     agendamentoId,
     evento: 'lembrete_24h',
     paraEmail: para,
@@ -49,7 +52,10 @@ async function enviarLembrete(agendamentoId: string, para: string, email: EmailM
   }
 
   // Idempotência: não reenviar no próximo ciclo
-  await db.update(agendamentos).set({ lembreteEnviado: true }).where(eq(agendamentos.id, agendamentoId))
+  await db
+    .update(agendamentos)
+    .set({ lembreteEnviado: true })
+    .where(and(doNegocio(agendamentos), eq(agendamentos.id, agendamentoId)))
   return true
 }
 
@@ -80,7 +86,6 @@ export async function GET(request: NextRequest) {
   }
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
-  const infoCasa = await getInfoCasa()
   const dataAmanha = amanha()
   const agoraCron = new Date()
 
@@ -95,16 +100,109 @@ export async function GET(request: NextRequest) {
   // eventos e fila de retry rodam sempre.
   const rodarLembretesHorario = horaDeLembretesHorario(agoraCron)
 
-  // Buscar agendamentos confirmados de amanhã sem lembrete enviado
-  let agendamentosLembrete: Awaited<ReturnType<typeof getAgendamentosParaLembrete>> = []
-  if (rodarLembretesHorario) {
-    try {
-      agendamentosLembrete = await getAgendamentosParaLembrete(dataAmanha)
-    } catch (erro) {
-      console.error('[Cron lembretes] Erro na query:', erro)
-      return NextResponse.json({ erro: erro instanceof Error ? erro.message : 'Erro desconhecido' }, { status: 500 })
+  // Cada negócio é processado com os próprios dados e as próprias informações
+  // (endereço, contato) nos e-mails. A limpeza de registros antigos é geral.
+  const total = contagemVazia()
+  try {
+    for (const negocioId of await listarIdsNegociosAtivos()) {
+      const parcial = await comNegocio(negocioId, () =>
+        processarNegocio({ baseUrl, dataAmanha, emailDisponivel, rodarLembretesHorario })
+      )
+      somar(total, parcial)
     }
+  } catch (erro) {
+    console.error('[Cron lembretes] Erro na query:', erro)
+    return NextResponse.json({ erro: erro instanceof Error ? erro.message : 'Erro desconhecido' }, { status: 500 })
   }
+
+  // Retenção (LGPD): apaga registros de e-mail antigos, que guardam destinatários e textos
+  const agora = new Date()
+  let registrosApagados = 0
+  try {
+    const limite = new Date(agora.getTime() - RETENCAO_REGISTROS_EMAIL_DIAS * 24 * 60 * 60 * 1000)
+    const logs = await db.delete(logsEmail).where(lt(logsEmail.criadoEm, limite)).returning({ id: logsEmail.id })
+    const fila = await db
+      .delete(emailQueue)
+      .where(and(lt(emailQueue.criadoEm, limite), ne(emailQueue.status, 'pendente')))
+      .returning({ id: emailQueue.id })
+    registrosApagados = logs.length + fila.length
+  } catch (erro) {
+    console.error('[Cron lembretes] Falha na limpeza de registros antigos:', erro instanceof Error ? erro.message : erro)
+  }
+
+  return NextResponse.json({
+    horario: {
+      processados: total.processados,
+      falhas: total.falhas,
+      total: total.totalHorario,
+      data_alvo: dataAmanha,
+      executado: rodarLembretesHorario,
+    },
+    retencao: { registros_apagados: registrosApagados, cadastros_apagados: total.cadastrosApagados },
+    eventos: { processados: total.eventosProcessados, falhas: total.eventosFalhas, total: total.totalEventos },
+    sem_email: total.semEmail,
+    retry: {
+      processados: total.retryProcessados,
+      falhas: total.retryFalhas,
+      descartados: total.retryDescartados,
+      total: total.totalFila,
+    },
+    email_disponivel: emailDisponivel,
+  })
+}
+
+interface Contagem {
+  processados: number
+  falhas: number
+  totalHorario: number
+  eventosProcessados: number
+  eventosFalhas: number
+  totalEventos: number
+  semEmail: number
+  retryProcessados: number
+  retryFalhas: number
+  retryDescartados: number
+  totalFila: number
+  cadastrosApagados: number
+}
+
+function contagemVazia(): Contagem {
+  return {
+    processados: 0,
+    falhas: 0,
+    totalHorario: 0,
+    eventosProcessados: 0,
+    eventosFalhas: 0,
+    totalEventos: 0,
+    semEmail: 0,
+    retryProcessados: 0,
+    retryFalhas: 0,
+    retryDescartados: 0,
+    totalFila: 0,
+    cadastrosApagados: 0,
+  }
+}
+
+function somar(total: Contagem, parcial: Contagem) {
+  for (const chave of Object.keys(total) as (keyof Contagem)[]) total[chave] += parcial[chave]
+}
+
+/** Lembretes, fila de reenvio e limpeza de cadastros do negócio atual (comNegocio). */
+async function processarNegocio({
+  baseUrl,
+  dataAmanha,
+  emailDisponivel,
+  rodarLembretesHorario,
+}: {
+  baseUrl: string
+  dataAmanha: string
+  emailDisponivel: boolean
+  rodarLembretesHorario: boolean
+}): Promise<Contagem> {
+  const infoCasa = await getInfoCasa()
+
+  // Buscar agendamentos confirmados de amanhã sem lembrete enviado (erro aqui vira 500)
+  const agendamentosLembrete = rodarLembretesHorario ? await getAgendamentosParaLembrete(dataAmanha) : []
 
   let processados = 0
   let falhas = 0
@@ -139,6 +237,7 @@ export async function GET(request: NextRequest) {
   // Busca agendamentos de eventos confirmados sem lembrete, ordenando por data/hora
   const agEventos = await db.query.agendamentos.findMany({
     where: and(
+      doNegocio(agendamentos),
       isNotNull(agendamentos.eventoId),
       eq(agendamentos.status, 'confirmado'),
       eq(agendamentos.lembreteEnviado, false),
@@ -201,6 +300,7 @@ export async function GET(request: NextRequest) {
     .leftJoin(agendamentos, eq(emailQueue.agendamentoId, agendamentos.id))
     .where(
       and(
+        doNegocio(emailQueue),
         eq(emailQueue.status, 'pendente'),
         lte(emailQueue.proximoRetry, agora),
         lt(emailQueue.tentativas, emailQueue.maxTentativas)
@@ -219,7 +319,10 @@ export async function GET(request: NextRequest) {
       agora
     )
     if (motivo) {
-      await db.update(emailQueue).set({ status: 'falhou' }).where(eq(emailQueue.id, item.id))
+      await db
+        .update(emailQueue)
+        .set({ status: 'falhou' })
+        .where(and(doNegocio(emailQueue), eq(emailQueue.id, item.id)))
       console.warn(`[Cron lembretes] Fila: item ${item.id} descartado — ${motivo}`)
       retryDescartados++
       continue
@@ -245,11 +348,12 @@ export async function GET(request: NextRequest) {
     await db
       .update(emailQueue)
       .set({ tentativas: novasTentativas, status: novoStatus, proximoRetry: proximoRetry(novasTentativas, agora) })
-      .where(eq(emailQueue.id, item.id))
+      .where(and(doNegocio(emailQueue), eq(emailQueue.id, item.id)))
 
     const eventoLog = eventoLogDoTipo(item.tipo)
     if (item.agendamentoId && eventoLog) {
       await db.insert(logsEmail).values({
+        negocioId: negocioAtualId(),
         agendamentoId: item.agendamentoId,
         evento: eventoLog,
         paraEmail: item.destinatarios,
@@ -264,20 +368,6 @@ export async function GET(request: NextRequest) {
     else retryFalhas++
   }
 
-  // Retenção (LGPD): apaga registros de e-mail antigos, que guardam destinatários e textos
-  let registrosApagados = 0
-  try {
-    const limite = new Date(agora.getTime() - RETENCAO_REGISTROS_EMAIL_DIAS * 24 * 60 * 60 * 1000)
-    const logs = await db.delete(logsEmail).where(lt(logsEmail.criadoEm, limite)).returning({ id: logsEmail.id })
-    const fila = await db
-      .delete(emailQueue)
-      .where(and(lt(emailQueue.criadoEm, limite), ne(emailQueue.status, 'pendente')))
-      .returning({ id: emailQueue.id })
-    registrosApagados = logs.length + fila.length
-  } catch (erro) {
-    console.error('[Cron lembretes] Falha na limpeza de registros antigos:', erro instanceof Error ? erro.message : erro)
-  }
-
   // Retenção (LGPD): apaga cadastros sem atendimento há mais de RETENCAO_CADASTRO_ANOS anos
   let cadastrosApagados = 0
   try {
@@ -289,12 +379,18 @@ export async function GET(request: NextRequest) {
     console.error('[Cron lembretes] Falha na limpeza de cadastros antigos:', erro instanceof Error ? erro.message : erro)
   }
 
-  return NextResponse.json({
-    horario: { processados, falhas, total: agendamentosLembrete.length, data_alvo: dataAmanha, executado: rodarLembretesHorario },
-    retencao: { registros_apagados: registrosApagados, cadastros_apagados: cadastrosApagados },
-    eventos: { processados: eventosProcessados, falhas: eventosFalhas, total: agEventos.length },
-    sem_email: semEmail,
-    retry: { processados: retryProcessados, falhas: retryFalhas, descartados: retryDescartados, total: fila.length },
-    email_disponivel: emailDisponivel,
-  })
+  return {
+    processados,
+    falhas,
+    totalHorario: agendamentosLembrete.length,
+    eventosProcessados,
+    eventosFalhas,
+    totalEventos: agEventos.length,
+    semEmail,
+    retryProcessados,
+    retryFalhas,
+    retryDescartados,
+    totalFila: fila.length,
+    cadastrosApagados,
+  }
 }

@@ -55,12 +55,31 @@ export const recorrenciaTipoEnum = pgEnum('recorrencia_tipo', [
   'mensal',
 ])
 
+// ─── negocios ────────────────────────────────────────────────
+// Cada negócio que usa o sistema (SaaS). Todas as tabelas de dados têm
+// negocio_id: as consultas sempre filtram por ele (lib/negocio). A Casa de Vó
+// Sebastiana é o negócio nº 1 (NEGOCIO_CASA_ID), criado na migração 0008.
+
+export const negocios = pgTable('negocios', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  slug: text('slug').notNull().unique('negocios_slug_unique'),
+  nome: text('nome').notNull(),
+  ativo: boolean('ativo').notNull().default(true),
+  criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
+})
+
+const colunaNegocio = () =>
+  uuid('negocio_id')
+    .notNull()
+    .references(() => negocios.id, { onDelete: 'restrict' })
+
 // ─── clientes ────────────────────────────────────────────────
 
 export const clientes = pgTable('clientes', {
   id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  negocioId: colunaNegocio(),
   nome: text('nome').notNull(),
-  telefone: text('telefone').notNull().unique('clientes_telefone_unique'),
+  telefone: text('telefone').notNull(),
   email: text('email'),
   notas: text('notas'),
   criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
@@ -69,7 +88,7 @@ export const clientes = pgTable('clientes', {
   consentimentoEm: timestamp('consentimento_em', { withTimezone: true }),
   // Versão do texto aceito (lib/consentimento.ts → VERSAO_TEXTOS_LGPD)
   consentimentoVersao: text('consentimento_versao'),
-})
+}, (t) => [uniqueIndex('clientes_negocio_telefone_unique').on(t.negocioId, t.telefone)])
 
 // ─── grade_horarios ──────────────────────────────────────────
 
@@ -77,13 +96,14 @@ export const gradeHorarios = pgTable(
   'grade_horarios',
   {
     id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    negocioId: colunaNegocio(),
     diaSemana: smallint('dia_semana').notNull(),
     horaInicio: time('hora_inicio').notNull(),
     horaFim: time('hora_fim').notNull(),
     ativo: boolean('ativo').notNull().default(true),
   },
   (t) => [
-    uniqueIndex('grade_horarios_unique').on(t.diaSemana, t.horaInicio),
+    uniqueIndex('grade_horarios_unique').on(t.negocioId, t.diaSemana, t.horaInicio),
     check('grade_horarios_dia_semana_check', sql`${t.diaSemana} BETWEEN 0 AND 6`),
   ]
 )
@@ -94,19 +114,21 @@ export const datasBloqueadas = pgTable(
   'datas_bloqueadas',
   {
     id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    negocioId: colunaNegocio(),
     dataBloqueada: date('data_bloqueada').notNull(),
     horaInicio: time('hora_inicio'),
     horaFim: time('hora_fim'),
     motivo: text('motivo'),
     criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex('datas_bloqueadas_unique').on(t.dataBloqueada, t.horaInicio)]
+  (t) => [uniqueIndex('datas_bloqueadas_unique').on(t.negocioId, t.dataBloqueada, t.horaInicio)]
 )
 
 // ─── mediuns ─────────────────────────────────────────────────
 
 export const mediuns = pgTable('mediuns', {
   id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  negocioId: colunaNegocio(),
   nome: text('nome').notNull(),
   especialidade: text('especialidade'),
   telefone: text('telefone'),
@@ -125,6 +147,7 @@ export const eventos = pgTable(
   'eventos',
   {
     id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    negocioId: colunaNegocio(),
     titulo: text('titulo').notNull(),
     descricao: text('descricao'),
     dataInicio: date('data_inicio').notNull(),
@@ -158,6 +181,7 @@ export const agendamentos = pgTable(
   'agendamentos',
   {
     id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    negocioId: colunaNegocio(),
     clienteId: uuid('cliente_id')
       .notNull()
       .references(() => clientes.id, { onDelete: 'restrict' }),
@@ -178,7 +202,7 @@ export const agendamentos = pgTable(
     atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    index('agendamentos_data_idx').on(t.dataAgendada),
+    index('agendamentos_data_idx').on(t.negocioId, t.dataAgendada),
     index('agendamentos_status_idx').on(t.status),
     index('agendamentos_token_idx').on(t.tokenPublico),
     index('idx_agendamentos_medium').on(t.mediumId),
@@ -211,6 +235,7 @@ export const logsEmail = pgTable(
   'logs_email',
   {
     id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    negocioId: colunaNegocio(),
     agendamentoId: uuid('agendamento_id')
       .notNull()
       .references(() => agendamentos.id, { onDelete: 'cascade' }),
@@ -232,6 +257,7 @@ export const emailQueue = pgTable(
   'email_queue',
   {
     id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    negocioId: colunaNegocio(),
     agendamentoId: uuid('agendamento_id').references(() => agendamentos.id, { onDelete: 'set null' }),
     destinatarios: text('destinatarios').notNull(), // separados por vírgula
     assunto: text('assunto').notNull(),
@@ -255,12 +281,12 @@ export const emailQueue = pgTable(
 )
 
 // ─── configuracoes_casa ──────────────────────────────────────
-// Uma linha só (id = 1): dados da Casa editados no painel e usados no site e nos e-mails.
+// Uma linha por negócio: dados editados no painel e usados no site e nos e-mails.
 
 export const configuracoesCasa = pgTable(
   'configuracoes_casa',
   {
-    id: smallint('id').primaryKey().default(1),
+    negocioId: colunaNegocio().primaryKey(),
     endereco: text('endereco'),
     linkMapa: text('link_mapa'),
     emailContato: text('email_contato'),
@@ -271,8 +297,7 @@ export const configuracoesCasa = pgTable(
     // Para onde o site repassa o que chega no e-mail de contato (recebido pelo Resend)
     emailRepasse: text('email_repasse'),
     atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [check('configuracoes_casa_linha_unica', sql`${t.id} = 1`)]
+  }
 )
 
 // ─── recados ─────────────────────────────────────────────────
@@ -281,6 +306,7 @@ export const recados = pgTable(
   'recados',
   {
     id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    negocioId: colunaNegocio(),
     titulo: text('titulo').notNull(),
     conteudo: text('conteudo').notNull(),
     prioridade: text('prioridade').notNull().default('normal'),

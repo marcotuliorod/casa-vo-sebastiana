@@ -1,11 +1,12 @@
 // Gerenciamento da grade de horários
-import { asc, gte } from 'drizzle-orm'
+import { and, asc, gte } from 'drizzle-orm'
 import { formatInTimeZone } from 'date-fns-tz'
 import { db } from '@/lib/db'
 import { gradeHorarios, datasBloqueadas } from '@/lib/db/schema'
 import { GradeHorariosEditor } from './GradeHorariosEditor'
 import { BloqueiosLista } from './BloqueiosLista'
 import type { GradeHorario, DataBloqueada } from '@/types/database'
+import { doNegocio } from '@/lib/negocio/contexto'
 
 export const metadata = {
   title: 'Disponibilidade',
@@ -13,11 +14,11 @@ export const metadata = {
 
 export default async function DisponibilidadePage() {
   const [linhasGrade, linhasBloqueios] = await Promise.all([
-    db.select().from(gradeHorarios).orderBy(asc(gradeHorarios.diaSemana), asc(gradeHorarios.horaInicio)),
+    db.select().from(gradeHorarios).where(doNegocio(gradeHorarios)).orderBy(asc(gradeHorarios.diaSemana), asc(gradeHorarios.horaInicio)),
     db
       .select()
       .from(datasBloqueadas)
-      .where(gte(datasBloqueadas.dataBloqueada, formatInTimeZone(new Date(), 'America/Sao_Paulo', 'yyyy-MM-dd')))
+      .where(and(doNegocio(datasBloqueadas), gte(datasBloqueadas.dataBloqueada, formatInTimeZone(new Date(), 'America/Sao_Paulo', 'yyyy-MM-dd'))))
       .orderBy(asc(datasBloqueadas.dataBloqueada)),
   ])
 
