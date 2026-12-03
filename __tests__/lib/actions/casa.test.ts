@@ -1,13 +1,21 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 const onConflictDoUpdate = vi.fn()
 const values = vi.fn(() => ({ onConflictDoUpdate }))
 vi.mock('@/lib/db', () => ({ db: { insert: vi.fn(() => ({ values })) } }))
 vi.mock('@/lib/auth/config', () => ({ auth: vi.fn() }))
+vi.mock('next/headers', () => ({ headers: vi.fn(async () => new Headers()) }))
+const getInfoCasa = vi.fn()
+vi.mock('@/lib/queries/casa', async (original) => ({
+  ...(await original<typeof import('@/lib/queries/casa')>()),
+  getInfoCasa: () => getInfoCasa(),
+}))
 
 import { auth } from '@/lib/auth/config'
-import { salvarInfoCasa } from '@/lib/actions/casa'
+import { enviarEmailTesteContato, salvarInfoCasa } from '@/lib/actions/casa'
+import { INFO_CASA_VAZIA } from '@/lib/queries/casa'
+import { zerarLimites } from '@/lib/rate-limit'
 
 const mockAuth = auth as ReturnType<typeof vi.fn>
 
@@ -85,5 +93,86 @@ describe('salvarInfoCasa', () => {
   it('devolve o erro do banco', async () => {
     onConflictDoUpdate.mockRejectedValue(new Error('falha no banco'))
     expect(await salvarInfoCasa(null, form())).toEqual({ erro: 'falha no banco' })
+  })
+})
+
+describe('enviarEmailTesteContato', () => {
+  let fetchMock: ReturnType<typeof vi.fn>
+
+  beforeEach(() => {
+    zerarLimites()
+    process.env.RESEND_API_KEY = 're_teste'
+    process.env.EMAIL_FROM = 'Casa <nao-responda@casa.org>'
+    delete process.env.EMAIL_REPLY_TO
+    getInfoCasa.mockResolvedValue({ ...INFO_CASA_VAZIA, emailContato: 'contato@casa.org' })
+    fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: 'msg_1' }), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  function corpoEnviado() {
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    return JSON.parse(String(init.body)) as { to: string[]; subject: string; text: string }
+  }
+
+  it('só administradores podem enviar', async () => {
+    mockAuth.mockResolvedValue(null)
+    expect(await enviarEmailTesteContato(null)).toEqual({ erro: 'Não autorizado.' })
+    mockAuth.mockResolvedValue({ user: { email: 'intruso@x.com', id: 'u2' }, expires: '2099-01-01T00:00:00.000Z' })
+    expect(await enviarEmailTesteContato(null)).toEqual({ erro: 'Não autorizado.' })
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('envia uma mensagem curta para o e-mail de contato e avisa que deu certo', async () => {
+    expect(await enviarEmailTesteContato(null)).toEqual({ ok: true, para: 'contato@casa.org' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const corpo = corpoEnviado()
+    expect(corpo.to).toEqual(['contato@casa.org'])
+    expect(corpo.subject).toContain('teste')
+    expect(corpo.text).toContain('admin@test.com')
+  })
+
+  it('sem e-mail na tela da Casa, usa o EMAIL_REPLY_TO (o mesmo da página de Privacidade)', async () => {
+    getInfoCasa.mockResolvedValue(INFO_CASA_VAZIA)
+    process.env.EMAIL_REPLY_TO = 'Casa <respostas@casa.org>'
+    expect(await enviarEmailTesteContato(null)).toEqual({ ok: true, para: 'respostas@casa.org' })
+  })
+
+  it('avisa quando não há e-mail de contato', async () => {
+    getInfoCasa.mockResolvedValue(INFO_CASA_VAZIA)
+    const r = await enviarEmailTesteContato(null)
+    expect(r?.erro).toMatch(/Nenhum e-mail de contato/)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('avisa quando o envio de e-mails não está configurado no servidor', async () => {
+    delete process.env.RESEND_API_KEY
+    const r = await enviarEmailTesteContato(null)
+    expect(r?.erro).toMatch(/não está configurado/)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('mostra o motivo quando o serviço de e-mail recusa', async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ message: 'Invalid `to` field' }), { status: 422 }))
+    const r = await enviarEmailTesteContato(null)
+    expect(r?.ok).toBeUndefined()
+    expect(r?.erro).toContain('Invalid `to` field')
+  })
+
+  it('avisa quando o serviço de e-mail não responde', async () => {
+    fetchMock.mockRejectedValue(new Error('timeout'))
+    const r = await enviarEmailTesteContato(null)
+    expect(r?.erro).toMatch(/não respondeu/)
+  })
+
+  it('limita a 3 envios por hora', async () => {
+    for (let i = 0; i < 3; i++) expect(await enviarEmailTesteContato(null)).toMatchObject({ ok: true })
+    const r = await enviarEmailTesteContato(null)
+    expect(r?.erro).toMatch(/Aguarde/)
+    expect(fetchMock).toHaveBeenCalledTimes(3)
   })
 })

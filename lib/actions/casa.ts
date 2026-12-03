@@ -1,13 +1,17 @@
 'use server'
 
-// Salva as informações da Casa (tela /admin/casa).
+// Salva as informações da Casa (tela /admin/casa) e testa o e-mail de contato.
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { configuracoesCasa } from '@/lib/db/schema'
-import { verificarAdmin } from '@/lib/auth/admin'
+import { getAdminUser, verificarAdmin } from '@/lib/auth/admin'
 import { mensagemErro } from '@/lib/db/errors'
+import { emailConfigurado, enviarEmail } from '@/lib/email/cliente'
+import { emailTesteContato } from '@/lib/email/templates'
+import { emailDeContato, getInfoCasa } from '@/lib/queries/casa'
+import { LIMITES, consumirLimite } from '@/lib/rate-limit'
 
 export type EstadoFormCasa = { erro?: string; campo?: string; ok?: boolean } | null
 
@@ -76,4 +80,45 @@ export async function salvarInfoCasa(_estado: EstadoFormCasa, formData: FormData
   // O layout do painel mostra o aviso de Privacidade incompleta: atualiza todas as telas
   revalidatePath('/admin', 'layout')
   return { ok: true }
+}
+
+// ─── E-mail de teste ──────────────────────────────────────────
+
+export type EstadoTesteEmail = { erro?: string; ok?: boolean; para?: string } | null
+
+// Arquivo 'use server' só pode exportar funções assíncronas: a mensagem fica interna.
+const MENSAGEM_LIMITE_TESTE = `Já foram enviados ${LIMITES.testeEmailContato.max} e-mails de teste na última hora. Aguarde um pouco e tente novamente.`
+
+/**
+ * Manda uma mensagem curta para o e-mail de contato (o mesmo que aparece na
+ * página de Privacidade), para conferir se ele recebe. Envia na hora, sem fila:
+ * quem clicou quer saber se deu certo.
+ */
+export async function enviarEmailTesteContato(_estado: EstadoTesteEmail): Promise<EstadoTesteEmail> {
+  const admin = await getAdminUser()
+  if (!admin) return { erro: 'Não autorizado.' }
+
+  const para = emailDeContato(await getInfoCasa())
+  if (!para) return { erro: 'Nenhum e-mail de contato cadastrado. Preencha o campo acima e salve antes de testar.' }
+
+  if (!emailConfigurado()) {
+    return { erro: 'O envio de e-mails não está configurado no servidor. Peça ajuda a quem cuida do site.' }
+  }
+
+  if (!consumirLimite('teste-email-contato', LIMITES.testeEmailContato)) {
+    return { erro: MENSAGEM_LIMITE_TESTE }
+  }
+
+  try {
+    const resultado = await enviarEmail([para], emailTesteContato({ enviadoPor: admin.email }))
+    if (!resultado.sucesso) {
+      console.error('[E-mail] Teste do e-mail de contato recusado:', resultado.erro)
+      return { erro: `O envio falhou: ${resultado.erro ?? 'erro desconhecido'}. Confira o endereço e tente de novo.` }
+    }
+  } catch (erro) {
+    console.error('[E-mail] Falha no teste do e-mail de contato:', mensagemErro(erro))
+    return { erro: 'Não foi possível enviar agora (o serviço de e-mail não respondeu). Tente de novo em alguns minutos.' }
+  }
+
+  return { ok: true, para }
 }

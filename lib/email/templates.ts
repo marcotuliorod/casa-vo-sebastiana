@@ -322,6 +322,20 @@ export function emailCancelamentoAdmin(info: InfoAvisoAdmin): EmailMontado {
   })
 }
 
+/** Teste do e-mail de contato (botão em /admin/casa): confirma que o endereço recebe mensagens. */
+export function emailTesteContato(info: { enviadoPor: string | null | undefined }): EmailMontado {
+  return montarEmail({
+    assunto: `E-mail de teste — ${NOME_CASA}`,
+    saudacao: 'Olá!',
+    paragrafos: [
+      'Esta é uma mensagem de teste enviada pelo painel da Casa.',
+      'Se você está lendo isto, o e-mail de contato está recebendo mensagens — inclusive os pedidos dos consulentes sobre os dados deles (LGPD).',
+      'Não é preciso responder.',
+    ],
+    detalhes: info.enviadoPor ? [['Enviado por', info.enviadoPor]] : [],
+  })
+}
+
 // ─── Médium ───────────────────────────────────────────────────
 
 interface InfoAtribuicaoMedium {

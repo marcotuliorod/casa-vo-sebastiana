@@ -10,6 +10,7 @@ import {
   emailLembrete24h,
   emailLembreteEvento,
   emailNovoAgendamentoAdmin,
+  emailTesteContato,
 } from '@/lib/email/templates'
 
 const BASE = { nomeCliente: 'Maria', dataAgendada: '2025-07-15', horaInicio: '09:00', tokenPublico: 'tok-1', baseUrl: 'https://agenda.exemplo.com' }
@@ -146,5 +147,14 @@ describe('templates de e-mail', () => {
     expect(e.html).toContain('&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;x&quot;')
     // O texto puro mantém o nome como digitado
     expect(e.texto).toContain('<script>alert(1)</script>')
+  })
+
+  it('teste do e-mail de contato: mensagem curta com quem enviou (escapado no HTML)', () => {
+    const e = emailTesteContato({ enviadoPor: 'admin<x>@casa.org' })
+    expect(e.assunto).toMatch(/E-mail de teste/)
+    expect(e.texto).toContain('mensagem de teste')
+    expect(e.texto).toContain('Enviado por: admin<x>@casa.org')
+    expect(e.html).toContain('admin&lt;x&gt;@casa.org')
+    expect(emailTesteContato({ enviadoPor: null }).texto).not.toContain('Enviado por')
   })
 })
