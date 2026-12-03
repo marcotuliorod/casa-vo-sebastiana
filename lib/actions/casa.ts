@@ -68,6 +68,7 @@ export async function salvarInfoCasa(_estado: EstadoFormCasa, formData: FormData
     return { erro: mensagemErro(erro) }
   }
 
-  revalidatePath('/admin/casa')
+  // O layout do painel mostra o aviso de Privacidade incompleta: atualiza todas as telas
+  revalidatePath('/admin', 'layout')
   return { ok: true }
 }

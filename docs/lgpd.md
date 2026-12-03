@@ -48,7 +48,8 @@ advogado**; os pontos do fim deste documento devem ser validados por um profissi
 ## Pendências do responsável
 
 - Preencher "Responsável pelos dados" e "E-mail de contato" no painel e testar que o e-mail
-  recebe mensagens.
+  recebe mensagens. Enquanto algum dos dois estiver em branco, o painel mostra um aviso no
+  topo de todas as telas, com link para o formulário.
 - Ativar a verificação em duas etapas na conta Google que guarda as cópias de segurança.
 - Guardar em local seguro, fora do servidor, a senha que decifra as cópias de segurança
   (sem ela, as cópias do Google Drive não podem ser restauradas).
