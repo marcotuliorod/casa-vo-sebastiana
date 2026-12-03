@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation'
 import { getAdminUser } from '@/lib/auth/admin'
 import { Logo } from '@/components/shared/Logo'
 import { AdminNav } from './AdminNav'
+import { getInfoCasa } from '@/lib/queries/casa'
+import { AvisoPrivacidade } from '@/components/admin/AvisoPrivacidade'
 
 export const metadata = {
   title: { template: '%s · Painel da Casa', default: 'Painel da Casa' },
@@ -18,6 +20,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!user) {
     redirect('/auth/login')
   }
+
+  const infoCasa = await getInfoCasa()
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -64,7 +68,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </Link>
         </nav>
 
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 p-6">
+          <AvisoPrivacidade info={infoCasa} />
+          {children}
+        </main>
       </div>
     </div>
   )
