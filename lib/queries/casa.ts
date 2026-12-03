@@ -13,6 +13,8 @@ export interface InfoCasa {
   orientacoes: string | null
   politicaCancelamento: string | null
   responsavelDados: string | null
+  /** Só para o painel e o repasse: nunca aparece no site. */
+  emailRepasse: string | null
 }
 
 export const INFO_CASA_VAZIA: InfoCasa = {
@@ -23,6 +25,7 @@ export const INFO_CASA_VAZIA: InfoCasa = {
   orientacoes: null,
   politicaCancelamento: null,
   responsavelDados: null,
+  emailRepasse: null,
 }
 
 /** Uma consulta por requisição; se o banco falhar, segue sem as informações (o site não cai). */
@@ -38,6 +41,7 @@ export const getInfoCasa = cache(async (): Promise<InfoCasa> => {
       orientacoes: linha.orientacoes,
       politicaCancelamento: linha.politicaCancelamento,
       responsavelDados: linha.responsavelDados,
+      emailRepasse: linha.emailRepasse,
     }
   } catch (erro) {
     console.error('[Casa] Falha ao ler as informações da Casa:', erro instanceof Error ? erro.message : erro)
@@ -51,4 +55,17 @@ export function emailDeContato(info: InfoCasa): string | null {
   const valor = process.env.EMAIL_REPLY_TO?.trim()
   if (!valor) return null
   return valor.match(/<([^>]+)>/)?.[1] ?? valor
+}
+
+/**
+ * Link do WhatsApp (wa.me) para o telefone de contato, se for celular brasileiro, com ou
+ * sem +55: DDD + 9 dígitos começando com 9, ou o formato antigo de 8 dígitos começando
+ * com 6 a 9 (o WhatsApp ainda mostra muitos números assim). Fixo ou formato estranho: null.
+ */
+export function linkWhatsApp(telefone: string | null): string | null {
+  if (!telefone) return null
+  let digitos = telefone.replace(/\D/g, '')
+  if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith('55')) digitos = digitos.slice(2)
+  const celular = digitos.length === 11 ? digitos[2] === '9' : digitos.length === 10 && /[6-9]/.test(digitos[2])
+  return celular ? `https://wa.me/55${digitos}` : null
 }

@@ -211,3 +211,20 @@ Para testar o envio:
 ```bash
 ./scripts/alerta.sh "Teste de alerta" <<< "Se chegou, os alertas funcionam."
 ```
+
+## E-mail de contato
+
+O e-mail de contato da tela "Informações da Casa" pode ser um endereço do domínio do site
+(ex.: `lgpd@mtrm.tech`) sem caixa de correio própria: o Resend recebe as mensagens e o site
+as repassa para o campo **"Repassar mensagens do e-mail de contato para"** da mesma tela.
+Quem recebe o repasse responde normalmente; a resposta vai direto para quem escreveu.
+
+Configuração única no Resend (resend.com):
+
+1. **Domains** → o domínio do site → ligar **Receiving**. O Resend mostra um registro **MX**.
+2. Criar esse registro MX no DNS do domínio (Hostinger → Domínios → DNS). Se o domínio já
+   recebe e-mail em outro lugar, use um subdomínio para não desviar a caixa existente.
+3. **Webhooks** → Add endpoint → `https://<site>/api/webhooks/resend`, evento `email.received`.
+
+Para trocar o destino, basta mudar o campo no painel. Anexos não são repassados (o repasse avisa
+quantos havia).

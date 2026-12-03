@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { format, parseISO } from 'date-fns'
 import { Logo } from '@/components/shared/Logo'
 import { RodapePublico } from '@/components/shared/RodapePublico'
-import { emailDeContato, getInfoCasa } from '@/lib/queries/casa'
+import { emailDeContato, getInfoCasa, linkWhatsApp } from '@/lib/queries/casa'
 import { DATA_TEXTOS_LGPD, RETENCAO_CADASTRO_ANOS, VERSAO_TEXTOS_LGPD } from '@/lib/consentimento'
 
 export const metadata = {
@@ -40,6 +40,13 @@ export default async function PrivacidadePage() {
     </a>
   ) : null
 
+  const whatsapp = linkWhatsApp(infoCasa.telefoneContato)
+  const linkWhats = whatsapp ? (
+    <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="text-brand-dark underline whitespace-nowrap">
+      {infoCasa.telefoneContato}
+    </a>
+  ) : null
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-brand-light via-background to-background">
       <div className="mx-auto max-w-2xl px-4 py-10">
@@ -63,8 +70,12 @@ export default async function PrivacidadePage() {
               )}
             </p>
             <p>
-              {linkContato ? (
+              {linkContato && linkWhats ? (
+                <>Pedidos e dúvidas sobre seus dados: {linkContato} ou pelo WhatsApp {linkWhats}.</>
+              ) : linkContato ? (
                 <>Pedidos e dúvidas sobre seus dados: {linkContato}.</>
+              ) : linkWhats ? (
+                <>Pedidos e dúvidas sobre seus dados: pelo WhatsApp {linkWhats}.</>
               ) : (
                 <>Pedidos e dúvidas sobre seus dados podem ser feitos pessoalmente na Casa.</>
               )}
@@ -197,8 +208,12 @@ export default async function PrivacidadePage() {
               cópias de segurança feitas antes do pedido somem sozinhas em até 30 dias.
             </p>
             <p>
-              {linkContato ? (
+              {linkContato && linkWhats ? (
+                <>Para fazer o pedido, escreva para {linkContato} ou mande mensagem pelo WhatsApp {linkWhats}.</>
+              ) : linkContato ? (
                 <>Para fazer o pedido, escreva para {linkContato}.</>
+              ) : linkWhats ? (
+                <>Para fazer o pedido, mande mensagem pelo WhatsApp {linkWhats}.</>
               ) : (
                 <>Para fazer o pedido, fale com a Casa pessoalmente.</>
               )}{' '}
