@@ -268,6 +268,8 @@ export const configuracoesCasa = pgTable(
     orientacoes: text('orientacoes'),
     politicaCancelamento: text('politica_cancelamento'),
     responsavelDados: text('responsavel_dados'),
+    // Para onde o site repassa o que chega no e-mail de contato (recebido pelo Resend)
+    emailRepasse: text('email_repasse'),
     atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [check('configuracoes_casa_linha_unica', sql`${t.id} = 1`)]

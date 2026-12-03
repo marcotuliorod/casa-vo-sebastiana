@@ -39,7 +39,8 @@ export const TIMEOUT_RESEND_MS = 8000
  */
 export async function enviarEmail(
   para: string[],
-  email: EmailMontado
+  email: EmailMontado,
+  opcoes: { responderPara?: string } = {}
 ): Promise<ResultadoEnvioEmail> {
   const apiKey = process.env.RESEND_API_KEY
   const from = remetente()
@@ -47,7 +48,7 @@ export async function enviarEmail(
     throw new Error('E-mail: configure RESEND_API_KEY e EMAIL_FROM no .env')
   }
 
-  const replyTo = process.env.EMAIL_REPLY_TO || undefined
+  const replyTo = opcoes.responderPara || process.env.EMAIL_REPLY_TO || undefined
 
   // Sem limite, um Resend lento prende o formulário do consulente; o erro cai na fila de reenvio.
   const res = await fetch('https://api.resend.com/emails', {

@@ -104,7 +104,11 @@ export function CasaForm({ info }: { info: InfoCasa }) {
             <Campo nome="email_contato" rotulo="E-mail de contato" valor={info.emailContato} estado={estado}
               maxLength={254} tipo="email" />
             <Campo nome="telefone_contato" rotulo="Telefone de contato" valor={info.telefoneContato} estado={estado}
-              maxLength={30} tipo="tel" placeholder="(11) 99999-9999" />
+              maxLength={30} tipo="tel" placeholder="(11) 99999-9999"
+              ajuda="Se for celular com WhatsApp, a página de Privacidade mostra um link para conversar por lá." />
+            <Campo nome="email_repasse" rotulo="Repassar mensagens do e-mail de contato para" valor={info.emailRepasse}
+              estado={estado} maxLength={254} tipo="email" placeholder="alguem@gmail.com"
+              ajuda="Só vale se o e-mail de contato for do domínio do site e o recebimento estiver ligado no Resend. As mensagens chegam neste endereço; responder vai direto para quem escreveu. Não aparece no site." />
           </fieldset>
 
           <fieldset className="space-y-4">

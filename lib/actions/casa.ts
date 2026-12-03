@@ -33,6 +33,10 @@ const schemaCasa = z.object({
   orientacoes: texto(2000, 'Orientações'),
   politica_cancelamento: texto(1000, 'Política de cancelamento'),
   responsavel_dados: texto(200, 'Responsável pelos dados'),
+  email_repasse: texto(254, 'E-mail para repasse').refine(
+    (v) => v === null || z.email().safeParse(v).success,
+    'E-mail para repasse inválido'
+  ),
 })
 
 export async function salvarInfoCasa(_estado: EstadoFormCasa, formData: FormData): Promise<EstadoFormCasa> {
@@ -56,6 +60,7 @@ export async function salvarInfoCasa(_estado: EstadoFormCasa, formData: FormData
     orientacoes: v.orientacoes,
     politicaCancelamento: v.politica_cancelamento,
     responsavelDados: v.responsavel_dados,
+    emailRepasse: v.email_repasse?.toLowerCase() ?? null,
     atualizadoEm: new Date(),
   }
 

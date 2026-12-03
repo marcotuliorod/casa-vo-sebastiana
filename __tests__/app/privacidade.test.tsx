@@ -64,7 +64,26 @@ describe('página de privacidade', () => {
     expect(screen.getByText(/até 2 anos depois do seu último/)).toBeInTheDocument()
     expect(screen.getByText(/maiores de 18 anos/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'gov.br/anpd' })).toHaveAttribute('href', 'https://www.gov.br/anpd')
-    expect(screen.getByText(/Versão 1\.0, de 25\/11\/2026/)).toBeInTheDocument()
+    expect(screen.getByText(/Versão 1\.1, de 03\/12\/2026/)).toBeInTheDocument()
+  })
+
+  it('com celular de contato, oferece o WhatsApp junto do e-mail', async () => {
+    getInfoCasa.mockResolvedValue({
+      ...INFO_CASA_VAZIA,
+      emailContato: 'lgpd@exemplo.com',
+      telefoneContato: '+55 31 9299-2852',
+    })
+    await renderPagina()
+    const links = screen.getAllByRole('link', { name: '+55 31 9299-2852' })
+    expect(links).toHaveLength(2)
+    for (const link of links) expect(link).toHaveAttribute('href', 'https://wa.me/553192992852')
+    expect(screen.getByText(/ou mande mensagem pelo WhatsApp/)).toBeInTheDocument()
+  })
+
+  it('não mostra WhatsApp para telefone fixo', async () => {
+    getInfoCasa.mockResolvedValue({ ...INFO_CASA_VAZIA, telefoneContato: '(31) 3333-4444' })
+    await renderPagina()
+    expect(screen.queryByText(/WhatsApp/)).not.toBeInTheDocument()
   })
 
   it('lista os direitos e o prazo de resposta', async () => {

@@ -72,6 +72,7 @@ describe('templates de e-mail', () => {
       orientacoes: 'Chegue 15 minutos antes.\nUse roupa clara.',
       politicaCancelamento: 'Cancele pelo link.',
       responsavelDados: null,
+      emailRepasse: null,
     }
 
     it('pedido recebido: endereço, mapa clicável, contato e orientações', () => {
