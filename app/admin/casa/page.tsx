@@ -1,7 +1,8 @@
 export const dynamic = 'force-dynamic'
 
-import { getInfoCasa } from '@/lib/queries/casa'
+import { emailDeContato, getInfoCasa } from '@/lib/queries/casa'
 import { CasaForm } from './CasaForm'
+import { TesteEmailContato } from './TesteEmailContato'
 
 export const metadata = {
   title: 'Informações da Casa',
@@ -21,6 +22,7 @@ export default async function CasaPage() {
       </div>
 
       <CasaForm info={info} />
+      <TesteEmailContato destino={emailDeContato(info)} />
     </div>
   )
 }
