@@ -225,6 +225,9 @@ Configuração única no Resend (resend.com):
 2. Criar esse registro MX no DNS do domínio (Hostinger → Domínios → DNS). Se o domínio já
    recebe e-mail em outro lugar, use um subdomínio para não desviar a caixa existente.
 3. **Webhooks** → Add endpoint → `https://<site>/api/webhooks/resend`, evento `email.received`.
+4. **API keys**: a chave usada pelo site (`RESEND_API_KEY`) precisa de **Full access**. Com
+   "Sending access" o site recebe o aviso mas não consegue ler a mensagem, e nada é repassado.
+   A permissão se troca no próprio Resend (Edit API key), sem mexer no servidor.
 
 Para trocar o destino, basta mudar o campo no painel. Anexos não são repassados (o repasse avisa
 quantos havia).
