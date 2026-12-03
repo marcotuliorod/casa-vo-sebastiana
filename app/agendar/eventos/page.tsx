@@ -4,6 +4,8 @@ import { listarEventosAtivos, getOcorrenciasEvento } from '@/lib/queries/eventos
 import { removerFormatacao } from '@/lib/utils/texto-formatado'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import { getIdentidade } from '@/lib/negocio/identidade-servidor'
+import { referencias } from '@/lib/negocio/identidade'
 
 export const metadata = {
   title: 'Eventos',
@@ -13,7 +15,7 @@ export const metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function EventosPublicosPage() {
-  const eventos = await listarEventosAtivos()
+  const [eventos, identidade] = await Promise.all([listarEventosAtivos(), getIdentidade()])
 
   const eventosComOcorrencias = await Promise.all(
     eventos.map(async (evento) => ({
@@ -35,7 +37,7 @@ export default async function EventosPublicosPage() {
           <h2 className="text-xl font-serif font-semibold text-brand-dark">Eventos</h2>
         </div>
         <p className="text-sm text-gray-500 mb-6">
-          Inscreva-se nos eventos abertos da Casa de Vó Sebastiana.
+          Inscreva-se nos eventos abertos {referencias(identidade).daNome}.
         </p>
 
         {eventosDisponiveis.length === 0 ? (

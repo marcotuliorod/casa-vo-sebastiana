@@ -19,6 +19,8 @@ vi.mock('next/headers', () => ({ headers: async () => cabecalhos.atual }))
 import { caminhoDoNegocio, negocioAtual, prefixoDoNegocio, urlDoNegocio } from '@/lib/negocio/atual'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { listarRecados } from '@/lib/queries/recados'
+import { getIdentidade, negocioParaOLayout } from '@/lib/negocio/identidade-servidor'
+import { IDENTIDADE_NEUTRA } from '@/lib/negocio/identidade'
 
 const DATABASE_URL = process.env.DATABASE_URL
 
@@ -42,7 +44,7 @@ describe.skipIf(!DATABASE_URL)('endereço do negócio — integração com Postg
     const [ativo] = await dono
       .insert(schema.negocios)
       .values([
-        { slug: slugAtivo, nome: 'Estúdio Ativo' },
+        { slug: slugAtivo, nome: 'Estúdio Ativo', genero: 'm', descricao: 'Pilates e terapias.' },
         { slug: slugInativo, nome: 'Estúdio Desativado', ativo: false },
       ])
       .returning()
@@ -101,5 +103,32 @@ describe.skipIf(!DATABASE_URL)('endereço do negócio — integração com Postg
 
     abrirComo(slugInativo)
     await expect(negocioAtual()).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404|NEXT_NOT_FOUND/)
+  })
+
+  it('nome, descrição e textos vêm do negócio aberto; a Casa segue com os dela', async () => {
+    abrirComo(slugAtivo)
+    const estudio = await getIdentidade()
+    expect([estudio.nome, estudio.genero, estudio.descricao, estudio.logoVertical]).toEqual([
+      'Estúdio Ativo',
+      'm',
+      'Pilates e terapias.',
+      null,
+    ])
+    expect((await getInfoCasa()).identidade.nome).toBe('Estúdio Ativo')
+    expect(await negocioParaOLayout()).toMatchObject({ prefixo: `/${slugAtivo}` })
+
+    abrirComo(null)
+    const casa = await getIdentidade()
+    expect([casa.nome, casa.apelido, casa.genero, casa.servicoSensivel]).toEqual([
+      'Casa de Vó Sebastiana',
+      'Casa',
+      'f',
+      'atendimento espiritual na Umbanda',
+    ])
+  })
+
+  it('endereço desconhecido: o layout mostra identidade neutra e links sem o slug', async () => {
+    abrirComo(`${marcador}-nao-existe`)
+    expect(await negocioParaOLayout()).toEqual({ prefixo: '', identidade: IDENTIDADE_NEUTRA })
   })
 })

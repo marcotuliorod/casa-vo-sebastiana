@@ -15,4 +15,4 @@ export const DATA_TEXTOS_LGPD = '2026-12-03'
 export const RETENCAO_CADASTRO_ANOS = 2
 
 export const MENSAGEM_TELEFONE_DE_OUTRO_CADASTRO =
-  'Este telefone já está cadastrado com outro e-mail. Use o mesmo e-mail do seu primeiro agendamento ou fale com a Casa.'
+  'Este telefone já está cadastrado com outro e-mail. Use o mesmo e-mail do seu primeiro agendamento ou entre em contato conosco.'

@@ -1,0 +1,100 @@
+// Identidade de cada negócio nas páginas e nos e-mails: nome, forma curta, artigo,
+// descrição, segmento, logo. Vem da tabela negocios (migração 0010).
+//
+// Este arquivo não acessa o banco (é usado também no navegador); a leitura fica em
+// lib/negocio/identidade-servidor.ts.
+
+export type Genero = 'f' | 'm' | 'n'
+
+export interface Identidade {
+  nome: string
+  /** Forma curta no meio das frases ("confirmado pela Casa"); null = o nome. */
+  apelido: string | null
+  genero: Genero
+  descricao: string | null
+  segmento: string | null
+  tituloSite: string | null
+  /** Completa "o pedido mostra que você procura ..."; null quando o agendamento não revela dado sensível. */
+  servicoSensivel: string | null
+  /** Despedida dos e-mails de agendamento; null = nenhuma. */
+  despedida: string | null
+  logoHorizontal: string | null
+  logoVertical: string | null
+}
+
+/** A Casa de Vó Sebastiana (negócio nº 1): os mesmos valores gravados na migração 0010. */
+export const IDENTIDADE_CASA: Identidade = {
+  nome: 'Casa de Vó Sebastiana',
+  apelido: 'Casa',
+  genero: 'f',
+  descricao: 'Um espaço de acolhimento espiritual, fé e cura pela tradição da Umbanda.',
+  segmento: 'Umbanda',
+  tituloSite: 'Casa de Vó Sebastiana — Agendamento Espiritual',
+  servicoSensivel: 'atendimento espiritual na Umbanda',
+  despedida: 'Que a energia do Orixá abençoe você!',
+  logoHorizontal: '/logo-horizontal.png',
+  logoVertical: '/logo-vertical.png',
+}
+
+/** Para endereço de negócio que não existe, ou quando o negócio não pôde ser lido. */
+export const IDENTIDADE_NEUTRA: Identidade = {
+  ...identidadeSimples('Agendamento online'),
+  tituloSite: 'Agendamento online',
+}
+
+/** Identidade mínima, só com o nome. */
+export function identidadeSimples(nome: string): Identidade {
+  return {
+    nome,
+    apelido: null,
+    genero: 'n',
+    descricao: null,
+    segmento: null,
+    tituloSite: null,
+    servicoSensivel: null,
+    despedida: null,
+    logoHorizontal: null,
+    logoVertical: null,
+  }
+}
+
+const ARTIGOS: Record<Genero, { o: string; em: string; de: string; por: string }> = {
+  f: { o: 'a', em: 'na', de: 'da', por: 'pela' },
+  m: { o: 'o', em: 'no', de: 'do', por: 'pelo' },
+  n: { o: '', em: 'em', de: 'de', por: 'por' },
+}
+
+function junto(antes: string, nome: string): string {
+  return antes ? `${antes} ${nome}` : nome
+}
+
+/**
+ * Formas do nome para usar no meio das frases, com o artigo certo:
+ * "na Casa de Vó Sebastiana", "pela Casa", "no Estúdio Luz", "em Ana Souza Terapias".
+ */
+export function referencias(identidade: Identidade) {
+  const a = ARTIGOS[identidade.genero] ?? ARTIGOS.n
+  const nome = identidade.nome
+  const curto = identidade.apelido?.trim() || nome
+  return {
+    nome,
+    curto,
+    oNome: junto(a.o, nome),
+    naNome: junto(a.em, nome),
+    daNome: junto(a.de, nome),
+    pelaNome: junto(a.por, nome),
+    oCurto: junto(a.o, curto),
+    naCurto: junto(a.em, curto),
+    daCurto: junto(a.de, curto),
+    pelaCurto: junto(a.por, curto),
+  }
+}
+
+/** Primeira letra maiúscula (início de frase: "A Casa de Vó Sebastiana alterou..."). */
+export function maiuscula(texto: string): string {
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
+
+export function tituloDoSite(identidade: Identidade): string {
+  return identidade.tituloSite?.trim() || `${identidade.nome} — Agendamento online`
+}

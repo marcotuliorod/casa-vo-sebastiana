@@ -13,6 +13,8 @@ import { InfoCasaBloco } from '@/components/shared/InfoCasaBloco'
 import { formatarDataExtensoTitulo } from '@/lib/utils/date'
 import { formatarTelefone } from '@/lib/utils/phone'
 import { Calendar, Clock, User, Phone, CheckCircle2, Sparkles } from 'lucide-react'
+import { getIdentidade } from '@/lib/negocio/identidade-servidor'
+import { referencias } from '@/lib/negocio/identidade'
 
 interface Props {
   params: Promise<{ token: string }>
@@ -22,7 +24,7 @@ interface Props {
 export default async function AgendamentoPage({ params, searchParams }: Props) {
   const { token } = await params
   const { from } = await searchParams
-  const agendamento = await getAgendamentoPorToken(token)
+  const [agendamento, identidade] = await Promise.all([getAgendamentoPorToken(token), getIdentidade()])
 
   if (!agendamento) notFound()
 
@@ -46,7 +48,7 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
           <div className="mb-6 rounded-xl bg-brand-areia border border-brand-muted/40 p-4 text-center">
             <p className="font-semibold text-brand-dark">🕐 Agendamento recebido!</p>
             <p className="text-sm text-brand mt-1">
-              Aguardando confirmação da Casa. Enviamos os detalhes para o seu e-mail.
+              Aguardando confirmação {referencias(identidade).daCurto}. Enviamos os detalhes para o seu e-mail.
             </p>
           </div>
         )}

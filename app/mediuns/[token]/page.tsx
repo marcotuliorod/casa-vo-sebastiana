@@ -7,6 +7,7 @@ import { MuralRecados } from './MuralRecados'
 import { formatarDataExtensoTitulo } from '@/lib/utils/date'
 import { formatarTelefone } from '@/lib/utils/phone'
 import type { AgendamentoComCliente } from '@/types/database'
+import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 
 interface Props {
   params: Promise<{ token: string }>
@@ -69,10 +70,11 @@ export default async function MediumPage({ params }: Props) {
 
   if (!medium) notFound()
 
-  const [meus, disponiveis, recados] = await Promise.all([
+  const [meus, disponiveis, recados, identidade] = await Promise.all([
     getAgendamentosDoMedium(medium.id),
     getAgendamentosDisponiveisMedium(),
     listarRecados(),
+    getIdentidade(),
   ])
 
   return (
@@ -81,7 +83,7 @@ export default async function MediumPage({ params }: Props) {
       <header className="bg-white border-b">
         <div className="max-w-2xl mx-auto px-4 py-5">
           <p className="text-xs text-purple-600 font-medium uppercase tracking-wide mb-1">
-            Casa de Vó Sebastiana
+            {identidade.nome}
           </p>
           <h1 className="text-xl font-serif font-bold text-gray-900">
             Olá, {medium.nome}

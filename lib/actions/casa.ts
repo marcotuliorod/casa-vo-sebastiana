@@ -111,7 +111,7 @@ export async function enviarEmailTesteContato(_estado: EstadoTesteEmail): Promis
   }
 
   try {
-    const resultado = await enviarEmail([para], emailTesteContato({ enviadoPor: admin.email }))
+    const resultado = await enviarEmail([para], emailTesteContato({ enviadoPor: admin.email, casa: await getInfoCasa() }))
     if (!resultado.sucesso) {
       console.error('[E-mail] Teste do e-mail de contato recusado:', resultado.erro)
       return { erro: `O envio falhou: ${resultado.erro ?? 'erro desconhecido'}. Confira o endereço e tente de novo.` }

@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest'
+import { IDENTIDADE_CASA, identidadeSimples } from '@/lib/negocio/identidade'
+import { INFO_CASA_VAZIA } from '@/lib/queries/casa'
 import {
   emailAgendamentoAlterado,
   emailAgendamentoConfirmado,
@@ -74,6 +76,7 @@ describe('templates de e-mail', () => {
       politicaCancelamento: 'Cancele pelo link.',
       responsavelDados: null,
       emailRepasse: null,
+      identidade: IDENTIDADE_CASA,
     }
 
     it('pedido recebido: endereço, mapa clicável, contato e orientações', () => {
@@ -156,5 +159,35 @@ describe('templates de e-mail', () => {
     expect(e.texto).toContain('Enviado por: admin<x>@casa.org')
     expect(e.html).toContain('admin&lt;x&gt;@casa.org')
     expect(emailTesteContato({ enviadoPor: null }).texto).not.toContain('Enviado por')
+  })
+
+  describe('outros negócios', () => {
+    const estudio = {
+      ...INFO_CASA_VAZIA,
+      identidade: { ...identidadeSimples('Estúdio Luz'), genero: 'm' as const, despedida: 'Até logo!' },
+    }
+    const semArtigo = { ...INFO_CASA_VAZIA, identidade: identidadeSimples('Ana Souza Terapias') }
+
+    it('usam o nome, o artigo e a despedida do negócio, sem nada da Casa', () => {
+      const e = emailConfirmacao({ ...BASE, casa: estudio })
+      expect(e.assunto).toBe('Agendamento recebido — Estúdio Luz')
+      expect(e.texto).toContain('Recebemos seu pedido de agendamento no Estúdio Luz.')
+      expect(e.texto).toContain('Ele ainda precisa ser confirmado pelo Estúdio Luz.')
+      expect(e.texto).toContain('Até logo!')
+      expect(e.texto.trimEnd().endsWith('Estúdio Luz')).toBe(true)
+      expect(e.texto + e.html).not.toMatch(/Casa|Orixá/)
+    })
+
+    it('nome sem artigo fica natural', () => {
+      const e = emailAgendamentoAlterado({ ...BASE, dataAnterior: '2026-05-10', horaAnterior: '10:00', casa: semArtigo })
+      expect(e.texto).toContain('Ana Souza Terapias alterou seu agendamento')
+      const l = emailLembrete24h({ ...BASE, casa: semArtigo })
+      expect(l.texto).toContain('seu atendimento em Ana Souza Terapias é amanhã')
+    })
+
+    it('sem despedida cadastrada, o e-mail termina sem ela', () => {
+      const e = emailConfirmacao({ ...BASE, casa: semArtigo })
+      expect(e.texto).not.toContain('Orixá')
+    })
   })
 })

@@ -620,7 +620,7 @@ describe('avisos à Casa por e-mail', () => {
 
       await executar()
 
-      expect(template).toHaveBeenCalledWith(dados)
+      expect(template).toHaveBeenCalledWith({ ...dados, casa: expect.anything() })
       expect(enviosPara('admin')).toEqual([[ADMINS, expect.objectContaining({ assunto: `assunto-${assunto}` })]])
       expect(inseridos.has(emailQueue)).toBe(false)
       // Só o consulente entra no histórico
