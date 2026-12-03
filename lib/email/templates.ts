@@ -9,7 +9,7 @@ import type { InfoCasa } from '@/lib/queries/casa'
 const NOME_CASA = 'Casa de Vó Sebastiana'
 const COR_BOTAO = '#4A86C8'
 
-function escapeHtml(valor: string): string {
+export function escapeHtml(valor: string): string {
   return valor
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

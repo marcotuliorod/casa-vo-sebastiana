@@ -1,0 +1,61 @@
+// Webhook do Resend (evento email.received): repassa o que chega no e-mail de contato
+// da Casa para o "e-mail para repasse" do painel (/admin/casa). Ver lib/email/repasse.ts
+// e docs/operacao.md ("E-mail de contato").
+
+import { NextRequest, NextResponse } from 'next/server'
+import { getInfoCasa } from '@/lib/queries/casa'
+import { emailConfigurado, enviarEmail, TIMEOUT_RESEND_MS } from '@/lib/email/cliente'
+import { destinoDoRepasse, enderecoDe, montarRepasse, type EmailRecebido } from '@/lib/email/repasse'
+
+export const dynamic = 'force-dynamic'
+
+// O Resend repete o aviso se a resposta demorar ou falhar: não repassar duas vezes.
+const jaRepassados = new Set<string>()
+const MAX_LEMBRADOS = 500
+
+async function buscarRecebido(id: string): Promise<EmailRecebido | null> {
+  const res = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(id)}`, {
+    signal: AbortSignal.timeout(TIMEOUT_RESEND_MS),
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+  })
+  if (res.status === 404 || res.status === 422) return null
+  if (!res.ok) throw new Error(`Resend respondeu HTTP ${res.status}`)
+  return (await res.json()) as EmailRecebido
+}
+
+export async function POST(req: NextRequest) {
+  const evento = (await req.json().catch(() => null)) as
+    | { type?: string; data?: { email_id?: unknown } }
+    | null
+  const id = evento?.data?.email_id
+  if (evento?.type !== 'email.received' || typeof id !== 'string' || !/^[\w-]{1,100}$/.test(id)) {
+    return NextResponse.json({ ignorado: 'evento não tratado' })
+  }
+  if (jaRepassados.has(id)) return NextResponse.json({ ignorado: 'já repassado' })
+  if (!emailConfigurado()) return NextResponse.json({ ignorado: 'e-mail não configurado' })
+
+  try {
+    const recebido = await buscarRecebido(id)
+    if (!recebido) return NextResponse.json({ ignorado: 'mensagem não encontrada' })
+
+    const info = await getInfoCasa()
+    const decisao = destinoDoRepasse(recebido, info.emailContato, info.emailRepasse)
+    if ('motivo' in decisao) {
+      console.warn(`[Repasse] Não repassado (${decisao.motivo})`)
+      return NextResponse.json({ ignorado: decisao.motivo })
+    }
+
+    const resultado = await enviarEmail([decisao.destino], montarRepasse(recebido, info.emailContato!), {
+      responderPara: enderecoDe(recebido.from),
+    })
+    if (!resultado.sucesso) throw new Error(resultado.erro)
+
+    if (jaRepassados.size >= MAX_LEMBRADOS) jaRepassados.clear()
+    jaRepassados.add(id)
+    return NextResponse.json({ repassado: true })
+  } catch (erro) {
+    // 500 faz o Resend tentar de novo mais tarde
+    console.error('[Repasse] Falha:', erro instanceof Error ? erro.message : erro)
+    return NextResponse.json({ erro: 'falha no repasse' }, { status: 500 })
+  }
+}

@@ -1,0 +1,1 @@
+ALTER TABLE "configuracoes_casa" ADD COLUMN "email_repasse" text;
