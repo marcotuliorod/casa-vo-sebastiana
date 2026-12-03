@@ -2,8 +2,10 @@
 // Campos vazios ficam null; quem exibe esconde o bloco correspondente.
 
 import { cache } from 'react'
+import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { configuracoesCasa } from '@/lib/db/schema'
+import { negocioAtualId } from '@/lib/negocio/contexto'
 
 export interface InfoCasa {
   endereco: string | null
@@ -28,10 +30,21 @@ export const INFO_CASA_VAZIA: InfoCasa = {
   emailRepasse: null,
 }
 
-/** Uma consulta por requisição; se o banco falhar, segue sem as informações (o site não cai). */
-export const getInfoCasa = cache(async (): Promise<InfoCasa> => {
+/**
+ * Informações do negócio atual. Uma consulta por requisição e por negócio; se o
+ * banco falhar, segue sem as informações (o site não cai).
+ */
+export function getInfoCasa(): Promise<InfoCasa> {
+  return infoDoNegocio(negocioAtualId())
+}
+
+const infoDoNegocio = cache(async (negocioId: string): Promise<InfoCasa> => {
   try {
-    const [linha] = await db.select().from(configuracoesCasa).limit(1)
+    const [linha] = await db
+      .select()
+      .from(configuracoesCasa)
+      .where(eq(configuracoesCasa.negocioId, negocioId))
+      .limit(1)
     if (!linha) return INFO_CASA_VAZIA
     return {
       endereco: linha.endereco,

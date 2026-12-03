@@ -13,6 +13,7 @@ import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { inArray, like } from 'drizzle-orm'
 import { formatInTimeZone } from 'date-fns-tz'
 import * as schema from '@/lib/db/schema'
+import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 import { listarAgendamentos } from '@/lib/queries/appointments'
 import { listarEventosAtivos } from '@/lib/queries/eventos'
 import { getMediumPorToken, getAgendamentosDoMedium } from '@/lib/queries/mediuns'
@@ -56,21 +57,21 @@ describe.skipIf(!DATABASE_URL)('queries — integração com Postgres real', () 
     const [clienteAna, clienteBeto] = await db
       .insert(schema.clientes)
       .values([
-        { nome: `${marcador}Ana Silva`, telefone: `${marcador}ana` },
-        { nome: `${marcador}Beto Souza`, telefone: `${marcador}beto` },
+        { negocioId: NEGOCIO_CASA_ID, nome: `${marcador}Ana Silva`, telefone: `${marcador}ana` },
+        { negocioId: NEGOCIO_CASA_ID, nome: `${marcador}Beto Souza`, telefone: `${marcador}beto` },
       ])
       .returning()
 
     const dataTeste = '2031-06-15'
     await db.insert(schema.agendamentos).values([
-      {
+      { negocioId: NEGOCIO_CASA_ID,
         clienteId: clienteAna.id,
         dataAgendada: dataTeste,
         horaInicio: '09:00',
         horaFim: '09:30',
         status: 'pendente',
       },
-      {
+      { negocioId: NEGOCIO_CASA_ID,
         clienteId: clienteBeto.id,
         dataAgendada: dataTeste,
         horaInicio: '10:00',
@@ -88,12 +89,12 @@ describe.skipIf(!DATABASE_URL)('queries — integração com Postgres real', () 
   it('listarAgendamentos com tipo=evento só retorna agendamentos vinculados a evento', async () => {
     const [cliente] = await db
       .insert(schema.clientes)
-      .values({ nome: `${marcador}Cliente Evento`, telefone: `${marcador}evento_tipo` })
+      .values({ negocioId: NEGOCIO_CASA_ID, nome: `${marcador}Cliente Evento`, telefone: `${marcador}evento_tipo` })
       .returning()
 
     const [evento] = await db
       .insert(schema.eventos)
-      .values({
+      .values({ negocioId: NEGOCIO_CASA_ID,
         titulo: `${marcador}Evento Tipo`,
         dataInicio: '2031-07-01',
         horaInicio: '19:00',
@@ -103,7 +104,7 @@ describe.skipIf(!DATABASE_URL)('queries — integração com Postgres real', () 
       .returning()
 
     await db.insert(schema.agendamentos).values([
-      {
+      { negocioId: NEGOCIO_CASA_ID,
         clienteId: cliente.id,
         eventoId: evento.id,
         dataAgendada: '2031-07-01',
@@ -111,7 +112,7 @@ describe.skipIf(!DATABASE_URL)('queries — integração com Postgres real', () 
         horaFim: '20:00',
         status: 'pendente',
       },
-      {
+      { negocioId: NEGOCIO_CASA_ID,
         clienteId: cliente.id,
         dataAgendada: '2031-07-02',
         horaInicio: '09:00',
@@ -133,7 +134,7 @@ describe.skipIf(!DATABASE_URL)('queries — integração com Postgres real', () 
     // Início há 30 dias, recorrência semanal sem data de fim — tem ocorrências futuras
     const inicioPassado = dataBR(-30)
 
-    await db.insert(schema.eventos).values({
+    await db.insert(schema.eventos).values({ negocioId: NEGOCIO_CASA_ID,
       titulo: `${marcador}Gira Semanal`,
       dataInicio: inicioPassado,
       horaInicio: '19:00',
@@ -150,7 +151,7 @@ describe.skipIf(!DATABASE_URL)('queries — integração com Postgres real', () 
   it('listarEventosAtivos NÃO inclui evento único cuja data já passou', async () => {
     const ontem = dataBR(-1)
 
-    await db.insert(schema.eventos).values({
+    await db.insert(schema.eventos).values({ negocioId: NEGOCIO_CASA_ID,
       titulo: `${marcador}Evento Passado`,
       dataInicio: ontem,
       horaInicio: '19:00',
@@ -167,16 +168,16 @@ describe.skipIf(!DATABASE_URL)('queries — integração com Postgres real', () 
   it('getMediumPorToken + getAgendamentosDoMedium fazem o join com cliente corretamente', async () => {
     const [medium] = await db
       .insert(schema.mediuns)
-      .values({ nome: `${marcador}Médium Teste`, tokenAcesso: `${marcador}token123` })
+      .values({ negocioId: NEGOCIO_CASA_ID, nome: `${marcador}Médium Teste`, tokenAcesso: `${marcador}token123` })
       .returning()
 
     const [cliente] = await db
       .insert(schema.clientes)
-      .values({ nome: `${marcador}Cliente Medium`, telefone: `${marcador}medium_cli` })
+      .values({ negocioId: NEGOCIO_CASA_ID, nome: `${marcador}Cliente Medium`, telefone: `${marcador}medium_cli` })
       .returning()
 
     const dataFutura = dataBR(10)
-    await db.insert(schema.agendamentos).values({
+    await db.insert(schema.agendamentos).values({ negocioId: NEGOCIO_CASA_ID,
       clienteId: cliente.id,
       mediumId: medium.id,
       dataAgendada: dataFutura,

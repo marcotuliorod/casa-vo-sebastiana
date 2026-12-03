@@ -2,6 +2,7 @@ import { and, eq, gte, lte, ne } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { agendamentos, eventos } from '@/lib/db/schema'
 import { expandirOcorrencias } from '@/lib/utils/recorrencia'
+import { doNegocio } from '@/lib/negocio/contexto'
 
 export type ContagensPorDia = Record<string, { agendamentos: number; eventos: number }>
 
@@ -15,6 +16,7 @@ export async function getContagensPorDia(
       .from(agendamentos)
       .where(
         and(
+          doNegocio(agendamentos),
           gte(agendamentos.dataAgendada, dataInicio),
           lte(agendamentos.dataAgendada, dataFim),
           ne(agendamentos.status, 'cancelado')
@@ -27,7 +29,7 @@ export async function getContagensPorDia(
         dataFimRecorrencia: eventos.dataFimRecorrencia,
       })
       .from(eventos)
-      .where(eq(eventos.ativo, true)),
+      .where(and(doNegocio(eventos), eq(eventos.ativo, true))),
   ])
 
   // Contagem de agendamentos por dia

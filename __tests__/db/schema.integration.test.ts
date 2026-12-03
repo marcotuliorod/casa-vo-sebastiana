@@ -11,6 +11,7 @@ import postgres from 'postgres'
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { eq, inArray, like, sql } from 'drizzle-orm'
 import * as schema from '@/lib/db/schema'
+import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 
 const DATABASE_URL = process.env.DATABASE_URL
 
@@ -47,7 +48,7 @@ describe.skipIf(!DATABASE_URL)('schema Drizzle — integração com Postgres rea
   it('o trigger set_atualizado_em() atualiza atualizado_em em UPDATE', async () => {
     const [cliente] = await db
       .insert(schema.clientes)
-      .values({ nome: 'Cliente Teste', telefone: `${marcador}trigger` })
+      .values({ negocioId: NEGOCIO_CASA_ID, nome: 'Cliente Teste', telefone: `${marcador}trigger` })
       .returning()
 
     await new Promise((r) => setTimeout(r, 1100))
@@ -65,12 +66,12 @@ describe.skipIf(!DATABASE_URL)('schema Drizzle — integração com Postgres rea
     const [clienteA, clienteB] = await db
       .insert(schema.clientes)
       .values([
-        { nome: 'Cliente A', telefone: `${marcador}gist_a` },
-        { nome: 'Cliente B', telefone: `${marcador}gist_b` },
+        { negocioId: NEGOCIO_CASA_ID, nome: 'Cliente A', telefone: `${marcador}gist_a` },
+        { negocioId: NEGOCIO_CASA_ID, nome: 'Cliente B', telefone: `${marcador}gist_b` },
       ])
       .returning()
 
-    await db.insert(schema.agendamentos).values({
+    await db.insert(schema.agendamentos).values({ negocioId: NEGOCIO_CASA_ID,
       clienteId: clienteA.id,
       dataAgendada: dataGistTeste,
       horaInicio: '09:00',
@@ -84,7 +85,7 @@ describe.skipIf(!DATABASE_URL)('schema Drizzle — integração com Postgres rea
     // hoje faz `erroAgendamento.code === '23P01'` no client supabase-js, que
     // expõe o código diretamente).
     await expect(
-      db.insert(schema.agendamentos).values({
+      db.insert(schema.agendamentos).values({ negocioId: NEGOCIO_CASA_ID,
         clienteId: clienteB.id,
         dataAgendada: dataGistTeste,
         horaInicio: '09:00',
@@ -98,14 +99,14 @@ describe.skipIf(!DATABASE_URL)('schema Drizzle — integração com Postgres rea
     const [clienteA, clienteB] = await db
       .insert(schema.clientes)
       .values([
-        { nome: 'Cliente C', telefone: `${marcador}evento_a` },
-        { nome: 'Cliente D', telefone: `${marcador}evento_b` },
+        { negocioId: NEGOCIO_CASA_ID, nome: 'Cliente C', telefone: `${marcador}evento_a` },
+        { negocioId: NEGOCIO_CASA_ID, nome: 'Cliente D', telefone: `${marcador}evento_b` },
       ])
       .returning()
 
     const [evento] = await db
       .insert(schema.eventos)
-      .values({
+      .values({ negocioId: NEGOCIO_CASA_ID,
         titulo: `${marcador}Gira Pública`,
         dataInicio: '2026-09-05',
         horaInicio: '19:00',
@@ -114,7 +115,7 @@ describe.skipIf(!DATABASE_URL)('schema Drizzle — integração com Postgres rea
       })
       .returning()
 
-    await db.insert(schema.agendamentos).values({
+    await db.insert(schema.agendamentos).values({ negocioId: NEGOCIO_CASA_ID,
       clienteId: clienteA.id,
       eventoId: evento.id,
       dataAgendada: '2026-09-05',
@@ -124,7 +125,7 @@ describe.skipIf(!DATABASE_URL)('schema Drizzle — integração com Postgres rea
     })
 
     await expect(
-      db.insert(schema.agendamentos).values({
+      db.insert(schema.agendamentos).values({ negocioId: NEGOCIO_CASA_ID,
         clienteId: clienteB.id,
         eventoId: evento.id,
         dataAgendada: '2026-09-05',
@@ -138,7 +139,7 @@ describe.skipIf(!DATABASE_URL)('schema Drizzle — integração com Postgres rea
   it('o enum appointment_status rejeita valores fora da lista', async () => {
     const [cliente] = await db
       .insert(schema.clientes)
-      .values({ nome: 'Cliente Enum', telefone: `${marcador}enum` })
+      .values({ negocioId: NEGOCIO_CASA_ID, nome: 'Cliente Enum', telefone: `${marcador}enum` })
       .returning()
 
     await expect(

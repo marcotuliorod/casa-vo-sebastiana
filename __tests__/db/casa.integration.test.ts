@@ -1,4 +1,4 @@
-// Informações da Casa contra Postgres real: a tabela aceita uma linha só (id = 1)
+// Informações da Casa contra Postgres real: a tabela aceita uma linha por negócio
 // e getInfoCasa lê o que foi salvo.
 //
 // Requer DATABASE_URL apontando para um Postgres já migrado (`npm run db:migrate`).
@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import * as schema from '@/lib/db/schema'
+import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 import { getInfoCasa } from '@/lib/queries/casa'
 
 const DATABASE_URL = process.env.DATABASE_URL
@@ -37,13 +38,15 @@ describe.skipIf(!DATABASE_URL)('informações da Casa — integração com Postg
   })
 
   it('lê o que foi salvo', async () => {
-    await db.insert(schema.configuracoesCasa).values({ id: 1, endereco: 'Rua das Flores, 10', orientacoes: 'Chegue cedo.' })
+    await db.insert(schema.configuracoesCasa).values({ negocioId: NEGOCIO_CASA_ID, endereco: 'Rua das Flores, 10', orientacoes: 'Chegue cedo.' })
     const info = await getInfoCasa()
     expect(info.endereco).toBe('Rua das Flores, 10')
     expect(info.orientacoes).toBe('Chegue cedo.')
   })
 
-  it('não aceita uma segunda linha', async () => {
-    await expect(db.insert(schema.configuracoesCasa).values({ id: 2, endereco: 'Outra' })).rejects.toThrow()
+  it('não aceita uma segunda linha para o mesmo negócio', async () => {
+    await expect(
+      db.insert(schema.configuracoesCasa).values({ negocioId: NEGOCIO_CASA_ID, endereco: 'Outra' })
+    ).rejects.toThrow()
   })
 })

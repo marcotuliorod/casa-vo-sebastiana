@@ -6,6 +6,7 @@
 import { db } from '@/lib/db'
 import { emailQueue, logsEmail } from '@/lib/db/schema'
 import { mensagemErro } from '@/lib/db/errors'
+import { negocioAtualId } from '@/lib/negocio/contexto'
 import { enviarEmail, type EmailMontado, type ResultadoEnvioEmail } from './cliente'
 import type { EventoLog, TipoFila } from './fila'
 
@@ -27,6 +28,7 @@ export interface EnvioComFila {
 async function enfileirar({ agendamentoId, para, email, tipo }: EnvioComFila) {
   try {
     await db.insert(emailQueue).values({
+      negocioId: negocioAtualId(),
       agendamentoId,
       destinatarios: para.join(', '),
       assunto: email.assunto,
@@ -59,6 +61,7 @@ export async function enviarEmailComFila(envio: EnvioComFila): Promise<boolean> 
   if (envio.evento && envio.agendamentoId) {
     try {
       await db.insert(logsEmail).values({
+        negocioId: negocioAtualId(),
         agendamentoId: envio.agendamentoId,
         evento: envio.evento,
         paraEmail: envio.para.join(', '),

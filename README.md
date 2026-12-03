@@ -185,6 +185,7 @@ Acesse: https://localhost (certificado local automático do Caddy)
 | `ADMIN_EMAIL_NOTIFICACOES` | Não | E-mails (separados por vírgula) que recebem avisos de novos agendamentos, inscrições e cancelamentos |
 | `NEXT_PUBLIC_BASE_URL` | Sim | URL base para os links nos e-mails |
 | `MAX_AGENDAMENTOS_MES` | Não | Máximo de agendamentos por consulente (telefone) no mês. Vazio = sem limite |
+| `NEGOCIO_PADRAO_ID` | Não | Negócio atendido por este servidor (id da tabela `negocios`). Vazio = a Casa de Vó Sebastiana (negócio nº 1) |
 
 O app confere a configuração ao subir (`instrumentation.ts`): sem `DATABASE_URL` ou `AUTH_SECRET`
 ele não inicia em produção (o deploy volta para a versão anterior); as demais faltas geram aviso no log.
@@ -204,14 +205,34 @@ npm run db:migrate    # aplica migrations pendentes
 npm run db:studio     # abre o Drizzle Studio (explorador de dados no navegador)
 ```
 
+### Negócios (preparação para SaaS)
+
+Todas as tabelas de dados têm a coluna `negocio_id`, ligada à tabela `negocios`. A Casa de Vó
+Sebastiana é o negócio nº 1 (`00000000-0000-4000-8000-000000000001`, criado na migração 0008),
+e os dados que já existiam passaram a ser dela.
+
+- **Toda consulta filtra pelo negócio atual** (`doNegocio(tabela)` em `lib/negocio/contexto.ts`)
+  e toda gravação informa `negocioId: negocioAtualId()`. A coluna não tem valor padrão: esquecer o
+  negócio numa gravação vira erro, em vez de gravar no negócio errado.
+- **Negócio atual:** por enquanto, o do servidor (`NEGOCIO_PADRAO_ID`, ou a Casa). Quando cada
+  negócio tiver endereço próprio, a escolha passa a vir do endereço da requisição, no mesmo lugar.
+- **Cron:** passa por cada negócio ativo com `comNegocio(id, ...)`, usando os dados e as
+  informações (endereço, contato) de cada um nos e-mails.
+- **Unicidades valem dentro do negócio:** telefone do consulente, grade de horários, bloqueios e a
+  trava contra dois agendamentos no mesmo horário. Dois negócios podem atender no mesmo horário.
+- `__tests__/db/isolamento-negocios.integration.test.ts` cria um segundo negócio e confere que
+  nenhum dado de um aparece no outro.
+
 ### Tabelas
+
+Além das colunas listadas, todas as tabelas abaixo têm `negocio_id` (UUID, obrigatório).
 
 #### `clientes`
 | Coluna | Tipo | Descrição |
 |--------|------|-----------|
 | `id` | UUID PK | Identificador único |
 | `nome` | TEXT | Nome completo |
-| `telefone` | TEXT UNIQUE | Telefone E.164 (+5511999999999) |
+| `telefone` | TEXT | Telefone E.164 (+5511999999999), único dentro do negócio |
 | `email` | TEXT | E-mail (obrigatório nos pedidos novos; cadastros antigos podem não ter) |
 | `consentimento_em` | TIMESTAMPTZ | Quando a pessoa marcou a autorização de uso dos dados |
 | `notas` | TEXT | Observações internas |

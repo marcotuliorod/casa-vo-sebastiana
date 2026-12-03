@@ -30,6 +30,9 @@ vi.mock('@/lib/db/clientes', () => ({
   idsCadastrosVencidos: (...a: unknown[]) => idsCadastrosVencidos(...(a as [])),
   apagarClienteComHistorico: (...a: unknown[]) => apagarClienteComHistorico(...(a as [])),
 }))
+vi.mock('@/lib/queries/negocios', () => ({
+  listarIdsNegociosAtivos: vi.fn(async () => ['00000000-0000-4000-8000-000000000001']),
+}))
 vi.mock('@/lib/queries/appointments', () => ({
   getAgendamentosParaLembrete: vi.fn(async () => []),
 }))

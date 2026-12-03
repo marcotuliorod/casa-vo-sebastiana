@@ -19,6 +19,7 @@ import postgres from 'postgres'
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { eq, inArray } from 'drizzle-orm'
 import * as schema from '@/lib/db/schema'
+import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 import { inscreverEmEvento } from '@/lib/actions/booking'
 import { assumirAgendamento } from '@/lib/actions/mediuns'
 import { hojeBr } from '@/lib/utils/date'
@@ -70,7 +71,7 @@ describe.skipIf(!DATABASE_URL)('concorrência — integração com Postgres real
     const data = daquiA(7)
     const [evento] = await db
       .insert(schema.eventos)
-      .values({
+      .values({ negocioId: NEGOCIO_CASA_ID,
         titulo: 'Evento de teste de concorrência',
         dataInicio: data,
         horaInicio: '19:00',
@@ -109,19 +110,19 @@ describe.skipIf(!DATABASE_URL)('concorrência — integração com Postgres real
     const meds = await db
       .insert(schema.mediuns)
       .values([
-        { nome: 'Médium Teste A', ativo: true },
-        { nome: 'Médium Teste B', ativo: true },
+        { negocioId: NEGOCIO_CASA_ID, nome: 'Médium Teste A', ativo: true },
+        { negocioId: NEGOCIO_CASA_ID, nome: 'Médium Teste B', ativo: true },
       ])
       .returning()
     mediunsIds.push(...meds.map((m) => m.id))
 
     const [cli] = await db
       .insert(schema.clientes)
-      .values({ nome: 'Consulente Teste', telefone: `+55${telefones[5]}`, email: 'c@exemplo.com' })
+      .values({ negocioId: NEGOCIO_CASA_ID, nome: 'Consulente Teste', telefone: `+55${telefones[5]}`, email: 'c@exemplo.com' })
       .returning()
     const [ag] = await db
       .insert(schema.agendamentos)
-      .values({
+      .values({ negocioId: NEGOCIO_CASA_ID,
         clienteId: cli.id,
         dataAgendada: daquiA(8),
         horaInicio: '06:00',

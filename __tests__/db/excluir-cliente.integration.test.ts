@@ -15,6 +15,7 @@ import postgres from 'postgres'
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { eq, inArray, like } from 'drizzle-orm'
 import * as schema from '@/lib/db/schema'
+import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 import { excluirCliente } from '@/lib/actions/admin'
 
 const DATABASE_URL = process.env.DATABASE_URL
@@ -46,13 +47,13 @@ describe.skipIf(!DATABASE_URL)('excluirCliente — integração com Postgres rea
   it('apaga consulente com histórico, incluindo logs e fila de e-mail', async () => {
     const [cli] = await db
       .insert(schema.clientes)
-      .values({ nome: 'Para excluir', telefone: `${marcador}1`, email: 'excluir@exemplo.com' })
+      .values({ negocioId: NEGOCIO_CASA_ID, nome: 'Para excluir', telefone: `${marcador}1`, email: 'excluir@exemplo.com' })
       .returning()
     const [ag] = await db
       .insert(schema.agendamentos)
-      .values({ clienteId: cli.id, dataAgendada: '2020-01-10', horaInicio: '09:00', horaFim: '09:30', status: 'realizado' })
+      .values({ negocioId: NEGOCIO_CASA_ID, clienteId: cli.id, dataAgendada: '2020-01-10', horaInicio: '09:00', horaFim: '09:30', status: 'realizado' })
       .returning()
-    await db.insert(schema.logsEmail).values({
+    await db.insert(schema.logsEmail).values({ negocioId: NEGOCIO_CASA_ID,
       agendamentoId: ag.id,
       evento: 'confirmacao_agendamento',
       paraEmail: 'excluir@exemplo.com',
@@ -60,7 +61,7 @@ describe.skipIf(!DATABASE_URL)('excluirCliente — integração com Postgres rea
       status: 'enviado',
     })
     // Item da fila com o texto da mensagem (nome, telefone, e-mail): precisa sair junto
-    await db.insert(schema.emailQueue).values({
+    await db.insert(schema.emailQueue).values({ negocioId: NEGOCIO_CASA_ID,
       agendamentoId: ag.id,
       destinatarios: 'excluir@exemplo.com',
       assunto: 'x',
@@ -84,11 +85,11 @@ describe.skipIf(!DATABASE_URL)('excluirCliente — integração com Postgres rea
   it('não apaga nada quando há agendamento ativo', async () => {
     const [cli] = await db
       .insert(schema.clientes)
-      .values({ nome: 'Ativo', telefone: `${marcador}2` })
+      .values({ negocioId: NEGOCIO_CASA_ID, nome: 'Ativo', telefone: `${marcador}2` })
       .returning()
     await db.insert(schema.agendamentos).values([
-      { clienteId: cli.id, dataAgendada: '2020-01-11', horaInicio: '09:00', horaFim: '09:30', status: 'realizado' },
-      { clienteId: cli.id, dataAgendada: '2031-01-11', horaInicio: '10:00', horaFim: '10:30', status: 'confirmado' },
+      { negocioId: NEGOCIO_CASA_ID, clienteId: cli.id, dataAgendada: '2020-01-11', horaInicio: '09:00', horaFim: '09:30', status: 'realizado' },
+      { negocioId: NEGOCIO_CASA_ID, clienteId: cli.id, dataAgendada: '2031-01-11', horaInicio: '10:00', horaFim: '10:30', status: 'confirmado' },
     ])
 
     expect((await excluirCliente(cli.id)).erro).toMatch(/1 agendamento/)

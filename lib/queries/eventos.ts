@@ -4,6 +4,7 @@ import { eventos, agendamentos } from '@/lib/db/schema'
 import { formatInTimeZone } from 'date-fns-tz'
 import { expandirOcorrencias } from '@/lib/utils/recorrencia'
 import type { Evento, OcorrenciaEvento } from '@/types/database'
+import { doNegocio } from '@/lib/negocio/contexto'
 
 const FUSO_BR = 'America/Sao_Paulo'
 
@@ -27,7 +28,7 @@ function mapEvento(e: typeof eventos.$inferSelect): Evento {
 
 /** Todos os eventos — para o painel admin */
 export async function listarEventos(): Promise<Evento[]> {
-  const linhas = await db.select().from(eventos).orderBy(eventos.dataInicio)
+  const linhas = await db.select().from(eventos).where(doNegocio(eventos)).orderBy(eventos.dataInicio)
   return linhas.map(mapEvento)
 }
 
@@ -41,7 +42,7 @@ export async function listarEventosAtivos(): Promise<Evento[]> {
   const futuros = await db
     .select()
     .from(eventos)
-    .where(and(eq(eventos.ativo, true), semFimOuFuturo, gte(eventos.dataInicio, hojeStr)))
+    .where(and(doNegocio(eventos), eq(eventos.ativo, true), semFimOuFuturo, gte(eventos.dataInicio, hojeStr)))
     .orderBy(eventos.dataInicio)
 
   // Para recorrentes com data_inicio passada mas ainda com ocorrências futuras,
@@ -51,6 +52,7 @@ export async function listarEventosAtivos(): Promise<Evento[]> {
     .from(eventos)
     .where(
       and(
+        doNegocio(eventos),
         eq(eventos.ativo, true),
         ne(eventos.recorrencia, 'nenhuma'),
         semFimOuFuturo,
@@ -76,7 +78,7 @@ export async function listarEventosAtivos(): Promise<Evento[]> {
 
 /** Evento por ID */
 export async function getEvento(id: string): Promise<Evento | null> {
-  const [linha] = await db.select().from(eventos).where(eq(eventos.id, id)).limit(1)
+  const [linha] = await db.select().from(eventos).where(and(doNegocio(eventos), eq(eventos.id, id))).limit(1)
   return linha ? mapEvento(linha) : null
 }
 
@@ -99,6 +101,7 @@ export async function getOcorrenciasEvento(evento: Evento): Promise<OcorrenciaEv
     .from(agendamentos)
     .where(
       and(
+        doNegocio(agendamentos),
         eq(agendamentos.eventoId, evento.id),
         inArray(agendamentos.dataAgendada, datas),
         inArray(agendamentos.status, ['pendente', 'confirmado'])
@@ -136,6 +139,7 @@ export async function contarInscritosOcorrencia(
     .from(agendamentos)
     .where(
       and(
+        doNegocio(agendamentos),
         eq(agendamentos.eventoId, eventoId),
         eq(agendamentos.dataAgendada, data),
         inArray(agendamentos.status, ['pendente', 'confirmado'])

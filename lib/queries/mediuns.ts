@@ -5,10 +5,11 @@ import { db } from '@/lib/db'
 import { mediuns, agendamentos } from '@/lib/db/schema'
 import { mapMedium, mapAgendamentoComCliente } from '@/lib/db/mappers'
 import type { Medium, AgendamentoComCliente } from '@/types/database'
+import { doNegocio } from '@/lib/negocio/contexto'
 
 // Listar todos os médiuns (admin)
 export async function listarMediuns(): Promise<Medium[]> {
-  const linhas = await db.select().from(mediuns).orderBy(asc(mediuns.nome))
+  const linhas = await db.select().from(mediuns).where(doNegocio(mediuns)).orderBy(asc(mediuns.nome))
   return linhas.map(mapMedium)
 }
 
@@ -17,7 +18,7 @@ export async function getMediumPorToken(token: string): Promise<Medium | null> {
   const [linha] = await db
     .select()
     .from(mediuns)
-    .where(and(eq(mediuns.tokenAcesso, token), eq(mediuns.ativo, true)))
+    .where(and(doNegocio(mediuns), eq(mediuns.tokenAcesso, token), eq(mediuns.ativo, true)))
     .limit(1)
 
   return linha ? mapMedium(linha) : null
@@ -31,6 +32,7 @@ export async function getAgendamentosDoMedium(
 
   const linhas = await db.query.agendamentos.findMany({
     where: and(
+      doNegocio(agendamentos),
       eq(agendamentos.mediumId, mediumId),
       gte(agendamentos.dataAgendada, hoje),
       inArray(agendamentos.status, ['pendente', 'confirmado'])
@@ -49,7 +51,7 @@ export async function getMediunsNomesMap(ids: string[]): Promise<Record<string, 
   const linhas = await db
     .select({ id: mediuns.id, nome: mediuns.nome })
     .from(mediuns)
-    .where(inArray(mediuns.id, ids))
+    .where(and(doNegocio(mediuns), inArray(mediuns.id, ids)))
 
   const mapa: Record<string, string> = {}
   for (const m of linhas) mapa[m.id] = m.nome
@@ -61,7 +63,7 @@ export async function getMediumNome(id: string): Promise<string | null> {
   const [linha] = await db
     .select({ nome: mediuns.nome })
     .from(mediuns)
-    .where(eq(mediuns.id, id))
+    .where(and(doNegocio(mediuns), eq(mediuns.id, id)))
     .limit(1)
 
   return linha?.nome ?? null
@@ -73,6 +75,7 @@ export async function getAgendamentosDisponiveisMedium(): Promise<AgendamentoCom
 
   const linhas = await db.query.agendamentos.findMany({
     where: and(
+      doNegocio(agendamentos),
       isNull(agendamentos.mediumId),
       gte(agendamentos.dataAgendada, hoje),
       inArray(agendamentos.status, ['pendente', 'confirmado'])

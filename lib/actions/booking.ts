@@ -27,6 +27,7 @@ import { LIMITES, MENSAGEM_LIMITE, MENSAGEM_LIMITE_EMAIL, consumirLimite, ipDaRe
 import { MENSAGEM_ISCA, campoIscaPreenchido } from '@/lib/isca'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { MENSAGEM_CONSENTIMENTO, MENSAGEM_TELEFONE_DE_OUTRO_CADASTRO } from '@/lib/consentimento'
+import { doNegocio, negocioAtualId } from '@/lib/negocio/contexto'
 
 // Campos do consulente, comuns ao agendamento e à inscrição em evento
 const campoNome = z
@@ -118,7 +119,7 @@ export async function criarAgendamento(
       const [clienteExistente] = await db
         .select({ id: clientes.id })
         .from(clientes)
-        .where(eq(clientes.telefone, telefoneNormalizado))
+        .where(and(doNegocio(clientes), eq(clientes.telefone, telefoneNormalizado)))
         .limit(1)
 
       if (clienteExistente) {
@@ -127,6 +128,7 @@ export async function criarAgendamento(
           .from(agendamentos)
           .where(
             and(
+              doNegocio(agendamentos),
               eq(agendamentos.clienteId, clienteExistente.id),
               gte(agendamentos.dataAgendada, inicioMes),
               lt(agendamentos.dataAgendada, inicioProxMes),
@@ -174,6 +176,7 @@ export async function criarAgendamento(
     ;[agendamento] = await db
       .insert(agendamentos)
       .values({
+        negocioId: negocioAtualId(),
         clienteId: cliente.id,
         dataAgendada: data,
         horaInicio: hora_inicio,
@@ -309,6 +312,7 @@ export async function inscreverEmEvento(
       const [novo] = await tx
         .insert(agendamentos)
         .values({
+          negocioId: negocioAtualId(),
           clienteId: cliente.id,
           eventoId: evento_id,
           dataAgendada: data,
@@ -373,7 +377,7 @@ export async function cancelarAgendamento(token: string): Promise<{ erro?: strin
 
   // Buscar o agendamento
   const agendamento = await db.query.agendamentos.findFirst({
-    where: eq(agendamentos.tokenPublico, token),
+    where: and(doNegocio(agendamentos), eq(agendamentos.tokenPublico, token)),
     with: { cliente: true },
   })
 
@@ -391,7 +395,7 @@ export async function cancelarAgendamento(token: string): Promise<{ erro?: strin
 
   // Atualizar status
   try {
-    await db.update(agendamentos).set({ status: 'cancelado' }).where(eq(agendamentos.id, agendamento.id))
+    await db.update(agendamentos).set({ status: 'cancelado' }).where(and(doNegocio(agendamentos), eq(agendamentos.id, agendamento.id)))
   } catch {
     return { erro: 'Erro ao cancelar. Tente novamente.' }
   }

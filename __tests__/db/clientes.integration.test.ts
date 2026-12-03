@@ -9,6 +9,7 @@ import postgres from 'postgres'
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { eq, like } from 'drizzle-orm'
 import * as schema from '@/lib/db/schema'
+import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 import {
   apagarClienteComHistorico,
   corteRetencaoCadastro,
@@ -74,7 +75,7 @@ describe.skipIf(!DATABASE_URL)('salvarCliente — integração com Postgres real
 
   it('cadastro antigo sem e-mail: preenche com o e-mail informado', async () => {
     const telefone = `${marcador}4`
-    await db.insert(schema.clientes).values({ nome: 'Cadastro antigo', telefone, email: null })
+    await db.insert(schema.clientes).values({ negocioId: NEGOCIO_CASA_ID, nome: 'Cadastro antigo', telefone, email: null })
 
     const [cli] = await salvarCliente(db, { nome: 'Cadastro Novo', telefone, email: 'novo@exemplo.com' })
 
@@ -93,7 +94,7 @@ describe.skipIf(!DATABASE_URL)('salvarCliente — integração com Postgres real
 
   it('pedido com o telefone de outra pessoa não mexe no consentimento dela', async () => {
     const telefone = `${marcador}6`
-    await db.insert(schema.clientes).values({ nome: 'Dona', telefone, email: 'dona@exemplo.com', consentimentoEm: new Date('2026-01-01T00:00:00Z') })
+    await db.insert(schema.clientes).values({ negocioId: NEGOCIO_CASA_ID, nome: 'Dona', telefone, email: 'dona@exemplo.com', consentimentoEm: new Date('2026-01-01T00:00:00Z') })
 
     const [cli] = await salvarCliente(db, { nome: 'Outra', telefone, email: 'outra6@exemplo.com' })
 
@@ -115,7 +116,7 @@ describe.skipIf(!DATABASE_URL)('salvarCliente — integração com Postgres real
 
   it('cadastro antigo sem e-mail não conta como conflito', async () => {
     const telefone = `${marcador}9`
-    await db.insert(schema.clientes).values({ nome: 'Antigo', telefone, email: null })
+    await db.insert(schema.clientes).values({ negocioId: NEGOCIO_CASA_ID, nome: 'Antigo', telefone, email: null })
     expect(await telefoneDeOutroCadastro(db, telefone, 'novo9@exemplo.com')).toBe(false)
   })
 
@@ -125,20 +126,20 @@ describe.skipIf(!DATABASE_URL)('salvarCliente — integração com Postgres real
     const [velho, recente, semAgendamento] = await db
       .insert(schema.clientes)
       .values([
-        { nome: 'Velho', telefone: `${marcador}10`, email: 'v@exemplo.com' },
-        { nome: 'Recente', telefone: `${marcador}11`, email: 'r@exemplo.com' },
-        { nome: 'Sem agendamento', telefone: `${marcador}12`, email: 's@exemplo.com', criadoEm: new Date('2028-01-01T12:00:00Z') },
+        { negocioId: NEGOCIO_CASA_ID, nome: 'Velho', telefone: `${marcador}10`, email: 'v@exemplo.com' },
+        { negocioId: NEGOCIO_CASA_ID, nome: 'Recente', telefone: `${marcador}11`, email: 'r@exemplo.com' },
+        { negocioId: NEGOCIO_CASA_ID, nome: 'Sem agendamento', telefone: `${marcador}12`, email: 's@exemplo.com', criadoEm: new Date('2028-01-01T12:00:00Z') },
       ])
       .returning()
     const [agVelho] = await db
       .insert(schema.agendamentos)
       .values([
-        { clienteId: velho.id, dataAgendada: '2028-06-01', horaInicio: '09:00', horaFim: '09:30', status: 'realizado' },
-        { clienteId: recente.id, dataAgendada: '2028-06-01', horaInicio: '10:00', horaFim: '10:30', status: 'realizado' },
-        { clienteId: recente.id, dataAgendada: '2029-12-01', horaInicio: '10:00', horaFim: '10:30', status: 'realizado' },
+        { negocioId: NEGOCIO_CASA_ID, clienteId: velho.id, dataAgendada: '2028-06-01', horaInicio: '09:00', horaFim: '09:30', status: 'realizado' },
+        { negocioId: NEGOCIO_CASA_ID, clienteId: recente.id, dataAgendada: '2028-06-01', horaInicio: '10:00', horaFim: '10:30', status: 'realizado' },
+        { negocioId: NEGOCIO_CASA_ID, clienteId: recente.id, dataAgendada: '2029-12-01', horaInicio: '10:00', horaFim: '10:30', status: 'realizado' },
       ])
       .returning()
-    await db.insert(schema.emailQueue).values({
+    await db.insert(schema.emailQueue).values({ negocioId: NEGOCIO_CASA_ID,
       agendamentoId: agVelho.id, destinatarios: 'v@exemplo.com', assunto: 'x', texto: 't', html: 'h', tipo: 'confirmacao', status: 'falhou',
     })
 

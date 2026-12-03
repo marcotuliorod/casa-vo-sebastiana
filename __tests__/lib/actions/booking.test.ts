@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 
 // ─── Mocks globais ─────────────────────────────────────────────────────────────
 
@@ -122,7 +123,13 @@ function enviosPara(quem: 'admin' | 'consulente') {
 }
 
 function itemFila(nome: string, extra: { agendamentoId: string | null; destinatarios: string; tipo: string }) {
-  return { ...extra, assunto: `assunto-${nome}`, texto: `texto-${nome}`, html: `html-${nome}` }
+  return {
+    negocioId: NEGOCIO_CASA_ID,
+    ...extra,
+    assunto: `assunto-${nome}`,
+    texto: `texto-${nome}`,
+    html: `html-${nome}`,
+  }
 }
 
 const agendamentoAtivo = {

@@ -1,12 +1,13 @@
 // Cadastro do consulente: gravação pelo formulário público, conflito de telefone,
 // exclusão completa e limpeza dos cadastros antigos (LGPD).
 
-import { eq, inArray, sql } from 'drizzle-orm'
+import { and, eq, inArray, sql } from 'drizzle-orm'
 import { formatInTimeZone } from 'date-fns-tz'
 import { subYears } from 'date-fns'
 import type { db } from '@/lib/db'
 import { agendamentos, clientes, emailQueue } from '@/lib/db/schema'
 import { RETENCAO_CADASTRO_ANOS, VERSAO_TEXTOS_LGPD } from '@/lib/consentimento'
+import { doNegocio, negocioAtualId } from '@/lib/negocio/contexto'
 
 type ExecutorInsert = Pick<typeof db, 'insert'>
 type ExecutorSelect = Pick<typeof db, 'select'>
@@ -28,7 +29,7 @@ export async function telefoneDeOutroCadastro(
   const [existente] = await executor
     .select({ email: clientes.email })
     .from(clientes)
-    .where(eq(clientes.telefone, telefone))
+    .where(and(doNegocio(clientes), eq(clientes.telefone, telefone)))
     .limit(1)
   return Boolean(existente?.email && existente.email.toLowerCase() !== email.toLowerCase())
 }
@@ -53,9 +54,14 @@ export function salvarCliente(
   const mesmoDono = sql`${clientes.email} IS NULL OR lower(${clientes.email}) = lower(excluded.email)`
   return executor
     .insert(clientes)
-    .values({ ...dados, consentimentoEm: new Date(), consentimentoVersao: VERSAO_TEXTOS_LGPD })
+    .values({
+      ...dados,
+      negocioId: negocioAtualId(),
+      consentimentoEm: new Date(),
+      consentimentoVersao: VERSAO_TEXTOS_LGPD,
+    })
     .onConflictDoUpdate({
-      target: clientes.telefone,
+      target: [clientes.negocioId, clientes.telefone],
       set: {
         nome: sql`CASE WHEN ${mesmoDono} THEN excluded.nome ELSE ${clientes.nome} END`,
         email: sql`COALESCE(${clientes.email}, excluded.email)`,
@@ -76,10 +82,10 @@ export async function apagarClienteComHistorico(tx: ExecutorTransacao, clienteId
   const idsAgendamentos = tx
     .select({ id: agendamentos.id })
     .from(agendamentos)
-    .where(eq(agendamentos.clienteId, clienteId))
-  await tx.delete(emailQueue).where(inArray(emailQueue.agendamentoId, idsAgendamentos))
-  await tx.delete(agendamentos).where(eq(agendamentos.clienteId, clienteId))
-  await tx.delete(clientes).where(eq(clientes.id, clienteId))
+    .where(and(doNegocio(agendamentos), eq(agendamentos.clienteId, clienteId)))
+  await tx.delete(emailQueue).where(and(doNegocio(emailQueue), inArray(emailQueue.agendamentoId, idsAgendamentos)))
+  await tx.delete(agendamentos).where(and(doNegocio(agendamentos), eq(agendamentos.clienteId, clienteId)))
+  await tx.delete(clientes).where(and(doNegocio(clientes), eq(clientes.id, clienteId)))
 }
 
 /** Data (YYYY-MM-DD, Brasília) antes da qual o último atendimento faz o cadastro vencer. */
@@ -89,13 +95,14 @@ export function corteRetencaoCadastro(agora: Date): string {
 
 /**
  * Cadastros vencidos: último atendimento (ou, sem atendimentos, o cadastro) antes do
- * corte e nenhum agendamento a partir dele. Limite por rodada para não pesar no cron.
+ * corte e nenhum agendamento a partir dele, no negócio atual. Limite por rodada para não pesar no cron.
  */
 export async function idsCadastrosVencidos(executor: Pick<typeof db, 'execute'>, agora: Date, limite = 100) {
   const corte = corteRetencaoCadastro(agora)
   const linhas = await executor.execute<{ id: string }>(sql`
     SELECT c.id FROM ${clientes} c
     LEFT JOIN ${agendamentos} a ON a.cliente_id = c.id
+    WHERE c.negocio_id = ${negocioAtualId()}
     GROUP BY c.id
     HAVING COALESCE(MAX(a.data_agendada), (c.criado_em AT TIME ZONE 'America/Sao_Paulo')::date) < ${corte}::date
     LIMIT ${limite}

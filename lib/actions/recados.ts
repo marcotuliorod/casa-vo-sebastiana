@@ -2,10 +2,11 @@
 
 import { z } from 'zod'
 import { revalidatePath } from 'next/cache'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { recados } from '@/lib/db/schema'
 import { verificarAdmin } from '@/lib/auth/admin'
+import { doNegocio, negocioAtualId } from '@/lib/negocio/contexto'
 
 const schemaRecado = z.object({
   titulo:    z.string().min(2, 'Título muito curto').max(100, 'Título muito longo'),
@@ -42,7 +43,7 @@ export async function criarRecado(
   }
 
   try {
-    await db.insert(recados).values(parsed.data)
+    await db.insert(recados).values({ ...parsed.data, negocioId: negocioAtualId() })
   } catch {
     return { erro: 'Erro ao criar recado. Tente novamente.' }
   }
@@ -75,7 +76,7 @@ export async function editarRecado(
     await db
       .update(recados)
       .set({ ...parsed.data, atualizadoEm: new Date() })
-      .where(eq(recados.id, id))
+      .where(and(doNegocio(recados), eq(recados.id, id)))
   } catch {
     return { erro: 'Erro ao editar recado.' }
   }
@@ -89,7 +90,7 @@ export async function excluirRecado(id: string): Promise<{ erro?: string }> {
   if (erroAuth) return { erro: erroAuth }
 
   try {
-    await db.update(recados).set({ ativo: false, atualizadoEm: new Date() }).where(eq(recados.id, id))
+    await db.update(recados).set({ ativo: false, atualizadoEm: new Date() }).where(and(doNegocio(recados), eq(recados.id, id)))
   } catch {
     return { erro: 'Erro ao excluir recado.' }
   }
@@ -106,7 +107,7 @@ export async function toggleFixadoRecado(
   if (erroAuth) return { erro: erroAuth }
 
   try {
-    await db.update(recados).set({ fixado, atualizadoEm: new Date() }).where(eq(recados.id, id))
+    await db.update(recados).set({ fixado, atualizadoEm: new Date() }).where(and(doNegocio(recados), eq(recados.id, id)))
   } catch {
     return { erro: 'Erro ao atualizar recado.' }
   }

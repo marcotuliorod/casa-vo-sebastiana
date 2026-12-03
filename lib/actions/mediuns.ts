@@ -7,6 +7,7 @@ import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { agendamentos, mediuns } from '@/lib/db/schema'
 import { mensagemErro } from '@/lib/db/errors'
+import { doNegocio } from '@/lib/negocio/contexto'
 
 // Médium assume um agendamento disponível
 export async function assumirAgendamento(
@@ -17,7 +18,7 @@ export async function assumirAgendamento(
   const [medium] = await db
     .select({ id: mediuns.id })
     .from(mediuns)
-    .where(and(eq(mediuns.tokenAcesso, mediumToken), eq(mediuns.ativo, true)))
+    .where(and(doNegocio(mediuns), eq(mediuns.tokenAcesso, mediumToken), eq(mediuns.ativo, true)))
     .limit(1)
 
   if (!medium) {
@@ -28,7 +29,7 @@ export async function assumirAgendamento(
   const [ag] = await db
     .select({ id: agendamentos.id, mediumId: agendamentos.mediumId })
     .from(agendamentos)
-    .where(eq(agendamentos.id, agendamentoId))
+    .where(and(doNegocio(agendamentos), eq(agendamentos.id, agendamentoId)))
     .limit(1)
 
   if (!ag) {
@@ -47,6 +48,7 @@ export async function assumirAgendamento(
       .set({ mediumId: medium.id })
       .where(
         and(
+          doNegocio(agendamentos),
           eq(agendamentos.id, agendamentoId),
           isNull(agendamentos.mediumId),
           inArray(agendamentos.status, ['pendente', 'confirmado'])
@@ -76,7 +78,7 @@ export async function liberarAgendamento(
   const [medium] = await db
     .select({ id: mediuns.id })
     .from(mediuns)
-    .where(and(eq(mediuns.tokenAcesso, mediumToken), eq(mediuns.ativo, true)))
+    .where(and(doNegocio(mediuns), eq(mediuns.tokenAcesso, mediumToken), eq(mediuns.ativo, true)))
     .limit(1)
 
   if (!medium) {
@@ -88,7 +90,7 @@ export async function liberarAgendamento(
     await db
       .update(agendamentos)
       .set({ mediumId: null })
-      .where(and(eq(agendamentos.id, agendamentoId), eq(agendamentos.mediumId, medium.id)))
+      .where(and(doNegocio(agendamentos), eq(agendamentos.id, agendamentoId), eq(agendamentos.mediumId, medium.id)))
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
