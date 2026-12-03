@@ -20,9 +20,9 @@ import { listaDeEmails } from '@/lib/email/cliente'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { apagarClienteComHistorico } from '@/lib/db/clientes'
 import type { AppointmentStatus } from '@/types/database'
-import { doNegocio, negocioAtualId } from '@/lib/negocio/contexto'
+import { doNegocio, negocioDaConsulta } from '@/lib/negocio/contexto'
+import { urlDoNegocio } from '@/lib/negocio/atual'
 
-const BASE_URL_PADRAO = 'http://localhost:3000'
 
 /** Dados do agendamento usados nos e-mails ao consulente. */
 async function buscarParaEmail(id: string) {
@@ -60,7 +60,7 @@ export async function atualizarStatusAgendamento(
     return { erro: mensagemErro(erro) }
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? BASE_URL_PADRAO
+  const baseUrl = await urlDoNegocio()
   const info = {
     nomeCliente: antes.cliente.nome,
     dataAgendada: antes.dataAgendada,
@@ -125,7 +125,7 @@ export async function bloquearData(
 
   try {
     await db.insert(datasBloqueadas).values({
-      negocioId: negocioAtualId(),
+      negocioId: negocioDaConsulta(),
       dataBloqueada: data,
       horaInicio: hora_inicio || null,
       horaFim: hora_fim || null,
@@ -187,7 +187,7 @@ export async function atualizarGradeHorarios(
         .insert(gradeHorarios)
         .values(
           horarios.map((h) => ({
-            negocioId: negocioAtualId(),
+            negocioId: negocioDaConsulta(),
             diaSemana,
             horaInicio: h.hora_inicio,
             horaFim: h.hora_fim,
@@ -246,7 +246,7 @@ export async function ativarNovoSlot(
   try {
     await db
       .insert(gradeHorarios)
-      .values({ negocioId: negocioAtualId(), diaSemana, horaInicio, horaFim, ativo: true })
+      .values({ negocioId: negocioDaConsulta(), diaSemana, horaInicio, horaFim, ativo: true })
       .onConflictDoUpdate({
         target: [gradeHorarios.negocioId, gradeHorarios.diaSemana, gradeHorarios.horaInicio],
         set: { horaFim, ativo: true },
@@ -287,7 +287,7 @@ export async function criarMedium(
 
   try {
     await db.insert(mediuns).values({
-      negocioId: negocioAtualId(),
+      negocioId: negocioDaConsulta(),
       nome,
       especialidade: especialidade || null,
       telefone: telefone || null,
@@ -435,7 +435,7 @@ export async function criarEvento(
 
   try {
     await db.insert(eventos).values({
-      negocioId: negocioAtualId(),
+      negocioId: negocioDaConsulta(),
       titulo,
       descricao: descricao || null,
       dataInicio: data_inicio,
@@ -635,7 +635,7 @@ export async function editarAgendamento(
           dataAnterior: antes.dataAgendada,
           horaAnterior: antes.horaInicio.slice(0, 5),
           tokenPublico: antes.tokenPublico,
-          baseUrl: process.env.NEXT_PUBLIC_BASE_URL ?? BASE_URL_PADRAO,
+          baseUrl: await urlDoNegocio(),
           casa: await getInfoCasa(),
         }),
         evento: 'alteracao',

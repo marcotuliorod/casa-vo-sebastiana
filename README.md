@@ -212,10 +212,19 @@ Sebastiana é o negócio nº 1 (`00000000-0000-4000-8000-000000000001`, criado n
 e os dados que já existiam passaram a ser dela.
 
 - **Toda consulta filtra pelo negócio atual** (`doNegocio(tabela)` em `lib/negocio/contexto.ts`)
-  e toda gravação informa `negocioId: negocioAtualId()`. A coluna não tem valor padrão: esquecer o
+  e toda gravação informa `negocioId: negocioDaConsulta()`. A coluna não tem valor padrão: esquecer o
   negócio numa gravação vira erro, em vez de gravar no negócio errado.
-- **Negócio atual:** por enquanto, o do servidor (`NEGOCIO_PADRAO_ID`, ou a Casa). Quando cada
-  negócio tiver endereço próprio, a escolha passa a vir do endereço da requisição, no mesmo lugar.
+- **Endereço de cada negócio:** `agenda.mtrm.tech/<slug>/...` abre as páginas públicas daquele
+  negócio (agendar, agendamento, histórico, médiuns, privacidade). O `proxy.ts` tira o slug do
+  caminho e o passa no cabeçalho `x-negocio-slug` (`lib/negocio/rotas.ts`); o que vier de fora
+  nesse cabeçalho é descartado. Sem slug vale o negócio padrão (`NEGOCIO_PADRAO_ID`, ou a Casa),
+  então os endereços de hoje não mudam. Slug desconhecido ou negócio desativado dá 404. O painel
+  (`/admin`) continua sendo só do negócio padrão.
+- **Negócio atual** (`negocioAtual()` em `lib/negocio/atual.ts`): o de um trecho `comNegocio()`
+  (cron, testes), senão o do endereço, senão o padrão. Ele vai para o banco em cada consulta
+  (`app.negocio_id`); `doNegocio()` e `negocioDaConsulta()` leem esse mesmo valor no banco.
+- **Links:** nas telas, `LinkNegocio` e `useCaminho()` (`components/negocio/`) mantêm o `/<slug>`;
+  no servidor, `caminhoDoNegocio()`; nos e-mails, `urlDoNegocio()`.
 - **Cron:** passa por cada negócio ativo com `comNegocio(id, ...)`, usando os dados e as
   informações (endereço, contato) de cada um nos e-mails.
 - **Unicidades valem dentro do negócio:** telefone do consulente, grade de horários, bloqueios e a

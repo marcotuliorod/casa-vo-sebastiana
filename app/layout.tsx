@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { Inter, Playfair_Display } from 'next/font/google'
 import './globals.css'
+import { PrefixoNegocio } from '@/components/negocio/PrefixoNegocio'
+import { prefixoDoNegocio } from '@/lib/negocio/atual'
 
 // Fontes servidas pelo próprio app (next/font baixa no build) — sem requisição
 // ao Google no navegador, o que também simplifica a CSP.
@@ -29,10 +31,14 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Links e navegação das telas mantêm o endereço do negócio (/<slug>/...)
+  const prefixo = await prefixoDoNegocio()
   return (
     <html lang="pt-BR" className={`${inter.variable} ${playfair.variable}`}>
-      <body className="min-h-screen bg-background antialiased">{children}</body>
+      <body className="min-h-screen bg-background antialiased">
+        <PrefixoNegocio prefixo={prefixo}>{children}</PrefixoNegocio>
+      </body>
     </html>
   )
 }

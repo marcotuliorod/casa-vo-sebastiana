@@ -13,7 +13,7 @@ import { criarAgendamento, type EstadoFormAgendamento } from '@/lib/actions/book
 import { formatarDataExtensoTitulo } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
 import { Loader2 } from 'lucide-react'
-import Link from 'next/link'
+import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 
 interface BookingFormProps {
   data: string

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { RodapePublico } from '@/components/shared/RodapePublico'
 import { Logo } from '@/components/shared/Logo'
 

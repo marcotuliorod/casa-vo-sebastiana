@@ -1,7 +1,7 @@
 // Histórico de agendamentos do consulente ("Meus Agendamentos").
 // Só abre com o link enviado ao e-mail do consulente: o token do link fica num
 // cookie httpOnly (app/historico/acesso/route.ts) e é validado aqui.
-import Link from 'next/link'
+import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { RodapePublico } from '@/components/shared/RodapePublico'
 import { cookies } from 'next/headers'
 import { Logo } from '@/components/shared/Logo'
@@ -13,6 +13,7 @@ import { sairDoHistorico } from '@/lib/actions/historico'
 import { COOKIE_HISTORICO, verificarTokenHistorico } from '@/lib/historico/token'
 import { formatarDataExtensoTitulo } from '@/lib/utils/date'
 import { Calendar, Clock, Sparkles } from 'lucide-react'
+import { negocioAtual } from '@/lib/negocio/atual'
 
 export const metadata = {
   title: 'Meus agendamentos',
@@ -24,6 +25,8 @@ interface Props {
 }
 
 export default async function HistoricoPage({ searchParams }: Props) {
+  // Endereço de negócio que não existe: página não encontrada
+  await negocioAtual()
   const { link } = await searchParams
   const jar = await cookies()
   const acesso = verificarTokenHistorico(jar.get(COOKIE_HISTORICO)?.value)

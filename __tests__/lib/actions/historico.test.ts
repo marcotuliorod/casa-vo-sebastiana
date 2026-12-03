@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 const pendentes: Array<() => Promise<void>> = []
 vi.mock('next/server', () => ({ after: (fn: () => Promise<void>) => pendentes.push(fn) }))
 vi.mock('next/headers', () => ({ cookies: vi.fn() }))
-vi.mock('next/navigation', () => ({ redirect: vi.fn() }))
+vi.mock('next/navigation', () => ({ redirect: vi.fn(), notFound: vi.fn(), unstable_rethrow: vi.fn() }))
 vi.mock('@/lib/queries/appointments', () => ({ getNomeClientePorEmail: vi.fn() }))
 vi.mock('@/lib/email/cliente', () => ({ enviarEmail: vi.fn() }))
 

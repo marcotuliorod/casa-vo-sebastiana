@@ -13,6 +13,8 @@ import { COOKIE_HISTORICO, gerarTokenHistorico } from '@/lib/historico/token'
 import { enviarEmail } from '@/lib/email/cliente'
 import { emailLinkHistorico } from '@/lib/email/templates'
 import { LIMITES, MENSAGEM_LIMITE, consumirLimite, ipDaRequisicao } from '@/lib/rate-limit'
+import { comNegocio } from '@/lib/negocio/contexto'
+import { caminhoDoNegocio, negocioAtual, urlDoNegocio } from '@/lib/negocio/atual'
 
 const schemaEmail = z.string().trim().min(1, 'Informe seu e-mail').email('E-mail inválido').toLowerCase()
 
@@ -48,20 +50,22 @@ export async function solicitarLinkHistorico(
   // o e-mail existe), só não manda mais um link para a mesma caixa.
   const enviarLink = consumirLimite(`historico-email:${email}`, LIMITES.historicoPorEmail)
 
-  after(async () => {
+  // O envio roda depois da resposta: leva junto o negócio e o endereço desta requisição
+  const negocioId = await negocioAtual()
+  const baseUrl = await urlDoNegocio()
+  after(() => comNegocio(negocioId, async () => {
     if (!enviarLink) return
     try {
       const nome = await getNomeClientePorEmail(email)
       if (!nome) return
 
-      const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
       const url = `${baseUrl}/historico/acesso?t=${encodeURIComponent(gerarTokenHistorico(email))}`
       const envio = await enviarEmail([email], emailLinkHistorico({ nomeCliente: nome, url }))
       if (!envio.sucesso) console.error('[Histórico] Resend recusou o link:', envio.erro)
     } catch (err) {
       console.error('[Histórico] Falha ao enviar o link:', err)
     }
-  })
+  }))
 
   return { enviadoPara: email }
 }
@@ -69,6 +73,7 @@ export async function solicitarLinkHistorico(
 /** Encerra o acesso ao histórico neste aparelho (apaga o cookie). */
 export async function sairDoHistorico(): Promise<void> {
   const jar = await cookies()
-  jar.delete({ name: COOKIE_HISTORICO, path: '/historico' })
-  redirect('/historico')
+  const caminho = await caminhoDoNegocio('/historico')
+  jar.delete({ name: COOKIE_HISTORICO, path: caminho })
+  redirect(caminho)
 }

@@ -1,6 +1,6 @@
 // Passo 2: Escolha o horário
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
+import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { ProgressSteps } from '@/components/booking/ProgressSteps'
 import { TimeSlotGrid } from '@/components/booking/TimeSlotGrid'
 import { getSlotsDisponiveis } from '@/lib/queries/availability'

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useCaminho } from '@/components/negocio/PrefixoNegocio'
 import { DayPicker } from 'react-day-picker'
 import { ptBR } from 'date-fns/locale'
 import { format, isBefore, startOfDay, addDays } from 'date-fns'
@@ -20,6 +21,7 @@ interface CalendarioProps {
 
 export function CalendarioAgendamento({ datasBlockeadas, diasComAtendimento, datasComSlots }: CalendarioProps) {
   const router = useRouter()
+  const caminho = useCaminho()
   const [dataSelecionada, setDataSelecionada] = useState<Date | undefined>()
   const hoje = startOfDay(new Date())
 
@@ -38,7 +40,7 @@ export function CalendarioAgendamento({ datasBlockeadas, diasComAtendimento, dat
     setDataSelecionada(data)
     if (!data) return
     const dataStr = format(data, 'yyyy-MM-dd')
-    router.push(`/agendar/${dataStr}`)
+    router.push(caminho(`/agendar/${dataStr}`))
   }
 
   return (
