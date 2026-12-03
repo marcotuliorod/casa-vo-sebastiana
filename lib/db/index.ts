@@ -4,6 +4,8 @@
 import postgres from 'postgres'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import * as schema from './schema'
+import { comIsolamentoPorNegocio } from './isolamento'
+import { negocioParaOBanco } from '@/lib/negocio/contexto'
 
 declare global {
   var __dbClient: postgres.Sql | undefined
@@ -15,4 +17,5 @@ if (process.env.NODE_ENV !== 'production') {
   global.__dbClient = client
 }
 
-export const db = drizzle(client, { schema })
+// Cada consulta roda com a barreira de negócio do próprio banco (ver isolamento.ts)
+export const db = drizzle(comIsolamentoPorNegocio(client, negocioParaOBanco), { schema })

@@ -102,6 +102,11 @@ touch ~/.casa-vo-sebastiana-deploy/pausado
    docker compose exec -T backup sh -c 'createdb -h postgres -U "$POSTGRES_USER" restore_teste && pg_restore -h postgres -U "$POSTGRES_USER" -d restore_teste --no-owner /backups/backup_AAAAMMDD_HHMMSS.dump && psql -h postgres -U "$POSTGRES_USER" -d restore_teste -c "select count(*) from agendamentos"'
    ```
 
+   O papel `app_negocio` (barreira entre negócios, migração 0009) não vai no dump. No mesmo
+   servidor ele já existe; num servidor novo, o `docker/postgres/init.sql` o cria. Se o restore
+   reclamar de `role "app_negocio" does not exist`, crie-o antes e restaure de novo:
+   `psql -c "CREATE ROLE app_negocio NOLOGIN"`.
+
 3. Só se for mesmo para substituir produção: pare o app e o cron, restaure, e suba de novo:
 
    ```bash
