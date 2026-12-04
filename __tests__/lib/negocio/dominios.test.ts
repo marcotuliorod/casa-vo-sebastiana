@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { decidirDominio, dominiosConfigurados, urlDaCalmarca, urlDoNegocioPadrao } from '@/lib/negocio/dominios'
+import {
+  decidirDominio,
+  dominiosConfigurados,
+  paginaDaCalmarca,
+  urlDaCalmarca,
+  urlDoNegocioPadrao,
+} from '@/lib/negocio/dominios'
 
 const ENV = { NEXT_PUBLIC_BASE_URL: 'https://calmarca.com', URL_NEGOCIO_PADRAO: 'https://agenda.mtrm.tech' }
 const dominios = dominiosConfigurados(ENV)
@@ -21,9 +27,19 @@ describe('dois endereços no mesmo servidor', () => {
   })
 
   it('calmarca.com atende login, painel, termos e as páginas dos negócios', () => {
-    for (const caminho of ['/admin', '/auth/login', '/termos', '/estudio-luz', '/estudio-luz/agendar', '/calmarca']) {
+    for (const caminho of ['/admin', '/auth/login', '/termos', '/estudio-luz', '/estudio-luz/agendar']) {
       expect(decidir('calmarca.com', caminho)).toEqual({ tipo: 'seguir' })
     }
+  })
+
+  it('calmarca.com/calmarca vai para a raiz, o endereço único da página da Calmarca', () => {
+    expect(decidir('calmarca.com', '/calmarca', 'GET', '?utm=x')).toEqual({
+      tipo: 'redirecionar',
+      url: 'https://calmarca.com/?utm=x',
+      status: 308,
+    })
+    // O envio do formulário da lista de espera continua sendo atendido onde chegou
+    expect(decidir('calmarca.com', '/calmarca', 'POST')).toEqual({ tipo: 'seguir' })
   })
 
   it('páginas do negócio padrão sem nome, abertas em calmarca.com, vão para o endereço dele', () => {
@@ -75,5 +91,33 @@ describe('dois endereços no mesmo servidor', () => {
     expect(urlDoNegocioPadrao({ NEXT_PUBLIC_BASE_URL: 'https://calmarca.com' })).toBe('https://calmarca.com')
     expect(urlDaCalmarca({ NEXT_PUBLIC_BASE_URL: 'https://calmarca.com/' })).toBe('https://calmarca.com')
     expect(urlDaCalmarca({})).toBe('http://localhost:3000')
+  })
+})
+
+describe('páginas da própria Calmarca (marca da Calmarca no layout geral)', () => {
+  it('painel, login, termos e apresentação são da Calmarca em qualquer endereço', () => {
+    for (const caminho of ['/admin', '/admin/negocio', '/auth/login', '/termos/privacidade', '/calmarca']) {
+      expect(paginaDaCalmarca('agenda.mtrm.tech', caminho, dominios)).toBe(true)
+      expect(paginaDaCalmarca('localhost:3000', caminho, null)).toBe(true)
+    }
+  })
+
+  it('qualquer caminho sem negócio no endereço da Calmarca é dela (inclusive página não encontrada)', () => {
+    for (const caminho of ['/', '/favicon.ico', '/sitemap.xml', '/mediuns']) {
+      expect(paginaDaCalmarca('calmarca.com', caminho, dominios)).toBe(true)
+      expect(paginaDaCalmarca('www.calmarca.com:443', caminho, dominios)).toBe(true)
+    }
+  })
+
+  it('a Casa em agenda.mtrm.tech, e um endereço só sem domínio próprio, seguem com o negócio padrão', () => {
+    for (const caminho of ['/', '/agendar', '/privacidade', '/favicon.ico']) {
+      expect(paginaDaCalmarca('agenda.mtrm.tech', caminho, dominios)).toBe(false)
+      expect(paginaDaCalmarca('agenda.mtrm.tech', caminho, null)).toBe(false)
+    }
+  })
+
+  it('páginas públicas do negócio padrão (envios antigos em calmarca.com) não ganham a marca da Calmarca', () => {
+    expect(paginaDaCalmarca('calmarca.com', '/agendar', dominios)).toBe(false)
+    expect(paginaDaCalmarca('calmarca.com', '/agendamento/abc', dominios)).toBe(false)
   })
 })

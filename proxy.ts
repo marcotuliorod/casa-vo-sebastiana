@@ -16,8 +16,14 @@ import NextAuth from 'next-auth'
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server'
 import { authConfig } from '@/lib/auth/config.edge'
 import { emailAutorizado } from '@/lib/auth/emails'
-import { CABECALHO_CAMINHO_PAINEL, CABECALHO_NEGOCIO, CABECALHO_PAINEL, separarNegocio } from '@/lib/negocio/rotas'
-import { decidirDominio, dominiosConfigurados } from '@/lib/negocio/dominios'
+import {
+  CABECALHO_CALMARCA,
+  CABECALHO_CAMINHO_PAINEL,
+  CABECALHO_NEGOCIO,
+  CABECALHO_PAINEL,
+  separarNegocio,
+} from '@/lib/negocio/rotas'
+import { decidirDominio, dominiosConfigurados, paginaDaCalmarca } from '@/lib/negocio/dominios'
 
 const { auth } = NextAuth(authConfig)
 
@@ -27,6 +33,19 @@ function cabecalhosLimpos(req: NextRequest): Headers {
   cabecalhos.delete(CABECALHO_NEGOCIO)
   cabecalhos.delete(CABECALHO_PAINEL)
   cabecalhos.delete(CABECALHO_CAMINHO_PAINEL)
+  cabecalhos.delete(CABECALHO_CALMARCA)
+  return cabecalhos
+}
+
+/** Host em que a requisição chegou (o Traefik repassa o original em x-forwarded-host). */
+function hostDa(req: NextRequest): string | null {
+  return req.headers.get('x-forwarded-host') ?? req.headers.get('host')
+}
+
+/** Cabeçalhos limpos, com a marca da Calmarca quando a página é dela (layout geral). */
+function cabecalhosDaPagina(req: NextRequest, caminho: string): Headers {
+  const cabecalhos = cabecalhosLimpos(req)
+  if (paginaDaCalmarca(hostDa(req), caminho, dominiosConfigurados())) cabecalhos.set(CABECALHO_CALMARCA, '1')
   return cabecalhos
 }
 
@@ -44,6 +63,7 @@ const proxyDoPainel = auth((req) => {
   }
 
   const cabecalhos = cabecalhosLimpos(req)
+  cabecalhos.set(CABECALHO_CALMARCA, '1')
   cabecalhos.set(CABECALHO_PAINEL, '1')
   cabecalhos.set(CABECALHO_CAMINHO_PAINEL, req.nextUrl.pathname)
   return NextResponse.next({ request: { headers: cabecalhos } })
@@ -61,22 +81,22 @@ export default function proxy(req: NextRequest, ev: NextFetchEvent) {
 
   // Endereço da Calmarca x endereço do negócio padrão (lib/negocio/dominios.ts)
   const decisao = decidirDominio(
-    req.headers.get('x-forwarded-host') ?? req.headers.get('host'),
+    hostDa(req),
     caminho,
     req.nextUrl.search,
     req.method,
     dominiosConfigurados()
   )
   if (decisao.tipo === 'redirecionar') return NextResponse.redirect(decisao.url, decisao.status)
-  if (decisao.tipo === 'reescrever') return reescrever(req, decisao.caminho, cabecalhosLimpos(req))
+  if (decisao.tipo === 'reescrever') return reescrever(req, decisao.caminho, cabecalhosDaPagina(req, decisao.caminho))
 
   // O tipo do auth() é o de rota de API; no proxy ele só repassa o segundo argumento
   if (caminho.startsWith('/admin')) return proxyDoPainel(req, ev as unknown as Parameters<typeof proxyDoPainel>[1])
 
-  const cabecalhos = cabecalhosLimpos(req)
   const rota = separarNegocio(caminho)
-  if (!rota) return NextResponse.next({ request: { headers: cabecalhos } })
+  if (!rota) return NextResponse.next({ request: { headers: cabecalhosDaPagina(req, caminho) } })
 
+  const cabecalhos = cabecalhosLimpos(req)
   cabecalhos.set(CABECALHO_NEGOCIO, rota.slug)
   return reescrever(req, rota.caminho, cabecalhos)
 }

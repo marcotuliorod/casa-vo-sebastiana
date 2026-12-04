@@ -6,7 +6,7 @@ import { db } from '@/lib/db'
 import { negocios } from '@/lib/db/schema'
 import { comoOperacaoGeral, negocioDoTrechoId, negocioPadraoId } from './contexto'
 import { normalizarCor } from './cores'
-import { idDoNegocioPorSlug, negocioAtual, slugDaRequisicao } from './atual'
+import { idDoNegocioPorSlug, negocioAtual, requisicaoDaCalmarca, slugDaRequisicao } from './atual'
 import { IDENTIDADE_NEUTRA, TERMOS_PADRAO, type Genero, type Identidade } from './identidade'
 
 /**
@@ -88,8 +88,8 @@ export async function getIdentidade(): Promise<Identidade> {
 
 /**
  * Endereço e identidade para o layout geral, que envolve também a página "não
- * encontrada": nunca interrompe a página. Endereço de negócio desconhecido fica
- * com identidade neutra e links sem o slug (que levariam de novo ao 404).
+ * encontrada": nunca interrompe a página. Endereço de negócio desconhecido e
+ * páginas da própria Calmarca ficam com identidade neutra e links sem o slug.
  */
 export async function negocioParaOLayout(): Promise<{
   prefixo: string
@@ -101,6 +101,8 @@ export async function negocioParaOLayout(): Promise<{
   if (doTrecho) return { prefixo: '', identidade: await identidadeDoNegocio(doTrecho), negocioId: doTrecho }
   const slug = await slugDaRequisicao()
   if (!slug) {
+    // Painel, login, termos e o endereço da Calmarca: marca da Calmarca, nunca a do negócio padrão
+    if (await requisicaoDaCalmarca()) return { prefixo: '', identidade: IDENTIDADE_NEUTRA, negocioId: null }
     const padrao = negocioPadraoId()
     return { prefixo: '', identidade: await identidadeDoNegocio(padrao), negocioId: padrao }
   }

@@ -21,6 +21,8 @@ import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
 import { maiuscula } from '@/lib/negocio/identidade'
 
 interface MediunsManagerProps {
+  /** Endereço completo do negócio aberto no painel, sem barra no fim */
+  enderecoDoNegocio: string
   mediuns: Medium[]
 }
 
@@ -35,9 +37,10 @@ function SubmitButton({ label }: { label?: string }) {
   )
 }
 
-function CopiarLink({ token }: { token: string }) {
+// `base` é o endereço do negócio aberto no painel (o da Casa ou calmarca.com/<nome>):
+// sem ele, o link levaria ao portal do negócio padrão, e não ao deste negócio.
+function CopiarLink({ token, base }: { token: string; base: string }) {
   const handleCopy = () => {
-    const base = process.env.NEXT_PUBLIC_BASE_URL ?? window.location.origin
     navigator.clipboard.writeText(`${base}/portal/${token}`)
   }
 
@@ -53,7 +56,7 @@ function CopiarLink({ token }: { token: string }) {
   )
 }
 
-function LinhaMedium({ medium }: { medium: Medium }) {
+function LinhaMedium({ medium, enderecoDoNegocio }: { medium: Medium; enderecoDoNegocio: string }) {
   const router = useRouter()
   const { termos } = useIdentidade()
   const [, startTransition] = useTransition()
@@ -125,7 +128,7 @@ function LinhaMedium({ medium }: { medium: Medium }) {
 
           {/* Ações */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-shrink-0 sm:justify-end">
-            {medium.ativo && <CopiarLink token={medium.token_acesso} />}
+            {medium.ativo && <CopiarLink token={medium.token_acesso} base={enderecoDoNegocio} />}
 
             {/* Editar */}
             <button
@@ -271,7 +274,7 @@ function LinhaMedium({ medium }: { medium: Medium }) {
   )
 }
 
-export function MediunsManager({ mediuns }: MediunsManagerProps) {
+export function MediunsManager({ mediuns, enderecoDoNegocio }: MediunsManagerProps) {
   const router = useRouter()
   const { termos } = useIdentidade()
   const [estado, action] = useActionState(
@@ -345,7 +348,7 @@ export function MediunsManager({ mediuns }: MediunsManagerProps) {
         ) : (
           <div>
             {mediuns.map((m) => (
-              <LinhaMedium key={m.id} medium={m} />
+              <LinhaMedium key={m.id} medium={m} enderecoDoNegocio={enderecoDoNegocio} />
             ))}
           </div>
         )}

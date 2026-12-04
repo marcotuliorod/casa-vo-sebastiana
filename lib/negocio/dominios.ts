@@ -88,6 +88,11 @@ export function decidirDominio(
 
   if (nome === calmarca.hostname) {
     if (caminho === '/') return { tipo: 'reescrever', caminho: '/calmarca' }
+    // A página da Calmarca tem um endereço só: a raiz
+    if (leitura && primeiro === 'calmarca') {
+      const resto = caminho.slice('/calmarca'.length) || '/'
+      return { tipo: 'redirecionar', url: para(calmarca, resto, busca), status: 308 }
+    }
     // Páginas do negócio padrão sem slug: no endereço dele
     if (leitura && PUBLICAS.has(primeiro)) {
       return { tipo: 'redirecionar', url: para(padrao, caminho, busca), status: 307 }
@@ -107,4 +112,19 @@ export function decidirDominio(
   }
 
   return { tipo: 'seguir' }
+}
+
+/**
+ * A requisição abre uma página da própria Calmarca, e não de um negócio: painel,
+ * login, termos, apresentação ou qualquer caminho sem nome de negócio no endereço da
+ * Calmarca (inclusive "página não encontrada"). O layout geral usa então a marca da
+ * Calmarca, e não a do negócio padrão. Páginas com nome de negócio não passam por
+ * aqui (o proxy decide antes).
+ */
+export function paginaDaCalmarca(host: string | null, caminho: string, dominios: Dominios | null): boolean {
+  const primeiro = caminho.split('/')[1] ?? ''
+  if (DA_CALMARCA.has(primeiro)) return true
+  if (!dominios || !host || PUBLICAS.has(primeiro)) return false
+  const nome = host.toLowerCase().replace(/:\d+$/, '')
+  return nome === dominios.calmarca.hostname || nome === `www.${dominios.calmarca.hostname}`
 }

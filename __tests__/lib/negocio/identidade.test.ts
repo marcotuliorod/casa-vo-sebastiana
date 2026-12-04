@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { identidadeSimples, maiuscula, referencias, tituloDoSite } from '@/lib/negocio/identidade'
+import { IDENTIDADE_NEUTRA, ehDaCalmarca, identidadeSimples, maiuscula, referencias, tituloDoSite } from '@/lib/negocio/identidade'
 import { IDENTIDADE_CASA } from '../../fixtures/casa'
 
 describe('identidade do negócio', () => {
@@ -31,5 +31,17 @@ describe('identidade do negócio', () => {
       'por Ana Souza Terapias',
     ])
     expect(tituloDoSite(identidadeSimples('Ana Souza Terapias'))).toBe('Ana Souza Terapias — Agendamento online')
+  })
+})
+
+describe('ehDaCalmarca', () => {
+  it('reconhece a identidade da Calmarca mesmo copiada (como chega ao navegador)', () => {
+    expect(ehDaCalmarca(IDENTIDADE_NEUTRA)).toBe(true)
+    expect(ehDaCalmarca(JSON.parse(JSON.stringify(IDENTIDADE_NEUTRA)))).toBe(true)
+  })
+
+  it('um negócio, mesmo sem logo, não é a Calmarca', () => {
+    expect(ehDaCalmarca(identidadeSimples('Espaço Respiro'))).toBe(false)
+    expect(ehDaCalmarca(identidadeSimples('Calmarca'))).toBe(false)
   })
 })

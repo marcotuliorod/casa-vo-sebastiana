@@ -1,8 +1,14 @@
+'use client'
+
 import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { RodapePublico } from '@/components/shared/RodapePublico'
 import { Logo } from '@/components/shared/Logo'
+import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
+import { ehDaCalmarca } from '@/lib/negocio/identidade'
 
 export default function NotFound() {
+  // Sem negócio (endereço da Calmarca), não há onde agendar: só a volta para o início
+  const daCalmarca = ehDaCalmarca(useIdentidade())
   return (
     <div className="min-h-screen bg-gradient-to-b from-brand-light to-white flex items-center justify-center px-4">
       <div className="text-center space-y-5 max-w-sm">
@@ -17,9 +23,11 @@ export default function NotFound() {
           >
             Ir para a página inicial
           </Link>
-          <Link href="/agendar" className="inline-block py-2 text-sm text-brand-dark underline underline-offset-2">
-            Fazer um agendamento
-          </Link>
+          {daCalmarca ? null : (
+            <Link href="/agendar" className="inline-block py-2 text-sm text-brand-dark underline underline-offset-2">
+              Fazer um agendamento
+            </Link>
+          )}
         </div>
         <RodapePublico />
       </div>

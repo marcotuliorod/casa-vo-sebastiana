@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { getUsuarioDoPainel } from '@/lib/auth/admin'
 import { caminhoDoPainel, conferirTela } from './_acesso'
-import { Logo } from '@/components/shared/Logo'
+import Link from 'next/link'
 import { AdminNav, AdminNavCelular } from './AdminNav'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { AvisoPrivacidade } from '@/components/admin/AvisoPrivacidade'
@@ -11,9 +11,8 @@ import { TrocaNegocio } from './TrocaNegocio'
 import { PrefixoNegocio } from '@/components/negocio/PrefixoNegocio'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import { COR_CALMARCA, estiloDaCor } from '@/lib/negocio/cores'
-import { SimboloCalmarca } from '@/components/shared/SimboloCalmarca'
 import { MarcaCalmarca } from '@/components/shared/MarcaCalmarca'
-import { ICONES_CALMARCA, NOME_CALMARCA } from '@/lib/negocio/calmarca'
+import { ICONES_CALMARCA } from '@/lib/negocio/calmarca'
 
 export const metadata = {
   title: { template: '%s · Painel', default: 'Painel' },
@@ -61,7 +60,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const cobranca = acesso.negocios.find((n) => n.id === abertoId)?.cobranca ?? { tipo: 'em-dia' as const }
   const restrito = soExportacao ? 'exportacao' : user.suspenso ? 'suspenso' : null
 
-  // Logo e textos do painel são os do negócio aberto nele (não os do endereço)
+  // Textos do painel (termos, nome) são os do negócio aberto nele (não os do endereço);
+  // a marca no topo é sempre a da Calmarca, com o negócio aberto logo abaixo.
   return (
     <PrefixoNegocio prefixo="" identidade={identidade}>
       {/* O painel usa as cores da Calmarca, seja qual for a cor do negócio */}
@@ -69,22 +69,22 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         {/* Sidebar */}
         <aside className="hidden md:flex md:w-60 flex-col bg-white border-r shadow-sm">
           <div className="p-5 border-b">
-            <Logo size="sm" className="flex-col" />
+            <Link href="/admin" aria-label="Calmarca, visão geral do painel" className="inline-block">
+              <MarcaCalmarca className="text-2xl text-[#1E3833]" />
+            </Link>
             <TrocaNegocio negocios={acesso.negocios} abertoId={abertoId} className="mt-3" />
           </div>
           <AdminNav plataforma={user.plataforma} restrito={restrito} />
-          <p className="mt-auto border-t px-5 py-3 text-xs text-gray-400">
-            <SimboloCalmarca className="mr-1 inline-block align-[-0.15em] text-sm" />
-            <span className="font-serif font-semibold text-brand-dark">{NOME_CALMARCA}</span> · Agenda online para quem
-            cuida
-          </p>
+          <p className="mt-auto border-t px-5 py-3 text-xs text-gray-500">Agenda online para quem cuida</p>
         </aside>
 
         {/* Conteúdo */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Header mobile */}
           <header className="md:hidden bg-white border-b px-4 py-3 flex items-center justify-between gap-3">
-            <Logo size="sm" className="flex-row gap-2 min-w-0" />
+            <Link href="/admin" aria-label="Calmarca, visão geral do painel" className="shrink-0">
+              <MarcaCalmarca className="text-xl text-[#1E3833]" />
+            </Link>
             <TrocaNegocio negocios={acesso.negocios} abertoId={abertoId} className="max-w-[55%] shrink-0" />
           </header>
 

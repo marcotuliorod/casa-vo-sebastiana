@@ -44,12 +44,27 @@ describe('proxy', () => {
   it('a raiz de calmarca.com abre /calmarca no próprio servidor', async () => {
     const res = await pedir('calmarca.com', '/')
     expect(destinoDoRewrite(res)).toBe('http://0.0.0.0:3000/calmarca')
+    expect(res.headers.get('x-middleware-request-x-pagina-calmarca')).toBe('1')
+  })
+
+  it('caminho sem negócio em calmarca.com leva a marca da Calmarca, e não a do negócio padrão', async () => {
+    const res = await pedir('calmarca.com', '/favicon.ico')
+    expect(res.headers.get('x-middleware-request-x-pagina-calmarca')).toBe('1')
+  })
+
+  it('a Casa em agenda.mtrm.tech não leva a marca da Calmarca, nem quando alguém manda o cabeçalho', async () => {
+    const req = new NextRequest(new URL('/agendar', 'http://0.0.0.0:3000'), {
+      headers: { host: 'agenda.mtrm.tech', 'x-pagina-calmarca': '1' },
+    })
+    const res = await proxy(req, {} as NextFetchEvent)
+    expect(res?.headers.get('x-middleware-request-x-pagina-calmarca')).toBeNull()
   })
 
   it('a página de um negócio é reescrita no próprio servidor, com o negócio no cabeçalho', async () => {
     const res = await pedir('calmarca.com', '/estudio-luz/agendar', 'POST')
     expect(destinoDoRewrite(res)).toBe('http://0.0.0.0:3000/agendar')
     expect(res.headers.get('x-middleware-request-x-negocio-slug')).toBe('estudio-luz')
+    expect(res.headers.get('x-middleware-request-x-pagina-calmarca')).toBeNull()
   })
 
   it('link antigo de outro negócio em agenda.mtrm.tech vai para calmarca.com', async () => {
