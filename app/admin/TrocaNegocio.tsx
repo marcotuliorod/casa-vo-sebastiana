@@ -16,7 +16,7 @@ export function TrocaNegocio({ negocios, abertoId, className }: Props) {
     return aberto ? (
       <p className={`min-w-0 text-xs text-gray-500 ${className ?? ''}`}>
         <span className="sr-only">Negócio aberto no painel: </span>
-        <span className="block truncate font-medium text-gray-700" title={aberto.nome}>
+        <span className="block truncate text-sm font-medium text-[#1E3833]/80" title={aberto.nome}>
           {aberto.nome}
         </span>
       </p>
