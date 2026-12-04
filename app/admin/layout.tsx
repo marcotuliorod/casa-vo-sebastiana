@@ -11,6 +11,7 @@ import { PrefixoNegocio } from '@/components/negocio/PrefixoNegocio'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import { maiuscula } from '@/lib/negocio/identidade'
 import { COR_CALMARCA, estiloDaCor } from '@/lib/negocio/cores'
+import { SimboloCalmarca } from '@/components/shared/SimboloCalmarca'
 import { ICONES_CALMARCA, NOME_CALMARCA } from '@/lib/negocio/calmarca'
 
 export const metadata = {
@@ -50,6 +51,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
           <AdminNav plataforma={user.plataforma} />
           <p className="mt-auto border-t px-5 py-3 text-xs text-gray-400">
+            <SimboloCalmarca className="mr-1 inline-block align-[-0.15em] text-sm" />
             <span className="font-serif font-semibold text-brand-dark">{NOME_CALMARCA}</span> · Agenda online para quem
             cuida
           </p>

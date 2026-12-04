@@ -17,12 +17,11 @@ const playfair = Playfair_Display({ subsets: ['latin'], weight: ['400', '600', '
 // compartilhamento própria, uma gerada com o logo e o nome (app/api/compartilhar).
 export async function generateMetadata(): Promise<Metadata> {
   const { identidade, negocioId } = await negocioParaOLayout()
-  const imagem =
-    negocioId === null
+  const imagem = identidade.imagemCompartilhar
+    ? { url: identidade.imagemCompartilhar, alt: identidade.imagemCompartilharAlt ?? identidade.nome }
+    : negocioId === null
       ? undefined
-      : identidade.imagemCompartilhar
-        ? { url: identidade.imagemCompartilhar, alt: identidade.imagemCompartilharAlt ?? identidade.nome }
-        : {
+      : {
             // A versão do logo no endereço faz as redes buscarem a imagem nova depois de uma troca
             url: `/api/compartilhar/${negocioId}${identidade.logoHorizontal?.match(/\?v=\d+/)?.[0] ?? ''}`,
             width: 1200,

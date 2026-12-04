@@ -18,7 +18,7 @@ O endereço raiz, sem nome de negócio, abre o negócio padrão (`NEGOCIO_PADRAO
 | Da Calmarca (igual para todos) | De cada negócio (painel › Informações do negócio) |
 | --- | --- |
 | Verde #2F5D55 e tons (`COR_CALMARCA`, `app/globals.css`) | Cor principal (os tons saem dela, com conferência de contraste) |
-| Ícone provisório (`public/icones`) | Ícone próprio, ou gerado do logo (`/api/icone/<id>`) |
+| Logo e ícone da Calmarca, a "folha que confirma" (`public/icones`) | Ícone próprio, ou gerado do logo (`/api/icone/<id>`) |
 | Fontes Inter e Playfair Display | Logo, imagem de compartilhamento (ou a gerada em `/api/compartilhar/<id>`) |
 | Login, e-mail do link de acesso, menu do painel | Nome, forma curta, artigo, apresentação, segmento, título da aba |
 | Endereço que não existe, erro geral, alertas do servidor | Termos de quem atende e de quem é atendido, despedidas dos e-mails |
