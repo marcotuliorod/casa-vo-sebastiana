@@ -8,6 +8,8 @@ import { iconesDoNegocio } from '@/lib/negocio/calmarca'
 import { estiloDaCor } from '@/lib/negocio/cores'
 import { negocioPadraoId } from '@/lib/negocio/contexto'
 import { urlDaCalmarca, urlDoNegocioPadrao } from '@/lib/negocio/dominios'
+import { Analise } from '@/components/analise/Analise'
+import { areaDaAnalise, chaveValida } from '@/lib/analise/config'
 
 // Fontes servidas pelo próprio app (next/font baixa no build) — sem requisição
 // ao Google no navegador, o que também simplifica a CSP.
@@ -59,12 +61,22 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Links e navegação das telas mantêm o endereço do negócio (/<slug>/...)
-  const { prefixo, identidade } = await negocioParaOLayout()
+  const { prefixo, identidade, negocioId } = await negocioParaOLayout()
+  // Estatísticas de uso (lib/analise/config.ts): lidas em tempo de execução, sem novo build
+  const chave = chaveValida(process.env.POSTHOG_KEY)
+  const area = areaDaAnalise(negocioId, negocioPadraoId())
   return (
     <html lang="pt-BR" className={`${inter.variable} ${playfair.variable}`}>
       {/* Cor principal do negócio aberto; sem ela, a da Calmarca (app/globals.css) */}
       <body className="min-h-screen bg-background antialiased" style={estiloDaCor(identidade.corPrincipal)}>
         <PrefixoNegocio prefixo={prefixo} identidade={identidade}>{children}</PrefixoNegocio>
+        {chave && area !== 'desligada' ? (
+          <Analise
+            chave={chave}
+            area={area}
+            negocio={prefixo ? prefixo.slice(1) : null}
+          />
+        ) : null}
       </body>
     </html>
   )

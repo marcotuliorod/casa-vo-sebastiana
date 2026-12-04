@@ -16,6 +16,7 @@ import {
   CreditCard,
   LogOut,
   Download,
+  BarChart3,
 } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
@@ -38,6 +39,7 @@ const navItems: ItemNav[] = [
 ]
 
 const itemNegocios: ItemNav = { href: '/admin/negocios', label: 'Negócios', icone: Building2, exact: false }
+const itemIndicadores: ItemNav = { href: '/admin/indicadores', label: 'Indicadores', icone: BarChart3, exact: false }
 
 const itemExportar = navItems.find((item) => item.href === '/admin/exportar')!
 const itemAssinatura = navItems.find((item) => item.href === '/admin/assinatura')!
@@ -51,7 +53,7 @@ export type PainelRestrito = 'exportacao' | 'suspenso' | null
 function itensDoMenu(plataforma: boolean, restrito: PainelRestrito): ItemNav[] {
   if (restrito === 'exportacao') return [itemExportar]
   if (restrito === 'suspenso') return [itemAssinatura, itemExportar]
-  return plataforma ? [...navItems, itemNegocios] : navItems
+  return plataforma ? [...navItems, itemNegocios, itemIndicadores] : navItems
 }
 
 function estaAtivo(item: ItemNav, pathname: string): boolean {

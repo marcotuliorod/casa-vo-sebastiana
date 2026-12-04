@@ -38,12 +38,15 @@ export function Versao() {
 export function Secao({
   titulo,
   children,
+  id,
 }: {
   titulo: string;
   children: React.ReactNode;
+  /** Âncora para links diretos (ex.: /termos/privacidade#cookies) */
+  id?: string;
 }) {
   return (
-    <section className="space-y-3">
+    <section id={id} className="space-y-3 scroll-mt-6">
       <h2 className="font-serif text-xl font-semibold text-[#2F5D55]">
         {titulo}
       </h2>

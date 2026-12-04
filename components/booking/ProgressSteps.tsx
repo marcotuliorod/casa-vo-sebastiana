@@ -1,8 +1,11 @@
 import { cn } from '@/lib/utils/cn'
 import { Check } from 'lucide-react'
+import { EtapaAgenda } from '@/components/analise/EtapaAgenda'
 
 interface ProgressStepsProps {
   passoAtual: 1 | 2 | 3
+  /** false nas telas de erro (data passada, horário ocupado): não contam como etapa nas estatísticas */
+  registrar?: boolean
 }
 
 const passos = [
@@ -11,9 +14,10 @@ const passos = [
   { numero: 3, rotulo: 'Confirme' },
 ]
 
-export function ProgressSteps({ passoAtual }: ProgressStepsProps) {
+export function ProgressSteps({ passoAtual, registrar = true }: ProgressStepsProps) {
   return (
     <nav aria-label="Passos do agendamento" className="mb-8">
+      {registrar ? <EtapaAgenda etapa={passoAtual === 1 ? 'data' : passoAtual === 2 ? 'horario' : 'confirmar'} /> : null}
       {/* items-start: os círculos ficam na mesma linha mesmo quando um rótulo quebra em duas */}
       <ol className="flex items-start justify-center gap-0">
         {passos.map((passo, idx) => {
