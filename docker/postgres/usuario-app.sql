@@ -9,12 +9,15 @@
 --   - BYPASSRLS, para as operações gerais (comoOperacaoGeral) seguirem como hoje.
 -- As migrações continuam com o usuário "app".
 --
--- Uso (no servidor, como o usuário dono das tabelas; a senha nova vem de fora):
+-- Uso (no servidor, SEMPRE com -U app, o dono das tabelas e das migrações: os privilégios
+-- das tabelas futuras valem para o que esse usuário criar):
+--   SENHA=$(openssl rand -hex 24)
 --   docker compose exec -T postgres psql -U app -d casa_vo_sebastiana \
---     -v senha="$(openssl rand -hex 24)" -f - < docker/postgres/usuario-app.sql
--- Depois, no .env: DATABASE_URL=postgres://app_web:<senha>@postgres:5432/casa_vo_sebastiana
--- e as migrações passam a usar MIGRATE_DATABASE_URL (o usuário "app"). Pode rodar de novo:
--- só troca a senha.
+--     -v senha="$SENHA" -f - < docker/postgres/usuario-app.sql
+-- Depois, no .env (sem mostrar a senha na tela):
+--   MIGRATE_DATABASE_URL = o DATABASE_URL de hoje (usuário "app")
+--   DATABASE_URL=postgres://app_web:$SENHA@postgres:5432/casa_vo_sebastiana
+-- e reinicie o app. Rodar de novo troca a senha: atualize o .env junto.
 
 \set ON_ERROR_STOP on
 
@@ -22,7 +25,7 @@ SELECT format('CREATE ROLE app_web LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOR
 WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app_web') \gexec
 SELECT format('ALTER ROLE app_web WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION BYPASSRLS PASSWORD %L', :'senha') \gexec
 
-GRANT CONNECT ON DATABASE casa_vo_sebastiana TO app_web;
+SELECT format('GRANT CONNECT ON DATABASE %I TO app_web', current_database()) \gexec
 GRANT USAGE ON SCHEMA public TO app_web;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO app_web;
 GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO app_web;

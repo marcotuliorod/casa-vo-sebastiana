@@ -122,6 +122,9 @@ POSTGRES_DB=casa_vo_sebastiana
 # IMPORTANTE: a senha aqui precisa ser IDÊNTICA a POSTGRES_PASSWORD acima —
 # env_file não faz substituição de variável, as duas não se sincronizam sozinhas.
 DATABASE_URL=postgres://app:MESMA_SENHA_ACIMA@postgres:5432/casa_vo_sebastiana
+# Recomendado em produção: o site com o usuário app_web, sem superusuário
+# (docker/postgres/usuario-app.sql). Aí DATABASE_URL usa app_web e a senha dele, e
+# MIGRATE_DATABASE_URL fica com a linha acima (usuário app), para as migrações.
 
 # ─── Autenticação (Auth.js) ─────────────────────────────────────
 AUTH_SECRET=                    # gere com: npx auth secret
@@ -159,6 +162,7 @@ docker run -d --name pg-dev -e POSTGRES_USER=app -e POSTGRES_PASSWORD=SUA_SENHA 
   -e POSTGRES_DB=casa_vo_sebastiana -p 5432:5432 postgres:17-alpine
 
 DATABASE_URL=postgres://app:SUA_SENHA@localhost:5432/casa_vo_sebastiana npm run db:migrate
+# (se MIGRATE_DATABASE_URL estiver definida no ambiente, as migrações usam ela)
 ```
 
 Em ambas as opções, depois de migrar, popule a grade de horários padrão (terça a sábado ativos; domingo e segunda criados inativos — o admin ativa os que quiser; o seed é idempotente):
@@ -196,7 +200,9 @@ Acesse: https://localhost (certificado local automático do Caddy)
 | Variável | Obrigatória | Descrição |
 |----------|-------------|-----------|
 | `DATABASE_URL` | Sim | Connection string do Postgres usada pela aplicação |
-| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | Sim | Credenciais do container Postgres — a senha precisa bater com a de `DATABASE_URL` |
+| `MIGRATE_DATABASE_URL` | Não | Connection string das migrações (usuário dono das tabelas). Vazia = usa `DATABASE_URL`. Necessária quando o site usa o `app_web` (`docker/postgres/usuario-app.sql`) |
+| `RESEND_WEBHOOK_SECRET` | Não | "Signing secret" do webhook do Resend: o repasse do e-mail de contato só aceita avisos assinados |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | Sim | Credenciais do container Postgres — a senha precisa bater com a de `DATABASE_URL` (ou de `MIGRATE_DATABASE_URL`, quando o site usa o `app_web`) |
 | `AUTH_SECRET` | Sim | Chave de assinatura das sessões JWT do Auth.js |
 | `AUTH_URL` | Sim | URL pública do site — evita links quebrados atrás de proxy |
 | `RESEND_API_KEY` | Sim | API key do Resend — magic link de login e e-mails do sistema |

@@ -2,6 +2,7 @@ import { LIMITES, consumirLimite } from '@/lib/rate-limit'
 import { remetenteComNome } from '@/lib/email/cliente'
 import { COR_CALMARCA } from '@/lib/negocio/cores'
 import { NOME_CALMARCA } from '@/lib/negocio/calmarca'
+import { podeEntrarNoPainel } from './acesso-login'
 
 // O link do magic link é de uso único. Clientes de e-mail e scanners de segurança
 // abrem links (GET) automaticamente e gastariam o token antes do usuário clicar.
@@ -35,10 +36,20 @@ export async function enviarLinkDeAcesso({ identifier, url, provider }: SendVeri
     console.warn('[Login] Limite de links de acesso atingido; pedido ignorado.')
     return
   }
+  // Não espera nada daqui em diante: a resposta sai no mesmo tempo para quem tem e para
+  // quem não tem acesso (lib/auth/config.ts), sem revelar pelo tempo quais e-mails são
+  // donos de negócio. Falha no envio fica no log; quem pediu pode pedir de novo.
+  void enviarSeTiverAcesso(identifier, url, provider).catch((erro) =>
+    console.error('[Login] Falha ao enviar o link de acesso:', erro instanceof Error ? erro.message : erro)
+  )
+}
+
+async function enviarSeTiverAcesso(identifier: string, url: string, provider: SendVerificationParams['provider']) {
+  if (!(await podeEntrarNoPainel(identifier))) return
   const link = montarUrlDeConfirmacao(url)
   const linkHtml = escapeHtml(link)
 
-  const envio = fetch('https://api.resend.com/emails', {
+  const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     signal: AbortSignal.timeout(8000),
     headers: {
@@ -60,12 +71,9 @@ export async function enviarLinkDeAcesso({ identifier, url, provider }: SendVeri
     }),
   })
 
-  // Não espera o envio terminar: a resposta sai no mesmo tempo para quem tem e para
-  // quem não tem acesso (lib/auth/config.ts), sem revelar pelo tempo quais e-mails
-  // são donos de negócio. Falha no envio fica no log; quem pediu pode pedir de novo.
-  void envio
-    .then(async (res) => {
-      if (!res.ok) console.error('[Login] Resend recusou o link de acesso:', JSON.stringify(await res.json().catch(() => null)))
-    })
-    .catch((erro) => console.error('[Login] Falha ao enviar o link de acesso:', erro instanceof Error ? erro.message : erro))
+  if (!res.ok) {
+    console.error('[Login] Resend recusou o link de acesso:', JSON.stringify(await res.json().catch(() => null)))
+  } else {
+    await res.body?.cancel().catch(() => {})
+  }
 }
