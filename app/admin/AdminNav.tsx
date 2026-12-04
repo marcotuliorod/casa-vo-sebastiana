@@ -15,6 +15,7 @@ import {
   Building2,
   CreditCard,
   LogOut,
+  Download,
 } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
@@ -30,6 +31,7 @@ const navItems = [
   { href: '/admin/mediuns', label: 'profissionais', icone: Sparkles, exact: false },
   { href: '/admin/recados', label: 'Mural de Recados', icone: MessageSquare, exact: false },
   { href: '/admin/casa', label: 'Informações do negócio', icone: Home, exact: false },
+  { href: '/admin/exportar', label: 'Exportar dados', icone: Download, exact: false },
   { href: '/admin/assinatura', label: 'Assinatura', icone: CreditCard, exact: false },
 ]
 
