@@ -2,6 +2,7 @@
 // coletado, para quê, quem acessa, envio ao exterior, prazos, segurança, incidentes,
 // menores e direitos. Revisada a partir de um parecer (IA) em 25/11/2026; ao mudar o
 // texto, atualize VERSAO_TEXTOS_LGPD e DATA_TEXTOS_LGPD em lib/consentimento.ts.
+import { whatsappConfigurado } from '@/lib/whatsapp/cliente'
 import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { format, parseISO } from 'date-fns'
 import { Logo } from '@/components/shared/Logo'
@@ -33,6 +34,8 @@ function Lista({ children }: { children: React.ReactNode }) {
 
 export default async function PrivacidadePage() {
   const [infoCasa, identidade] = await Promise.all([getInfoCasa(), getIdentidade()])
+  // Avisos pelo WhatsApp: a Meta só entra na lista quando o negócio usa (lib/whatsapp)
+  const avisosWhatsApp = infoCasa.whatsappAvisos && whatsappConfigurado()
   const r = referencias(identidade)
   const t = identidade.termos
   // Quem decide sobre os dados (LGPD, art. 5º, VI) é o negócio; a Calmarca opera o sistema
@@ -143,6 +146,12 @@ export default async function PrivacidadePage() {
                 o serviço de envio de e-mails (Resend), que recebe seu endereço e o texto de cada
                 mensagem, só para entregá-la;
               </li>
+              {avisosWhatsApp && (
+                <li>
+                  o WhatsApp (Meta), só se você pedir os avisos por lá: recebe seu telefone e o texto
+                  de cada aviso, só para entregá-lo;
+                </li>
+              )}
               <li>o Google Drive, onde ficam as cópias de segurança.</li>
             </Lista>
           </Secao>
@@ -151,7 +160,8 @@ export default async function PrivacidadePage() {
             <p>
               Alguns serviços que usamos ficam em outros países: o servidor do site (Hostinger, com
               servidor nos Estados Unidos), o envio de e-mails (Resend, nos Estados Unidos) e as
-              cópias de segurança (Google Drive, nos Estados Unidos). Esses serviços só guardam ou
+              cópias de segurança (Google Drive, nos Estados Unidos)
+              {avisosWhatsApp ? '; quem pede os avisos pelo WhatsApp usa também o serviço da Meta, fora do Brasil' : ''}. Esses serviços só guardam ou
               entregam os dados para {r.oCurto} e para a Calmarca e não podem usá-los para outros fins. Escolhemos empresas
               que se comprometem, em contrato, a proteger dados pessoais. Ao autorizar o uso dos seus
               dados, você também concorda com esse envio.

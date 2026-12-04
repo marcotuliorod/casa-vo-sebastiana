@@ -46,16 +46,22 @@ export async function telefoneDeOutroCadastro(
  *
  * Grava também quando a pessoa autorizou o uso dos dados e a versão do texto
  * aceito (consentimento_em/consentimento_versao), com a mesma regra do nome.
+ *
+ * `whatsapp`: a escolha de receber os avisos pelo WhatsApp, quando o formulário
+ * ofereceu a opção (a última escolha vale, com a mesma regra do nome). undefined =
+ * o formulário não ofereceu, e o que estava gravado fica como está.
  */
 export function salvarCliente(
   executor: ExecutorInsert,
-  dados: { nome: string; telefone: string; email: string }
+  dados: { nome: string; telefone: string; email: string; whatsapp?: boolean }
 ) {
+  const { whatsapp, ...cadastro } = dados
   const mesmoDono = sql`${clientes.email} IS NULL OR lower(${clientes.email}) = lower(excluded.email)`
   return executor
     .insert(clientes)
     .values({
-      ...dados,
+      ...cadastro,
+      ...(whatsapp !== undefined ? { whatsappAutorizadoEm: whatsapp ? new Date() : null } : {}),
       negocioId: negocioDaConsulta(),
       consentimentoEm: new Date(),
       consentimentoVersao: VERSAO_TEXTOS_LGPD,
@@ -67,6 +73,11 @@ export function salvarCliente(
         email: sql`COALESCE(${clientes.email}, excluded.email)`,
         consentimentoEm: sql`CASE WHEN ${mesmoDono} THEN excluded.consentimento_em ELSE ${clientes.consentimentoEm} END`,
         consentimentoVersao: sql`CASE WHEN ${mesmoDono} THEN excluded.consentimento_versao ELSE ${clientes.consentimentoVersao} END`,
+        ...(whatsapp !== undefined
+          ? {
+              whatsappAutorizadoEm: sql`CASE WHEN ${mesmoDono} THEN excluded.whatsapp_autorizado_em ELSE ${clientes.whatsappAutorizadoEm} END`,
+            }
+          : {}),
       },
     })
     .returning()

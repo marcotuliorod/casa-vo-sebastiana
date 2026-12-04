@@ -1,5 +1,5 @@
 {
-  "id": "b0bb82d6-0de0-47d0-b39d-df232eb8acb7",
+  "id": "26e76393-3fb8-437e-97ab-7326c283b47e",
   "prevId": "b8d06bad-2ee8-43ec-ad5f-4ee8f76dd9bf",
   "version": "7",
   "dialect": "postgresql",
@@ -349,12 +349,6 @@
         "pago_ate": {
           "name": "pago_ate",
           "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "encerrada_em": {
-          "name": "encerrada_em",
-          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
@@ -714,6 +708,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
+        },
+        "whatsapp_autorizado_em": {
+          "name": "whatsapp_autorizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -814,6 +814,19 @@
         },
         "email_repasse": {
           "name": "email_repasse",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "whatsapp_avisos": {
+          "name": "whatsapp_avisos",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "whatsapp_dono": {
+          "name": "whatsapp_dono",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -1854,12 +1867,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": true
-        },
-        "desligado_em": {
-          "name": "desligado_em",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
         },
         "criado_em": {
           "name": "criado_em",

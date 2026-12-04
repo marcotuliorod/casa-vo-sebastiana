@@ -13,6 +13,8 @@ import { emailConfigurado, enviarEmail } from '@/lib/email/cliente'
 import { emailTesteContato } from '@/lib/email/templates'
 import { emailDeContato, getInfoCasa } from '@/lib/queries/casa'
 import { LIMITES, consumirLimite } from '@/lib/rate-limit'
+import { numeroParaWhatsApp } from '@/lib/whatsapp/cliente'
+import { normalizarTelefone } from '@/lib/utils/phone'
 
 export type EstadoFormCasa = { erro?: string; campo?: string; ok?: boolean } | null
 
@@ -42,6 +44,11 @@ const schemaCasa = z.object({
     (v) => v === null || z.email().safeParse(v).success,
     'E-mail para repasse inválido'
   ),
+  whatsapp_avisos: z.string().transform((v) => v === 'sim'),
+  whatsapp_dono: texto(30, 'Celular').refine(
+    (v) => v === null || numeroParaWhatsApp(v) !== null,
+    'Celular do WhatsApp: informe DDD e número, ex.: (11) 99999-9999'
+  ),
 })
 
 export async function salvarInfoCasa(_estado: EstadoFormCasa, formData: FormData): Promise<EstadoFormCasa> {
@@ -66,6 +73,8 @@ export async function salvarInfoCasa(_estado: EstadoFormCasa, formData: FormData
     politicaCancelamento: v.politica_cancelamento,
     responsavelDados: v.responsavel_dados,
     emailRepasse: v.email_repasse?.toLowerCase() ?? null,
+    whatsappAvisos: v.whatsapp_avisos,
+    whatsappDono: v.whatsapp_dono ? normalizarTelefone(v.whatsapp_dono) : null,
     atualizadoEm: new Date(),
   }
 

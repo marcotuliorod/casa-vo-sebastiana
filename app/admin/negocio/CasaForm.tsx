@@ -83,7 +83,7 @@ export function Campo({ nome, rotulo, ajuda, valor, estado, linhas, tipo, placeh
   )
 }
 
-export function CasaForm({ info }: { info: InfoCasa }) {
+export function CasaForm({ info, whatsappDisponivel = false }: { info: InfoCasa; whatsappDisponivel?: boolean }) {
   const [estado, action] = useActionState(salvarInfoCasa, null)
   const { termos } = info.identidade
 
@@ -120,6 +120,35 @@ export function CasaForm({ info }: { info: InfoCasa }) {
             <Campo nome="politica_cancelamento" rotulo="Cancelamentos e atrasos" valor={info.politicaCancelamento}
               estado={estado} maxLength={1000} linhas={3}
               ajuda="Ex.: cancele com antecedência pelo link do e-mail; atrasos acima de 15 minutos..." />
+          </fieldset>
+
+          <fieldset className="space-y-4">
+            <legend className="text-sm font-semibold text-gray-800">Avisos pelo WhatsApp</legend>
+            {!whatsappDisponivel && (
+              <p className="text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded px-3 py-2">
+                O envio pelo WhatsApp ainda está sendo ativado na plataforma. Você já pode deixar tudo
+                configurado: os avisos começam a sair assim que ele estiver pronto.
+              </p>
+            )}
+            <div className="flex items-start gap-3">
+              <input
+                id="whatsapp_avisos"
+                name="whatsapp_avisos"
+                type="checkbox"
+                value="sim"
+                defaultChecked={info.whatsappAvisos}
+                className="mt-0.5 h-5 w-5 flex-shrink-0 accent-brand-dark"
+              />
+              <Label htmlFor="whatsapp_avisos" className="font-normal leading-relaxed">
+                Enviar os avisos de agendamento também pelo WhatsApp
+              </Label>
+            </div>
+            <p className="text-xs text-gray-500 -mt-2">
+              {`O formulário passa a perguntar se a pessoa quer receber pelo WhatsApp. Quem marcar recebe confirmação, lembrete da véspera, mudança de horário e cancelamento. Os e-mails continuam iguais.`}
+            </p>
+            <Campo nome="whatsapp_dono" rotulo="Celular que recebe os avisos do negócio" valor={info.whatsappDono}
+              estado={estado} maxLength={30} tipo="tel" placeholder="(11) 99999-9999"
+              ajuda="Recebe pelo WhatsApp os avisos de novo pedido, remarcação e cancelamento. Vazio = só por e-mail. Não aparece no site." />
           </fieldset>
 
           <fieldset className="space-y-4">

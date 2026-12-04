@@ -247,6 +247,8 @@ export const clientes = pgTable(
     consentimentoEm: timestamp("consentimento_em", { withTimezone: true }),
     // Versão do texto aceito (lib/consentimento.ts → VERSAO_TEXTOS_LGPD)
     consentimentoVersao: text("consentimento_versao"),
+    // Quando a pessoa pediu os avisos pelo WhatsApp no formulário; vazio = não quer (lib/whatsapp)
+    whatsappAutorizadoEm: timestamp("whatsapp_autorizado_em", { withTimezone: true }),
   },
   (t) => [
     uniqueIndex("clientes_negocio_telefone_unique").on(t.negocioId, t.telefone),
@@ -525,6 +527,10 @@ export const configuracoesCasa = pgTable("configuracoes_casa", {
   responsavelDados: text("responsavel_dados"),
   // Para onde o site repassa o que chega no e-mail de contato (recebido pelo Resend)
   emailRepasse: text("email_repasse"),
+  // Avisos de agendamento pelo WhatsApp (lib/whatsapp): ligados pelo negócio no painel
+  whatsappAvisos: boolean("whatsapp_avisos").notNull().default(false),
+  // Celular que recebe pelo WhatsApp os avisos de novo pedido, remarcação e cancelamento
+  whatsappDono: text("whatsapp_dono"),
   atualizadoEm: timestamp("atualizado_em", { withTimezone: true })
     .notNull()
     .defaultNow(),

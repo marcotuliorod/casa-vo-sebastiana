@@ -4,6 +4,13 @@
 // Este arquivo não acessa o banco (é usado também no navegador); a leitura fica em
 // lib/negocio/identidade-servidor.ts.
 
+import {
+  IMAGEM_COMPARTILHAR_CALMARCA,
+  LOGO_HORIZONTAL_CALMARCA,
+  LOGO_VERTICAL_CALMARCA,
+  NOME_CALMARCA,
+} from './calmarca'
+
 export type Genero = 'f' | 'm' | 'n'
 
 /** Como o negócio chama quem atende e quem é atendido, sempre em minúsculas. */
@@ -51,11 +58,15 @@ export interface Identidade {
 
 /**
  * A plataforma (Calmarca): login, endereço de negócio que não existe, ou quando o
- * negócio não pôde ser lido. Sem logo em imagem por enquanto: as telas mostram o nome.
+ * negócio não pôde ser lido. Logo e imagem de compartilhamento são os da Calmarca.
  */
 export const IDENTIDADE_NEUTRA: Identidade = {
-  ...identidadeSimples('Calmarca'),
+  ...identidadeSimples(NOME_CALMARCA),
   tituloSite: 'Calmarca · Agenda online para quem cuida',
+  logoHorizontal: LOGO_HORIZONTAL_CALMARCA,
+  logoVertical: LOGO_VERTICAL_CALMARCA,
+  imagemCompartilhar: IMAGEM_COMPARTILHAR_CALMARCA.url,
+  imagemCompartilharAlt: IMAGEM_COMPARTILHAR_CALMARCA.alt,
 }
 
 /** Identidade mínima, só com o nome. */

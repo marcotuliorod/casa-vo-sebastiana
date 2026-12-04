@@ -18,7 +18,7 @@ export function escapeHtml(valor: string): string {
     .replace(/'/g, '&#39;')
 }
 
-function dataExtenso(data: string, comAno = true): string {
+export function dataExtenso(data: string, comAno = true): string {
   const padrao = comAno ? "EEEE, d 'de' MMMM 'de' yyyy" : "EEEE, d 'de' MMMM"
   return format(parseISO(data), padrao, { locale: ptBR })
 }

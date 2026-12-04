@@ -35,6 +35,14 @@ describe('verificarConfiguracao', () => {
     expect(r.avisos).toHaveLength(4)
   })
 
+  it('WhatsApp é opcional: sem as duas variáveis não há aviso; com uma só, há', () => {
+    expect(verificarConfiguracao(COMPLETA).avisos).toEqual([])
+    expect(verificarConfiguracao({ ...COMPLETA, WHATSAPP_TOKEN: 't', WHATSAPP_NUMERO_ID: '1' }).avisos).toEqual([])
+    const r = verificarConfiguracao({ ...COMPLETA, WHATSAPP_TOKEN: 't' })
+    expect(r.avisos).toHaveLength(1)
+    expect(r.avisos[0]).toContain('WHATSAPP_NUMERO_ID')
+  })
+
   it('EMAIL_FROM vazio com AUTH_EMAIL_FROM preenchido não é problema', () => {
     const r = verificarConfiguracao({ ...COMPLETA, EMAIL_FROM: '', AUTH_EMAIL_FROM: 'Casa <login@exemplo.com>' })
     expect(r.avisos).toEqual([])

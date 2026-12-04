@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic'
 import { emailDeContato, getInfoCasa } from '@/lib/queries/casa'
 import { getDadosDoNegocio } from '@/lib/queries/negocio'
 import { CasaForm } from './CasaForm'
+import { whatsappConfigurado } from '@/lib/whatsapp/cliente'
 import { IdentidadeForm, ImagemForm, LogoForm } from './IdentidadeForm'
 import { TesteEmailContato } from './TesteEmailContato'
 
@@ -39,7 +40,7 @@ export default async function CasaPage() {
         <h2 id="titulo-contato" className="text-lg font-semibold text-gray-900">
           Endereço, contato e orientações
         </h2>
-        <CasaForm info={info} />
+        <CasaForm info={info} whatsappDisponivel={whatsappConfigurado()} />
         <TesteEmailContato destino={emailDeContato(info)} />
       </section>
     </div>

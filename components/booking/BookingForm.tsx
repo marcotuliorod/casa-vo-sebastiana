@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react'
 import { CampoIsca } from '@/components/shared/CampoIsca'
 import { ConsentimentoDados } from '@/components/booking/ConsentimentoDados'
+import { AvisosWhatsApp } from '@/components/booking/AvisosWhatsApp'
 import { usePhoneMask } from '@/components/booking/usePhoneMask'
 import { FormSemReset, useFormPending } from '@/components/shared/FormSemReset'
 import { Button } from '@/components/ui/button'
@@ -23,6 +24,8 @@ interface BookingFormProps {
   horaFim: string
   /** Agenda por profissional: com quem é o atendimento */
   profissional?: { id: string; nome: string }
+  /** Oferece os avisos pelo WhatsApp (negócio com os avisos ligados) */
+  whatsapp?: boolean
 }
 
 
@@ -60,7 +63,7 @@ function SubmitButton() {
   )
 }
 
-export function BookingForm({ data, horaInicio, horaFim, profissional }: BookingFormProps) {
+export function BookingForm({ data, horaInicio, horaFim, profissional, whatsapp }: BookingFormProps) {
   const identidade = useIdentidade()
   const [estado, action] = useActionState<EstadoFormAgendamento, FormData>(
     criarAgendamento,
@@ -204,6 +207,8 @@ export function BookingForm({ data, horaInicio, horaFim, profissional }: Booking
           <p id="notas-erro" role="alert" className="text-xs text-brand-error">{erroDo('notas')}</p>
         )}
       </div>
+
+      {whatsapp && <AvisosWhatsApp />}
 
       <ConsentimentoDados erro={erroDo('consentimento')} />
 
