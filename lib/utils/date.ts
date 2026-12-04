@@ -76,3 +76,23 @@ export function paraUtc(data: string, hora: string): Date {
   const dataHoraLocal = new Date(`${data}T${hora}:00`)
   return fromZonedTime(dataHoraLocal, FUSO_HORARIO_BR)
 }
+
+/**
+ * Recusa datas e horários que a página de agendamento não oferece: passado, além
+ * do horizonte do calendário ou horário de hoje que já passou. Vale para agendar
+ * e para remarcar.
+ */
+export function erroDeDataAgendamento(data: string, horaInicio?: string): string | null {
+  if (ehDataPassada(data)) return 'Esta data já passou. Por favor, escolha outra.'
+  if (data > dataLimiteAgendamento()) return 'Esta data ainda não está aberta para agendamento.'
+  if (horaInicio && data === hojeBr() && horaInicio <= horaAgoraBr()) {
+    return 'Este horário já passou. Por favor, escolha outro.'
+  }
+  return null
+}
+
+/** O horário (data + hora de início 'HH:MM' ou 'HH:MM:SS') já começou, no fuso BR. */
+export function horarioJaComecou(data: string, horaInicio: string): boolean {
+  if (ehDataPassada(data)) return true
+  return data === hojeBr() && horaInicio.slice(0, 5) <= horaAgoraBr()
+}

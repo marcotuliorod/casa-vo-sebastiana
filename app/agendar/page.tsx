@@ -3,8 +3,7 @@ import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { CalendarRange, ChevronRight } from 'lucide-react'
 import { ProgressSteps } from '@/components/booking/ProgressSteps'
 import { CalendarioAgendamento } from './CalendarioAgendamento'
-import { getDatasBlockeadas, getDiasAtivos, getDatasComSlotsDisponiveis } from '@/lib/queries/availability'
-import { formatInTimeZone } from 'date-fns-tz'
+import { getDadosCalendario } from '@/lib/queries/availability'
 import { DIAS_ANTECEDENCIA_AGENDAMENTO } from '@/lib/utils/date'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { InfoCasaBloco } from '@/components/shared/InfoCasaBloco'
@@ -17,19 +16,8 @@ export const metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function AgendarPage() {
-  // Gerar as próximas datas abertas a partir de hoje no fuso de SP (RES-02)
-  const hojeStr = formatInTimeZone(new Date(), 'America/Sao_Paulo', 'yyyy-MM-dd')
-  const datasProximas: string[] = []
-  for (let i = 0; i <= DIAS_ANTECEDENCIA_AGENDAMENTO; i++) {
-    const d = new Date(`${hojeStr}T12:00:00`)
-    d.setDate(d.getDate() + i)
-    datasProximas.push(formatInTimeZone(d, 'America/Sao_Paulo', 'yyyy-MM-dd'))
-  }
-
-  const [datasBlockeadas, diasAtivos, datasComSlots, infoCasa] = await Promise.all([
-    getDatasBlockeadas(),
-    getDiasAtivos(),
-    getDatasComSlotsDisponiveis(datasProximas),
+  const [{ datasBlockeadas, diasAtivos, datasComSlots }, infoCasa] = await Promise.all([
+    getDadosCalendario(),
     getInfoCasa(),
   ])
 

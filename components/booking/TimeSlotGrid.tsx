@@ -6,9 +6,19 @@ interface TimeSlotGridProps {
   slots: SlotDisponivel[]
   data: string
   slotSelecionado?: string
+  /** Endereço do passo seguinte, completado com data=…&hora_inicio=…&hora_fim=… (padrão: '/agendar/confirmar?') */
+  destino?: string
+  /** Para onde volta quando o dia não tem horário livre (padrão: '/agendar') */
+  voltar?: string
 }
 
-export function TimeSlotGrid({ slots, data, slotSelecionado }: TimeSlotGridProps) {
+export function TimeSlotGrid({
+  slots,
+  data,
+  slotSelecionado,
+  destino = '/agendar/confirmar?',
+  voltar = '/agendar',
+}: TimeSlotGridProps) {
   if (slots.length === 0) {
     return (
       <div className="rounded-xl border-2 border-dashed border-gray-200 p-10 text-center">
@@ -16,7 +26,7 @@ export function TimeSlotGrid({ slots, data, slotSelecionado }: TimeSlotGridProps
         <p className="mt-2 text-gray-600">Não há horários livres neste dia.</p>
         <p className="text-sm text-gray-500 mt-1">Escolha outra data no calendário.</p>
         <Link
-          href="/agendar"
+          href={voltar}
           className="inline-flex items-center justify-center mt-4 py-2 text-sm text-brand-dark underline underline-offset-2"
         >
           ← Voltar ao calendário
@@ -29,7 +39,7 @@ export function TimeSlotGrid({ slots, data, slotSelecionado }: TimeSlotGridProps
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
       {slots.map((slot) => {
         const isSelecionado = slot.hora_inicio === slotSelecionado
-        const href = `/agendar/confirmar?data=${data}&hora_inicio=${slot.hora_inicio}&hora_fim=${slot.hora_fim}`
+        const href = `${destino}data=${data}&hora_inicio=${slot.hora_inicio}&hora_fim=${slot.hora_fim}`
 
         return (
           <Link

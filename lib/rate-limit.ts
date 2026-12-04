@@ -16,6 +16,8 @@ export const MENSAGEM_LIMITE_EMAIL =
 /** Limites usados pelas actions: máximo de tentativas por janela. */
 export const LIMITES = {
   agendarPorIp: { max: 10, janelaMs: 60 * 60 * 1000 },
+  // Remarcação pelo cliente: cada uma manda e-mail ao cliente e ao negócio
+  remarcarPorAgendamento: { max: 3, janelaMs: 24 * 60 * 60 * 1000 },
   eventoPorIp: { max: 10, janelaMs: 60 * 60 * 1000 },
   historicoPorIp: { max: 5, janelaMs: 15 * 60 * 1000 },
   historicoPorEmail: { max: 3, janelaMs: 60 * 60 * 1000 },
