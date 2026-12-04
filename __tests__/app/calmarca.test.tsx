@@ -20,11 +20,19 @@ describe('página da Calmarca', () => {
     expect(generateMetadata().title).toEqual({ absolute: 'Calmarca · Agenda online para quem cuida' })
   })
 
-  it('aponta para a raiz do endereço da Calmarca', () => {
+  it('com dois endereços, aponta para a raiz de calmarca.com', () => {
     vi.stubEnv('NEXT_PUBLIC_BASE_URL', 'https://calmarca.com')
+    vi.stubEnv('URL_NEGOCIO_PADRAO', 'https://agenda.mtrm.tech')
     const meta = generateMetadata()
     expect(String(meta.metadataBase)).toBe('https://calmarca.com/')
     expect(meta.alternates?.canonical).toBe('/')
+    vi.unstubAllEnvs()
+  })
+
+  it('com um endereço só, a página continua em /calmarca', () => {
+    vi.stubEnv('NEXT_PUBLIC_BASE_URL', 'https://agenda.mtrm.tech')
+    vi.stubEnv('URL_NEGOCIO_PADRAO', '')
+    expect(generateMetadata().alternates?.canonical).toBe('/calmarca')
     vi.unstubAllEnvs()
   })
 

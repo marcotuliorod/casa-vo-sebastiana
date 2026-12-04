@@ -241,7 +241,7 @@ e os dados que já existiam passaram a ser dela.
 - **Toda consulta filtra pelo negócio atual** (`doNegocio(tabela)` em `lib/negocio/contexto.ts`)
   e toda gravação informa `negocioId: negocioDaConsulta()`. A coluna não tem valor padrão: esquecer o
   negócio numa gravação vira erro, em vez de gravar no negócio errado.
-- **Dois endereços** (`lib/negocio/dominios.ts`): `calmarca.com` abre a página da Calmarca na raiz,
+- **Dois endereços** (`lib/negocio/dominios.ts`): `calmarca.com` abre na raiz a página da Calmarca e também
   o login, o painel, os termos e as páginas de cada negócio; `agenda.mtrm.tech` (`URL_NEGOCIO_PADRAO`)
   continua abrindo a Casa na raiz. Os links antigos seguem funcionando: em `agenda.mtrm.tech`, painel,
   login, termos, `/calmarca` e páginas de outros negócios levam para `calmarca.com`; em `calmarca.com`,
@@ -629,7 +629,7 @@ docker compose exec -T postgres psql -U app -d casa_vo_sebastiana < drizzle/seed
 COMPOSE_FILE=docker-compose.yml:docker-compose.traefik.yml
 ```
 
-Isso desativa o `proxy` (Caddy) e publica o `app` por labels do Traefik (`docker-compose.traefik.yml`: router `casa-vo` com `Host(${DOMAIN})` e router `calmarca` com `calmarca.com` e `www.calmarca.com`, cada um com o próprio certificado; entrypoint `websecure`, certresolver `letsencrypt`). Os registros DNS de `DOMAIN` e de `calmarca.com` (gerenciado na Vercel, equipe MTRM) precisam apontar para o servidor antes do primeiro acesso, para o certificado ser emitido. Postgres nunca é exposto para fora.
+Isso desativa o `proxy` (Caddy) e publica o `app` por labels do Traefik (`docker-compose.traefik.yml`: router `casa-vo` com `Host(${DOMAIN})` e routers `calmarca` e `calmarca-www` para `calmarca.com` e `www.calmarca.com`, cada um com o próprio certificado; entrypoint `websecure`, certresolver `letsencrypt`). Os registros DNS de `DOMAIN` e de `calmarca.com` (domínio gerenciado na Vercel, equipe MTRM) precisam apontar para o servidor antes do primeiro acesso, para o certificado ser emitido. Postgres nunca é exposto para fora.
 
 **Alternativa: servidor dedicado sem Traefik.** Sem a variável `COMPOSE_FILE`, o Compose sobe o Caddy (serviço `proxy`), que ocupa 80/443 e obtém o certificado TLS do `DOMAIN` automaticamente via Let's Encrypt.
 
