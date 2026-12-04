@@ -8,8 +8,28 @@ const campo =
   'w-full rounded-lg border border-[#C9D8D1] bg-white px-3.5 py-2.5 text-[15px] text-[#1E3833] placeholder:text-[#8AA39A] focus:border-[#2F5D55] focus:outline-none focus:ring-2 focus:ring-[#2F5D55]/20'
 const rotulo = 'block text-sm font-medium text-[#1E3833] mb-1.5'
 
+/** Campos que voltam preenchidos quando o envio falha. */
+const CAMPOS = ['nome', 'email', 'whatsapp', 'atividade', 'cidade', 'formato'] as const
+
+export const MENSAGEM_PAGINA_DESATUALIZADA =
+  'O site foi atualizado enquanto esta página estava aberta. Recarregue a página e envie de novo.'
+
+/**
+ * Chama a inscrição no servidor. Se o site foi atualizado depois que a página
+ * abriu, o servidor não reconhece mais o envio e a chamada falha: em vez da
+ * página de erro, a pessoa vê o aviso para recarregar, com o que digitou.
+ */
+async function enviarInscricao(estado: EstadoListaEspera, formData: FormData): Promise<EstadoListaEspera> {
+  try {
+    return await entrarNaListaDeEspera(estado, formData)
+  } catch {
+    const valores = Object.fromEntries(CAMPOS.map((c) => [c, String(formData.get(c) ?? '')]))
+    return { erro: MENSAGEM_PAGINA_DESATUALIZADA, valores, recarregar: true }
+  }
+}
+
 export function FormListaEspera() {
-  const [estado, enviar, enviando] = useActionState<EstadoListaEspera, FormData>(entrarNaListaDeEspera, null)
+  const [estado, enviar, enviando] = useActionState<EstadoListaEspera, FormData>(enviarInscricao, null)
 
   if (estado && 'ok' in estado) {
     return (
@@ -113,6 +133,15 @@ export function FormListaEspera() {
       {estado && 'erro' in estado ? (
         <p role="alert" className="rounded-lg bg-[#FBEDE8] px-3.5 py-2.5 text-sm text-[#8A3B22]">
           {estado.erro}
+          {'recarregar' in estado && estado.recarregar ? (
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-2 block font-semibold underline underline-offset-2"
+            >
+              Recarregar a página
+            </button>
+          ) : null}
         </p>
       ) : null}
 
