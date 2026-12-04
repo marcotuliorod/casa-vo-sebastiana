@@ -14,7 +14,7 @@ import { getMediunsNomesMap } from '@/lib/queries/mediuns'
 import { sairDoHistorico } from '@/lib/actions/historico'
 import { COOKIE_HISTORICO, verificarTokenHistorico } from '@/lib/historico/token'
 import { formatarDataExtensoTitulo } from '@/lib/utils/date'
-import { Calendar, Clock, Sparkles } from 'lucide-react'
+import { Calendar, Clock, Search, Sparkles } from 'lucide-react'
 import { negocioAtual } from '@/lib/negocio/atual'
 
 export const metadata = {
@@ -76,7 +76,7 @@ export default async function HistoricoPage({ searchParams }: Props) {
         {/* Resultados */}
         {agendamentos === null ? null : agendamentos.length === 0 ? (
           <div className="rounded-xl border-2 border-dashed border-gray-200 py-12 text-center">
-            <p className="text-2xl mb-2">🔍</p>
+            <Search className="mx-auto mb-2 h-7 w-7 text-gray-300" aria-hidden="true" />
             <p className="text-gray-500 text-sm">
               Nenhum agendamento encontrado para este e-mail.
             </p>

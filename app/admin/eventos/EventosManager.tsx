@@ -13,6 +13,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { CampoData, CampoHora } from '@/components/ui/campo-data'
 import { CalendarRange, Plus, Trash2, X, ChevronDown, ChevronUp } from 'lucide-react'
 import type { OcorrenciaEvento, Evento, RecorrenciaTipo } from '@/types/database'
 import { removerFormatacao } from '@/lib/utils/texto-formatado'
@@ -111,13 +112,7 @@ function FormEvento({
         {/* Data de início */}
         <div className="space-y-1">
           <Label htmlFor="data_inicio">Data de início *</Label>
-          <Input
-            id="data_inicio"
-            name="data_inicio"
-            type="date"
-            defaultValue={inicial?.data_inicio ?? ''}
-            required
-          />
+          <CampoData id="data_inicio" name="data_inicio" defaultValue={inicial?.data_inicio} required />
         </div>
 
         {/* Capacidade */}
@@ -140,25 +135,13 @@ function FormEvento({
         {/* Hora início */}
         <div className="space-y-1">
           <Label htmlFor="hora_inicio">Hora de início *</Label>
-          <Input
-            id="hora_inicio"
-            name="hora_inicio"
-            type="time"
-            defaultValue={inicial?.hora_inicio?.slice(0, 5) ?? ''}
-            required
-          />
+          <CampoHora id="hora_inicio" name="hora_inicio" defaultValue={inicial?.hora_inicio} required />
         </div>
 
         {/* Hora fim */}
         <div className="space-y-1">
           <Label htmlFor="hora_fim">Hora de fim *</Label>
-          <Input
-            id="hora_fim"
-            name="hora_fim"
-            type="time"
-            defaultValue={inicial?.hora_fim?.slice(0, 5) ?? ''}
-            required
-          />
+          <CampoHora id="hora_fim" name="hora_fim" defaultValue={inicial?.hora_fim} required />
           {estado?.campo === 'hora_fim' && (
             <p className="text-xs text-red-500">{estado.erro}</p>
           )}
@@ -188,11 +171,10 @@ function FormEvento({
               Encerrar recorrência em
               <span className="text-gray-400 font-normal"> (opcional)</span>
             </Label>
-            <Input
+            <CampoData
               id="data_fim_recorrencia"
               name="data_fim_recorrencia"
-              type="date"
-              defaultValue={inicial?.data_fim_recorrencia ?? ''}
+              defaultValue={inicial?.data_fim_recorrencia}
             />
           </div>
         )}
@@ -298,7 +280,7 @@ function LinhaEvento({ evento }: { evento: EventoComOcorrencias }) {
   return (
     <div className="border rounded-lg overflow-hidden">
       <div className="p-4">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-semibold text-gray-900">{evento.titulo}</span>
@@ -329,7 +311,7 @@ function LinhaEvento({ evento }: { evento: EventoComOcorrencias }) {
                 {totalInscritos} inscrito(s) total
               </span>
               <span>
-                Cap: {evento.capacidade} vagas
+                {evento.capacidade} vagas por data
               </span>
               <span>
                 Lembrete: {evento.lembrete_horas}h antes
@@ -347,7 +329,7 @@ function LinhaEvento({ evento }: { evento: EventoComOcorrencias }) {
             )}
           </div>
 
-          <div className="flex items-center gap-1 flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-1 sm:flex-shrink-0">
             {/* Expandir ocorrências */}
             {evento.ocorrencias.length > 0 && (
               <Button

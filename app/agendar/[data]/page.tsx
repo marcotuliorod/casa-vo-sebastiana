@@ -8,7 +8,7 @@ import { TimeSlotGrid } from '@/components/booking/TimeSlotGrid'
 import { getSlotsDisponiveis } from '@/lib/queries/availability'
 import { formatarDataExtenso, formatarDataExtensoTitulo, ehDataPassada } from '@/lib/utils/date'
 import { Button } from '@/components/ui/button'
-import { ChevronLeft } from 'lucide-react'
+import { AlertTriangle, CalendarDays, ChevronLeft } from 'lucide-react'
 
 interface Props {
   params: Promise<{ data: string }>
@@ -35,7 +35,7 @@ export default async function HorariosPage({ params, searchParams }: Props) {
       <div>
         <ProgressSteps passoAtual={2} />
         <div className="rounded-2xl bg-white p-8 shadow-sm border text-center">
-          <p className="text-3xl">⚠️</p>
+          <AlertTriangle className="mx-auto h-8 w-8 text-amber-500" aria-hidden="true" />
           <p className="mt-2 font-medium text-gray-700">Esta data já passou.</p>
           <Button asChild className="mt-4" variant="outline">
             <Link href="/agendar">← Escolher outra data</Link>
@@ -73,7 +73,8 @@ export default async function HorariosPage({ params, searchParams }: Props) {
           Escolha um horário
         </h2>
         <p className="text-sm text-gray-500 mb-6">
-          📅 {formatarDataExtensoTitulo(data)}
+          <CalendarDays className="mr-1 inline-block h-4 w-4 align-[-0.15em]" aria-hidden="true" />
+          {formatarDataExtensoTitulo(data)}
           {profissional && <> · com {profissional.nome}</>}
         </p>
 

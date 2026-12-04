@@ -60,7 +60,10 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
         {/* Banner: aguardando confirmação */}
         {agendamento.status === 'pendente' && (
           <div className="mb-6 rounded-xl bg-brand-suave border border-brand-muted/40 p-4 text-center">
-            <p className="font-semibold text-brand-dark">🕐 Agendamento recebido!</p>
+            <p className="flex items-center justify-center gap-1.5 font-semibold text-brand-dark">
+              <Clock className="h-4 w-4" aria-hidden="true" />
+              Agendamento recebido!
+            </p>
             <p className="text-sm text-brand mt-1">
               Aguardando confirmação {referencias(identidade).daCurto}. Enviamos os detalhes para o seu e-mail.
             </p>
@@ -160,13 +163,13 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
 
           {agendamento.status === 'realizado' && (
             <Button asChild className="w-full bg-brand hover:bg-brand-hover">
-              <Link href="/agendar">Reagendar ✨</Link>
+              <Link href="/agendar">Agendar de novo</Link>
             </Button>
           )}
 
           {agendamento.status === 'cancelado' && (
             <Button asChild className="w-full bg-brand hover:bg-brand-hover">
-              <Link href="/agendar">Fazer novo agendamento ✨</Link>
+              <Link href="/agendar">Fazer novo agendamento</Link>
             </Button>
           )}
         </div>

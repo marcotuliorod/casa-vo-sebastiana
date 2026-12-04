@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useRef } from 'react'
 import { Input } from '@/components/ui/input'
+import { CampoData } from '@/components/ui/campo-data'
 import { Button } from '@/components/ui/button'
 import { Search, X } from 'lucide-react'
 import type { Medium } from '@/types/database'
@@ -39,7 +40,6 @@ export function FiltrosAgendamentos({ mediuns = [] }: FiltrosAgendamentosProps) 
   const searchParams = useSearchParams()
   const { termos } = useIdentidade()
   const buscaRef = useRef<HTMLInputElement>(null)
-  const dataRef = useRef<HTMLInputElement>(null)
 
   const statusAtual = searchParams.get('status') ?? ''
   const dataAtual = searchParams.get('data') ?? ''
@@ -87,7 +87,6 @@ export function FiltrosAgendamentos({ mediuns = [] }: FiltrosAgendamentosProps) 
 
   const limparFiltros = () => {
     if (buscaRef.current) buscaRef.current.value = ''
-    if (dataRef.current) dataRef.current.value = ''
     router.push('/admin/agendamentos')
   }
 
@@ -114,13 +113,7 @@ export function FiltrosAgendamentos({ mediuns = [] }: FiltrosAgendamentosProps) 
             </button>
           ))}
         </div>
-        <input
-          ref={dataRef}
-          type="date"
-          value={dataAtual}
-          onChange={(e) => aplicarData(e.target.value)}
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-        />
+        <CampoData value={dataAtual} onChange={aplicarData} aria-label="Data" className="h-9 w-40" />
       </div>
 
       {/* Linha 2: Filtro por status */}

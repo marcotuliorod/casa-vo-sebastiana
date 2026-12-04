@@ -22,44 +22,59 @@ import { useRouter } from 'next/navigation'
 import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
 import { termosMaiusculos } from '@/lib/negocio/identidade'
 
-const navItems = [
-  { href: '/admin', label: 'Dashboard', icone: LayoutDashboard, exact: true },
+type ItemNav = { href: string; label: string; curto?: string; icone: typeof LayoutDashboard; exact: boolean }
+
+const navItems: ItemNav[] = [
+  { href: '/admin', label: 'Visão geral', icone: LayoutDashboard, exact: true },
   { href: '/admin/agendamentos', label: 'Agendamentos', icone: Calendar, exact: false },
   { href: '/admin/disponibilidade', label: 'Disponibilidade', icone: Clock, exact: false },
   { href: '/admin/eventos', label: 'Eventos', icone: CalendarRange, exact: false },
   { href: '/admin/clientes', label: 'clientes', icone: Users, exact: false },
   { href: '/admin/profissionais', label: 'profissionais', icone: Sparkles, exact: false },
-  { href: '/admin/recados', label: 'Mural de Recados', icone: MessageSquare, exact: false },
-  { href: '/admin/negocio', label: 'Informações do negócio', icone: Home, exact: false },
+  { href: '/admin/recados', label: 'Mural de Recados', curto: 'Mural', icone: MessageSquare, exact: false },
+  { href: '/admin/negocio', label: 'Informações do negócio', curto: 'Informações', icone: Home, exact: false },
   { href: '/admin/exportar', label: 'Exportar dados', icone: Download, exact: false },
   { href: '/admin/assinatura', label: 'Assinatura', icone: CreditCard, exact: false },
 ]
 
-const itemNegocios = { href: '/admin/negocios', label: 'Negócios', icone: Building2, exact: false }
+const itemNegocios: ItemNav = { href: '/admin/negocios', label: 'Negócios', icone: Building2, exact: false }
 
 const itemExportar = navItems.find((item) => item.href === '/admin/exportar')!
+
+function itensDoMenu(plataforma: boolean, soExportacao: boolean): ItemNav[] {
+  return soExportacao ? [itemExportar] : plataforma ? [...navItems, itemNegocios] : navItems
+}
+
+function estaAtivo(item: ItemNav, pathname: string): boolean {
+  return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`)
+}
+
+function useRotulo() {
+  const termos = termosMaiusculos(useIdentidade().termos)
+  // Os itens de clientes e profissionais usam os termos do negócio
+  return (label: string) =>
+    label === 'clientes' ? termos.clientes : label === 'profissionais' ? termos.profissionais : label
+}
+
+function useSair() {
+  const router = useRouter()
+  return async () => {
+    await signOut({ redirect: false })
+    router.push('/auth/login')
+  }
+}
 
 /** soExportacao: negócio desligado, que só pode baixar os dados (lib/negocio/encerramento.ts) */
 export function AdminNav({ plataforma = false, soExportacao = false }: { plataforma?: boolean; soExportacao?: boolean }) {
   const pathname = usePathname()
-  const router = useRouter()
-  const termos = termosMaiusculos(useIdentidade().termos)
-  // Os itens de clientes e profissionais usam os termos do negócio
-  const rotulo = (label: string) =>
-    label === 'clientes' ? termos.clientes : label === 'profissionais' ? termos.profissionais : label
-
-  const handleLogout = async () => {
-    await signOut({ redirect: false })
-    router.push('/auth/login')
-  }
+  const rotulo = useRotulo()
+  const handleLogout = useSair()
 
   return (
     <nav className="flex-1 flex flex-col p-3">
       <ul className="space-y-1 flex-1">
-        {(soExportacao ? [itemExportar] : plataforma ? [...navItems, itemNegocios] : navItems).map((item) => {
-          const ativo = item.exact
-            ? pathname === item.href
-            : pathname.startsWith(item.href)
+        {itensDoMenu(plataforma, soExportacao).map((item) => {
+          const ativo = estaAtivo(item, pathname)
 
           return (
             <li key={item.href}>
@@ -86,6 +101,40 @@ export function AdminNav({ plataforma = false, soExportacao = false }: { platafo
         className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-500 hover:bg-red-50 hover:text-red-600 transition-colors w-full"
       >
         <LogOut className="h-4 w-4" />
+        Sair
+      </button>
+    </nav>
+  )
+}
+
+/** Menu do celular: uma faixa que rola para o lado, com o item da página atual marcado. */
+export function AdminNavCelular({ plataforma = false, soExportacao = false }: { plataforma?: boolean; soExportacao?: boolean }) {
+  const pathname = usePathname()
+  const rotulo = useRotulo()
+  const handleLogout = useSair()
+
+  return (
+    <nav aria-label="Menu do painel" className="md:hidden bg-white border-b px-4 py-2 flex gap-2 overflow-x-auto">
+      {itensDoMenu(plataforma, soExportacao).map((item) => {
+        const ativo = estaAtivo(item, pathname)
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={ativo ? 'page' : undefined}
+            className={cn(
+              'text-xs whitespace-nowrap px-3 py-1.5 rounded-full transition-colors',
+              ativo ? 'bg-brand-light text-brand font-medium' : 'text-gray-600 hover:bg-gray-100'
+            )}
+          >
+            {rotulo(item.curto ?? item.label)}
+          </Link>
+        )
+      })}
+      <button
+        onClick={handleLogout}
+        className="text-xs text-gray-500 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-red-50 hover:text-red-600"
+      >
         Sair
       </button>
     </nav>

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { cancelarAgendamento } from '@/lib/actions/booking'
 import { RodapePublico } from '@/components/shared/RodapePublico'
-import { AlertTriangle, Loader2 } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react'
 
 interface Props {
   params: Promise<{ token: string }>
@@ -46,7 +46,7 @@ export default function CancelarPage({ params }: Props) {
           <CardContent className="p-8 text-center space-y-4">
             {cancelado ? (
               <>
-                <p className="text-3xl">✅</p>
+                <CheckCircle2 className="mx-auto h-8 w-8 text-brand" aria-hidden="true" />
                 <h2 className="text-xl font-semibold text-gray-800">
                   Agendamento cancelado
                 </h2>

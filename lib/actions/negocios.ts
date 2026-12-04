@@ -17,6 +17,7 @@ import { esquecerEnderecos } from '@/lib/negocio/atual'
 import { normalizarEmail } from '@/lib/negocio/membros'
 import { COOKIE_PAINEL, acessoDaSessao } from '@/lib/negocio/painel'
 import { slugValido } from '@/lib/negocio/rotas'
+import { criarDemonstracao } from '@/lib/negocio/demonstracao'
 
 export type EstadoFormNegocio = { erro?: string; campo?: string; ok?: string } | null
 
@@ -82,6 +83,26 @@ export async function criarNegocio(_estado: EstadoFormNegocio, formData: FormDat
   esquecerEnderecos()
   revalidatePath('/admin/negocios')
   return { ok: `${v.nome} cadastrado. ${v.email_dono} já pode entrar no painel com o link de acesso.` }
+}
+
+/**
+ * Cria o negócio de demonstração (Espaço Respiro, lib/negocio/demonstracao.ts), com
+ * quem clicou como dono, para mostrar o sistema a quem está conhecendo a Calmarca.
+ */
+export async function criarNegocioDemonstracao(_estado: EstadoFormNegocio, _formData: FormData): Promise<EstadoFormNegocio> {
+  const usuario = await getUsuarioPlataforma()
+  if (!usuario?.email) return { erro: NAO_AUTORIZADO }
+
+  try {
+    const resultado = await criarDemonstracao(normalizarEmail(usuario.email))
+    if (!resultado.criado) return { erro: 'O Espaço Respiro já existe. Ele está na lista abaixo.' }
+  } catch (erro) {
+    return { erro: mensagemErro(erro) }
+  }
+
+  esquecerEnderecos()
+  revalidatePath('/admin/negocios')
+  return { ok: 'Espaço Respiro criado, com terapeutas, horários, clientes e agendamentos fictícios. Ele já aparece na lista abaixo.' }
 }
 
 const schemaDono = z.object({ negocio_id: z.uuid('Negócio inválido'), email })

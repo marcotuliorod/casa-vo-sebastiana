@@ -81,7 +81,7 @@ const PASSOS = [
   },
   {
     titulo: 'Receba os agendamentos',
-    texto: 'O cliente escolhe o horário e confirma. Você recebe o aviso e ele recebe a confirmação e o lembrete.',
+    texto: 'O cliente escolhe o horário e faz o pedido. Você confirma com um toque, e ele recebe a confirmação por e-mail e um lembrete na véspera.',
   },
 ]
 
@@ -98,13 +98,13 @@ const RECURSOS = [
   },
   {
     icone: MailCheck,
-    titulo: 'Confirmação automática',
-    texto: 'Assim que alguém marca, os dois recebem um e-mail com data, horário e endereço.',
+    titulo: 'Você aprova cada horário',
+    texto: 'Quando alguém pede um horário, você recebe um aviso. Você confirma com um toque no painel, e o cliente recebe na hora um e-mail com data, horário e endereço.',
   },
   {
     icone: BellRing,
     titulo: 'Lembrete antes da sessão',
-    texto: 'O cliente recebe um lembrete por e-mail, o que reduz as faltas. Se não puder ir, cancela pelo próprio link.',
+    texto: 'Na véspera, o cliente recebe um lembrete por e-mail, o que reduz as faltas. Se não puder ir, cancela pelo próprio link.',
   },
   {
     icone: CalendarRange,

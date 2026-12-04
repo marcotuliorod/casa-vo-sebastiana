@@ -34,7 +34,7 @@ function BotaoSubmit() {
           Registrando inscrição...
         </>
       ) : (
-        '✨ Confirmar inscrição'
+        'Confirmar inscrição'
       )}
     </Button>
   )

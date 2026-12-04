@@ -1,4 +1,4 @@
-// Dashboard principal do painel administrativo
+// Visão geral: página inicial do painel
 import { formatInTimeZone } from 'date-fns-tz'
 import { startOfMonth, endOfMonth, addMonths, format } from 'date-fns'
 import { StatCard } from '@/components/admin/StatCard'
@@ -10,10 +10,10 @@ import { getContagensPorDia } from '@/lib/queries/calendario'
 import { Calendar, AlertCircle, Clock, TrendingUp } from 'lucide-react'
 
 export const metadata = {
-  title: 'Dashboard',
+  title: 'Visão geral',
 }
 
-export default async function AdminDashboard() {
+export default async function AdminVisaoGeral() {
   const hoje = new Date()
   const mesAtualStr = formatInTimeZone(hoje, 'America/Sao_Paulo', 'yyyy-MM')
   const dataInicio = format(startOfMonth(hoje), 'yyyy-MM-dd')
@@ -29,8 +29,8 @@ export default async function AdminDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-serif font-bold text-gray-900">Dashboard</h1>
-        <p className="text-sm text-gray-500 mt-1">Visão geral</p>
+        <h1 className="text-2xl font-serif font-bold text-gray-900">Visão geral</h1>
+        <p className="text-sm text-gray-500 mt-1">Seus atendimentos de hoje e do mês</p>
       </div>
 
       {/* Cards de estatísticas — clicáveis, filtram agendamentos */}

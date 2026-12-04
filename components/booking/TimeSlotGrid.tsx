@@ -1,6 +1,7 @@
 import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { cn } from '@/lib/utils/cn'
 import type { SlotDisponivel } from '@/types/database'
+import { CalendarX } from 'lucide-react'
 
 interface TimeSlotGridProps {
   slots: SlotDisponivel[]
@@ -22,7 +23,7 @@ export function TimeSlotGrid({
   if (slots.length === 0) {
     return (
       <div className="rounded-xl border-2 border-dashed border-gray-200 p-10 text-center">
-        <p className="text-2xl">🌙</p>
+        <CalendarX className="mx-auto h-8 w-8 text-gray-300" aria-hidden="true" />
         <p className="mt-2 text-gray-600">Não há horários livres neste dia.</p>
         <p className="text-sm text-gray-500 mt-1">Escolha outra data no calendário.</p>
         <Link

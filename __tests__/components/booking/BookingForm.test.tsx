@@ -80,7 +80,7 @@ describe('BookingForm', () => {
 
     it('exibe botão de confirmação', () => {
       render(<BookingForm {...DEFAULT_PROPS} />)
-      expect(screen.getByRole('button', { name: /confirmar agendamento/i })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /pedir agendamento/i })).toBeInTheDocument()
     })
 
     it('menciona confirmação por e-mail', () => {

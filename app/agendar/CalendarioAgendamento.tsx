@@ -7,7 +7,20 @@ import { DayPicker } from 'react-day-picker'
 import { ptBR } from 'date-fns/locale'
 import { format, isBefore, startOfDay, addDays } from 'date-fns'
 import 'react-day-picker/style.css'
+import { CalendarDays } from 'lucide-react'
 import { DIAS_ANTECEDENCIA_AGENDAMENTO, primeiraMaiuscula } from '@/lib/utils/date'
+
+const ESTILO_CALENDARIO = {
+  '--rdp-accent-color': 'hsl(var(--brand))',
+  '--rdp-accent-background-color': 'hsl(var(--brand-light))',
+  '--rdp-today-color': 'hsl(var(--brand-dark))',
+  // 44px: alvo de toque confortável no celular (7 colunas cabem em 320px)
+  '--rdp-day-height': '2.75rem',
+  '--rdp-day-width': '2.75rem',
+  '--rdp-day_button-height': '2.625rem',
+  '--rdp-day_button-width': '2.625rem',
+  '--rdp-disabled-opacity': '0.35',
+} as React.CSSProperties
 
 const NOMES_DIAS: Record<number, string> = {
   0: 'domingo', 1: 'segunda', 2: 'terça', 3: 'quarta', 4: 'quinta', 5: 'sexta', 6: 'sábado',
@@ -48,24 +61,12 @@ export function CalendarioAgendamento({ datasBlockeadas, diasComAtendimento, dat
   return (
     <div>
       <div className="flex justify-center">
-        {/* react-day-picker v9: estilo padrão (style.css) com as cores da marca via variáveis --rdp-* */}
-        <div
-          className="[&_.rdp-caption_label]:capitalize [&_.rdp-day_button:not(:disabled):hover]:bg-brand-light"
-          style={
-            {
-              '--rdp-accent-color': 'hsl(var(--brand))',
-              '--rdp-accent-background-color': 'hsl(var(--brand-light))',
-              '--rdp-today-color': 'hsl(var(--brand-dark))',
-              // 44px: alvo de toque confortável no celular (7 colunas cabem em 320px)
-              '--rdp-day-height': '2.75rem',
-              '--rdp-day-width': '2.75rem',
-              '--rdp-day_button-height': '2.625rem',
-              '--rdp-day_button-width': '2.625rem',
-              '--rdp-disabled-opacity': '0.35',
-            } as React.CSSProperties
-          }
-        >
+        {/* react-day-picker v9: estilo padrão (style.css) com as cores do negócio via variáveis --rdp-*.
+            As variáveis vão no próprio DayPicker: o style.css as define em .rdp-root (azul
+            padrão), e um valor posto num elemento de fora seria ignorado (ex.: as setas). */}
+        <div className="[&_.rdp-caption_label]:capitalize [&_.rdp-day_button:not(:disabled):hover]:bg-brand-light">
           <DayPicker
+            style={ESTILO_CALENDARIO}
             mode="single"
             selected={dataSelecionada}
             onSelect={handleSelecionarData}
@@ -85,8 +86,9 @@ export function CalendarioAgendamento({ datasBlockeadas, diasComAtendimento, dat
 
       {dataSelecionada && (
         <div className="mt-4">
-          <p className="text-center text-sm text-brand font-medium">
-            📅 {primeiraMaiuscula(format(dataSelecionada, "EEEE, d 'de' MMMM", { locale: ptBR }))}
+          <p className="flex items-center justify-center gap-1.5 text-sm text-brand font-medium">
+            <CalendarDays className="h-4 w-4" aria-hidden="true" />
+            {primeiraMaiuscula(format(dataSelecionada, "EEEE, d 'de' MMMM", { locale: ptBR }))}
           </p>
           <p className="text-center text-xs text-gray-500 mt-1">Carregando horários...</p>
         </div>
