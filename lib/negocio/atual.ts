@@ -7,6 +7,7 @@ import { db } from '@/lib/db'
 import { negocios } from '@/lib/db/schema'
 import { comoOperacaoGeral, emOperacaoGeral, negocioDoTrechoId, negocioPadraoId } from './contexto'
 import { CABECALHO_NEGOCIO, CABECALHO_PAINEL } from './rotas'
+import { urlDaCalmarca, urlDoNegocioPadrao } from './dominios'
 
 const VALIDADE_MS = 60_000
 const idPorSlugGuardado = new Map<string, { valor: string | null; ate: number }>()
@@ -109,13 +110,19 @@ export async function caminhoDoNegocio(caminho: string): Promise<string> {
 }
 
 /**
- * Endereço completo do negócio atual, para links em e-mails: o endereço do site
- * para o negócio padrão, ou o endereço do site + "/<slug>" para os demais.
+ * Endereço completo do negócio atual, para links em e-mails: o endereço do negócio
+ * padrão (URL_NEGOCIO_PADRAO, lib/negocio/dominios.ts) para ele, ou o endereço da
+ * Calmarca + "/<slug>" para os demais.
  */
 export async function urlDoNegocio(): Promise<string> {
-  const base = (process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000').replace(/\/+$/, '')
   const id = await negocioAtual()
-  if (id === negocioPadraoId()) return base
+  if (id === negocioPadraoId()) return urlDoNegocioPadrao()
+  const base = urlDaCalmarca()
   const slug = await slugDoNegocio(id)
   return slug ? `${base}/${slug}` : base
+}
+
+/** Origem (https://host) do site em que o negócio atual abre. */
+export async function origemDoNegocio(): Promise<string> {
+  return (await negocioAtual()) === negocioPadraoId() ? urlDoNegocioPadrao() : urlDaCalmarca()
 }

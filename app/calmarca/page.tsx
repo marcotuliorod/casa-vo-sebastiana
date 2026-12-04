@@ -17,7 +17,15 @@ import {
   Users,
 } from 'lucide-react'
 import { MarcaCalmarca as Marca } from '@/components/shared/MarcaCalmarca'
-import { ICONES_CALMARCA, IMAGEM_COMPARTILHAR_CALMARCA } from '@/lib/negocio/calmarca'
+import {
+  ICONES_CALMARCA,
+  IMAGEM_COMPARTILHAR_CALMARCA,
+  INSTAGRAM_CALMARCA,
+  TELEFONE_CALMARCA,
+  WHATSAPP_CALMARCA,
+} from '@/lib/negocio/calmarca'
+import { EMAIL_CALMARCA } from '@/lib/termos/versao'
+import { dominiosConfigurados, urlDaCalmarca } from '@/lib/negocio/dominios'
 import { PLANOS, reais } from '@/lib/cobranca/planos'
 import { FormListaEspera } from './FormListaEspera'
 
@@ -25,19 +33,17 @@ const TITULO = 'Calmarca · Agenda online para quem cuida'
 const DESCRICAO =
   'Agenda online para terapeutas e espaços de bem-estar. Seus clientes marcam sozinhos, num link com o seu nome, e recebem confirmação e lembrete por e-mail.'
 
-export const metadata: Metadata = {
+const METADADOS: Metadata = {
   title: { absolute: TITULO },
   description: DESCRICAO,
   applicationName: 'Calmarca',
   icons: ICONES_CALMARCA,
-  alternates: { canonical: '/calmarca' },
   openGraph: {
     title: TITULO,
     description: DESCRICAO,
     type: 'website',
     locale: 'pt_BR',
     siteName: 'Calmarca',
-    url: '/calmarca',
     images: [IMAGEM_COMPARTILHAR_CALMARCA],
   },
   twitter: {
@@ -46,6 +52,18 @@ export const metadata: Metadata = {
     description: DESCRICAO,
     images: [IMAGEM_COMPARTILHAR_CALMARCA.url],
   },
+}
+
+// Endereço da Calmarca lido a cada visita (o .env do servidor não entra no build)
+export function generateMetadata(): Metadata {
+  // Com dois endereços (lib/negocio/dominios.ts) esta página é a raiz de calmarca.com
+  const endereco = dominiosConfigurados() ? '/' : '/calmarca'
+  return {
+    ...METADADOS,
+    metadataBase: new URL(urlDaCalmarca()),
+    alternates: { canonical: endereco },
+    openGraph: { ...METADADOS.openGraph, url: endereco },
+  }
 }
 
 const PUBLICO = [
@@ -315,16 +333,35 @@ export default function CalmarcaPage() {
       </main>
 
       <footer className="border-t border-[#E3E9E4]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-[#6B857D] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex items-center gap-2">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-[#4A6660] sm:px-6 xl:flex-row xl:items-center xl:justify-between xl:gap-8">
+          <div className="flex shrink-0 items-center gap-2">
             <Marca className="text-lg text-[#1E3833]" />
-            <span>Agenda online para quem cuida</span>
+            <span className="whitespace-nowrap">Agenda online para quem cuida</span>
           </div>
-          <nav aria-label="Documentos da Calmarca" className="flex flex-wrap gap-x-4 gap-y-1">
-            <a href="/termos" className="hover:underline">
+          <nav aria-label="Contato da Calmarca" className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-4">
+            <a href={`mailto:${EMAIL_CALMARCA}`} className="inline-block py-2 hover:underline">
+              {EMAIL_CALMARCA}
+            </a>
+            <a
+              href={`https://www.instagram.com/${INSTAGRAM_CALMARCA}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block py-2 hover:underline"
+            >
+              Instagram @{INSTAGRAM_CALMARCA}
+            </a>
+            <a href={WHATSAPP_CALMARCA} target="_blank" rel="noopener noreferrer" className="inline-block py-2 hover:underline">
+              WhatsApp {TELEFONE_CALMARCA}
+            </a>
+          </nav>
+          <nav
+            aria-label="Documentos da Calmarca"
+            className="flex flex-wrap gap-x-4 xl:border-l xl:border-[#E3E9E4] xl:pl-8"
+          >
+            <a href="/termos" className="inline-block py-2 hover:underline">
               Termos de uso
             </a>
-            <a href="/termos/privacidade" className="hover:underline">
+            <a href="/termos/privacidade" className="inline-block py-2 hover:underline">
               Privacidade
             </a>
           </nav>

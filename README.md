@@ -1,7 +1,7 @@
 # Calmarca — Agenda online para quem cuida
 
 Sistema de agendamento online para vários negócios (SaaS), com foco em terapeutas e espaços de
-bem-estar. Cada negócio tem o próprio endereço (`agenda.mtrm.tech/<nome-do-negocio>`), a própria
+bem-estar, em [calmarca.com](https://calmarca.com). Cada negócio tem o próprio endereço (`calmarca.com/<nome-do-negocio>`), a própria
 identidade (nome, logo, cor, ícone, textos e como chama quem atende e quem é atendido), painel
 próprio e dados separados no banco. Inclui fluxo público de agendamento em 3 passos, eventos com
 vagas, portal de quem atende, painel administrativo e e-mails automáticos.
@@ -208,7 +208,9 @@ Acesse: https://localhost (certificado local automático do Caddy)
 | `CRON_SECRET` | Sim | Token para autenticar chamadas do cron (mínimo 32 caracteres) |
 | `ADMIN_EMAILS` | Não | Lista de e-mails autorizados no `/admin`, separados por vírgula. Vazio = só os e-mails de `ADMIN_EMAIL_NOTIFICACOES`; os dois vazios = ninguém entra |
 | `ADMIN_EMAIL_NOTIFICACOES` | Não | E-mails (separados por vírgula) que recebem avisos de novos agendamentos, inscrições e cancelamentos |
-| `NEXT_PUBLIC_BASE_URL` | Sim | URL base para os links nos e-mails |
+| `NEXT_PUBLIC_BASE_URL` | Sim | Endereço da Calmarca (`https://calmarca.com`): login, painel, termos, páginas dos negócios e links nos e-mails |
+| `URL_NEGOCIO_PADRAO` | Não | Endereço do negócio padrão, que abre na raiz dele (`https://agenda.mtrm.tech`, a Casa). Com ele, a raiz de `NEXT_PUBLIC_BASE_URL` abre a página da Calmarca. Vazio = um endereço só |
+| `DOMINIO_CALMARCA` | Não | Domínio do router da Calmarca no Traefik. Vazio = `calmarca.com` |
 | `MAX_AGENDAMENTOS_MES` | Não | Máximo de agendamentos por cliente (telefone) no mês. Vazio = sem limite |
 | `NEGOCIO_PADRAO_ID` | Não | Negócio atendido por este servidor (id da tabela `negocios`). Vazio = a Casa de Vó Sebastiana (negócio nº 1) |
 
@@ -239,7 +241,13 @@ e os dados que já existiam passaram a ser dela.
 - **Toda consulta filtra pelo negócio atual** (`doNegocio(tabela)` em `lib/negocio/contexto.ts`)
   e toda gravação informa `negocioId: negocioDaConsulta()`. A coluna não tem valor padrão: esquecer o
   negócio numa gravação vira erro, em vez de gravar no negócio errado.
-- **Endereço de cada negócio:** `agenda.mtrm.tech/<slug>/...` abre as páginas públicas daquele
+- **Dois endereços** (`lib/negocio/dominios.ts`): `calmarca.com` abre na raiz a página da Calmarca e também
+  o login, o painel, os termos e as páginas de cada negócio; `agenda.mtrm.tech` (`URL_NEGOCIO_PADRAO`)
+  continua abrindo a Casa na raiz. Os links antigos seguem funcionando: em `agenda.mtrm.tech`, painel,
+  login, termos, `/calmarca` e páginas de outros negócios levam para `calmarca.com`; em `calmarca.com`,
+  as páginas da Casa sem nome (`/agendar`...) levam para `agenda.mtrm.tech`; `www.calmarca.com` leva
+  para `calmarca.com`. Só GET e HEAD mudam de endereço.
+- **Endereço de cada negócio:** `calmarca.com/<slug>/...` abre as páginas públicas daquele
   negócio (agendar, agendamento, histórico, profissionais, privacidade). O `proxy.ts` tira o slug do
   caminho e o passa no cabeçalho `x-negocio-slug` (`lib/negocio/rotas.ts`); o que vier de fora
   nesse cabeçalho é descartado. Sem slug vale o negócio padrão (`NEGOCIO_PADRAO_ID`, ou o negócio nº 1),
@@ -621,7 +629,7 @@ docker compose exec -T postgres psql -U app -d casa_vo_sebastiana < drizzle/seed
 COMPOSE_FILE=docker-compose.yml:docker-compose.traefik.yml
 ```
 
-Isso desativa o `proxy` (Caddy) e publica o `app` por labels do Traefik (`docker-compose.traefik.yml`, router `Host(${DOMAIN})`, entrypoint `websecure`, certresolver `letsencrypt`). O registro DNS de `DOMAIN` precisa apontar para o servidor antes do primeiro acesso, para o certificado ser emitido. Postgres nunca é exposto para fora.
+Isso desativa o `proxy` (Caddy) e publica o `app` por labels do Traefik (`docker-compose.traefik.yml`: router `casa-vo` com `Host(${DOMAIN})` e routers `calmarca` e `calmarca-www` para `calmarca.com` e `www.calmarca.com`, cada um com o próprio certificado; entrypoint `websecure`, certresolver `letsencrypt`). Os registros DNS de `DOMAIN` e de `calmarca.com` (domínio gerenciado na Vercel, equipe MTRM) precisam apontar para o servidor antes do primeiro acesso, para o certificado ser emitido. Postgres nunca é exposto para fora.
 
 **Alternativa: servidor dedicado sem Traefik.** Sem a variável `COMPOSE_FILE`, o Compose sobe o Caddy (serviço `proxy`), que ocupa 80/443 e obtém o certificado TLS do `DOMAIN` automaticamente via Let's Encrypt.
 

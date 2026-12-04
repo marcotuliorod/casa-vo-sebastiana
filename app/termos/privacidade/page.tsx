@@ -41,7 +41,7 @@ export default function PrivacidadeCalmarcaPage() {
           ]}
         />
         <p>
-          Se você é cliente de um negócio, a página de privacidade dele (no endereço agenda.mtrm.tech/nome-do-negocio/privacidade)
+          Se você é cliente de um negócio, a página de privacidade dele (no endereço calmarca.com/nome-do-negocio/privacidade)
           diz quem é o responsável e como fazer pedidos sobre seus dados. Se você escrever para a Calmarca, encaminharemos o pedido
           ao negócio.
         </p>

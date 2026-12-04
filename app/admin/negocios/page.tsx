@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 
+import { dominiosConfigurados, urlDaCalmarca, urlDoNegocioPadrao } from '@/lib/negocio/dominios'
 import { notFound } from 'next/navigation'
 import { asc, desc } from 'drizzle-orm'
 import { db } from '@/lib/db'
@@ -39,7 +40,10 @@ export default async function NegociosPage() {
     todasAsAssinaturas(),
     comoOperacaoGeral(() => db.select().from(listaEspera).orderBy(desc(listaEspera.criadoEm))),
   ])
-  const base = (process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000').replace(/\/+$/, '')
+  const base = urlDaCalmarca()
+  const basePadrao = urlDoNegocioPadrao()
+  // Com dois endereços, a página da Calmarca é a raiz de calmarca.com
+  const paginaCalmarca = dominiosConfigurados() ? base : `${base}/calmarca`
   const padrao = negocioPadraoId()
 
   return (
@@ -79,7 +83,7 @@ export default async function NegociosPage() {
           const donos = membros.filter((m) => m.negocioId === n.id)
           const assinatura = assinaturas.find((a) => a.negocioId === n.id)
           const ehPadrao = n.id === padrao
-          const endereco = ehPadrao ? base : `${base}/${n.slug}`
+          const endereco = ehPadrao ? basePadrao : `${base}/${n.slug}`
           const situacao = situacaoDoNegocio(n)
           return (
             <li key={n.id}>
@@ -186,8 +190,8 @@ export default async function NegociosPage() {
             <h2 className="font-semibold text-gray-900">Lista de espera da Calmarca</h2>
             <p className="text-sm text-gray-500 mt-1">
               Quem se inscreveu na página{' '}
-              <a href={`${base}/calmarca`} target="_blank" rel="noreferrer" className="text-brand underline">
-                {base.replace(/^https?:\/\//, '')}/calmarca
+              <a href={paginaCalmarca} target="_blank" rel="noreferrer" className="text-brand underline">
+                {paginaCalmarca.replace(/^https?:\/\//, '')}
               </a>
               . Para convidar, cadastre o negócio acima com o e-mail da pessoa.
             </p>

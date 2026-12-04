@@ -6,6 +6,19 @@ import type { Metadata } from 'next'
 
 export const NOME_CALMARCA = 'Calmarca'
 
+/** Endereço da Calmarca (domínio comprado em 04/12/2026). Cada negócio fica em calmarca.com/<nome>. */
+export const DOMINIO_CALMARCA = 'calmarca.com'
+
+/** Perfil da Calmarca no Instagram (sem o @). */
+export const INSTAGRAM_CALMARCA = 'calmarca'
+
+/**
+ * Telefone e WhatsApp de contato da Calmarca. Provisório: é o celular do Marco até a
+ * Calmarca ter número próprio.
+ */
+export const TELEFONE_CALMARCA = '(31) 99884-7215'
+export const WHATSAPP_CALMARCA = 'https://wa.me/5531998847215'
+
 // Logo oficial (escolhido em 04/12/2026): a "folha que confirma", uma folha verde com
 // a nervura em forma de sinal de confirmado. Arquivos em public/icones:
 // calmarca.svg (ícone), calmarca-simbolo.svg (só a folha), calmarca-horizontal.svg e

@@ -6,6 +6,8 @@ import { negocioParaOLayout } from '@/lib/negocio/identidade-servidor'
 import { IDENTIDADE_NEUTRA, referencias, tituloDoSite } from '@/lib/negocio/identidade'
 import { iconesDoNegocio } from '@/lib/negocio/calmarca'
 import { estiloDaCor } from '@/lib/negocio/cores'
+import { negocioPadraoId } from '@/lib/negocio/contexto'
+import { urlDaCalmarca, urlDoNegocioPadrao } from '@/lib/negocio/dominios'
 
 // Fontes servidas pelo próprio app (next/font baixa no build) — sem requisição
 // ao Google no navegador, o que também simplifica a CSP.
@@ -32,7 +34,8 @@ export async function generateMetadata(): Promise<Metadata> {
     identidade.descricao ??
     (identidade === IDENTIDADE_NEUTRA ? undefined : `Agende seu horário com ${referencias(identidade).oNome}.`)
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'),
+    // O negócio padrão abre no endereço dele (URL_NEGOCIO_PADRAO); o resto, no da Calmarca
+    metadataBase: new URL(negocioId === negocioPadraoId() ? urlDoNegocioPadrao() : urlDaCalmarca()),
     title: {
       default: tituloDoSite(identidade),
       template: identidade === IDENTIDADE_NEUTRA ? '%s' : `%s · ${identidade.nome}`,

@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 
 vi.mock('@/lib/actions/lista-espera', () => ({ entrarNaListaDeEspera: vi.fn() }))
 
-import CalmarcaPage, { metadata } from '@/app/calmarca/page'
+import CalmarcaPage, { generateMetadata } from '@/app/calmarca/page'
 
 describe('página da Calmarca', () => {
   it('apresenta o produto, os planos e chama para a lista de espera (não para cadastro)', () => {
@@ -17,6 +17,30 @@ describe('página da Calmarca', () => {
   })
 
   it('usa título próprio, sem o nome do negócio do endereço', () => {
-    expect(metadata.title).toEqual({ absolute: 'Calmarca · Agenda online para quem cuida' })
+    expect(generateMetadata().title).toEqual({ absolute: 'Calmarca · Agenda online para quem cuida' })
+  })
+
+  it('com dois endereços, aponta para a raiz de calmarca.com', () => {
+    vi.stubEnv('NEXT_PUBLIC_BASE_URL', 'https://calmarca.com')
+    vi.stubEnv('URL_NEGOCIO_PADRAO', 'https://agenda.mtrm.tech')
+    const meta = generateMetadata()
+    expect(String(meta.metadataBase)).toBe('https://calmarca.com/')
+    expect(meta.alternates?.canonical).toBe('/')
+    vi.unstubAllEnvs()
+  })
+
+  it('com um endereço só, a página continua em /calmarca', () => {
+    vi.stubEnv('NEXT_PUBLIC_BASE_URL', 'https://agenda.mtrm.tech')
+    vi.stubEnv('URL_NEGOCIO_PADRAO', '')
+    expect(generateMetadata().alternates?.canonical).toBe('/calmarca')
+    vi.unstubAllEnvs()
+  })
+
+  it('mostra os contatos da Calmarca: e-mail, Instagram e WhatsApp', () => {
+    render(<CalmarcaPage />)
+    const contato = screen.getByRole('navigation', { name: 'Contato da Calmarca' })
+    expect(contato.querySelector('a[href="mailto:calmarca.agenda@gmail.com"]')).not.toBeNull()
+    expect(contato.querySelector('a[href="https://www.instagram.com/calmarca/"]')).not.toBeNull()
+    expect(contato.querySelector('a[href="https://wa.me/5531998847215"]')).toHaveTextContent('WhatsApp (31) 99884-7215')
   })
 })
