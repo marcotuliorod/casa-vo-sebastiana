@@ -38,7 +38,8 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(negocioId === negocioPadraoId() ? urlDoNegocioPadrao() : urlDaCalmarca()),
     title: {
       default: tituloDoSite(identidade),
-      template: identidade === IDENTIDADE_NEUTRA ? '%s' : `%s · ${identidade.nome}`,
+      // Páginas da Calmarca: "Termos de uso · Calmarca"; do negócio: "Agendar · <nome>"
+      template: `%s · ${identidade.nome}`,
     },
     description: descricao,
     applicationName: identidade.nome,

@@ -65,7 +65,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <PrefixoNegocio prefixo="" identidade={identidade}>
       {/* O painel usa as cores da Calmarca, seja qual for a cor do negócio */}
-      <div className="min-h-screen bg-gray-50 flex" style={estiloDaCor(COR_CALMARCA)}>
+      <div className="min-h-screen bg-[#F7F4EE] flex" style={estiloDaCor(COR_CALMARCA)}>
         {/* Sidebar */}
         <aside className="hidden md:flex md:w-60 flex-col bg-white border-r shadow-sm">
           <div className="p-5 border-b">

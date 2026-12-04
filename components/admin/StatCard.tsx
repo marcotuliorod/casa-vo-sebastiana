@@ -14,8 +14,8 @@ interface StatCardProps {
 
 const cores = {
   purple: 'bg-brand-light text-brand border-brand-muted/30',
-  green: 'bg-green-50 text-green-700 border-green-100',
-  amber: 'bg-amber-50 text-amber-700 border-amber-100',
+  green: 'bg-green-50 text-green-800 border-green-100',
+  amber: 'bg-amber-50 text-amber-800 border-amber-100',
   blue: 'bg-blue-50 text-blue-700 border-blue-100',
 }
 
@@ -27,7 +27,7 @@ export function StatCard({ titulo, valor, descricao, icone: Icone, cor = 'purple
           <div>
             <p className="text-sm font-medium opacity-80">{titulo}</p>
             <p className="text-3xl font-bold mt-1">{valor}</p>
-            {descricao && <p className="text-xs mt-1 opacity-60">{descricao}</p>}
+            {descricao && <p className="text-xs mt-1 opacity-80">{descricao}</p>}
           </div>
           <Icone className="h-10 w-10 opacity-20" />
         </div>
