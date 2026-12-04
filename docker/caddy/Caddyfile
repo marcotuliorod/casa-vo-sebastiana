@@ -4,5 +4,8 @@
 	# do container em vez do domínio público.
 	reverse_proxy app:3000 {
 		header_up Host {http.request.host}
+		# IP real de quem acessa (limites por IP, lib/rate-limit.ts): sobrescreve o
+		# que o visitante mandar nesse cabeçalho, que não é confiável
+		header_up X-Real-Ip {remote_host}
 	}
 }

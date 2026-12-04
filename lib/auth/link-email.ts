@@ -38,7 +38,7 @@ export async function enviarLinkDeAcesso({ identifier, url, provider }: SendVeri
   const link = montarUrlDeConfirmacao(url)
   const linkHtml = escapeHtml(link)
 
-  const res = await fetch('https://api.resend.com/emails', {
+  const envio = fetch('https://api.resend.com/emails', {
     method: 'POST',
     signal: AbortSignal.timeout(8000),
     headers: {
@@ -60,5 +60,12 @@ export async function enviarLinkDeAcesso({ identifier, url, provider }: SendVeri
     }),
   })
 
-  if (!res.ok) throw new Error('Resend error: ' + JSON.stringify(await res.json()))
+  // Não espera o envio terminar: a resposta sai no mesmo tempo para quem tem e para
+  // quem não tem acesso (lib/auth/config.ts), sem revelar pelo tempo quais e-mails
+  // são donos de negócio. Falha no envio fica no log; quem pediu pode pedir de novo.
+  void envio
+    .then(async (res) => {
+      if (!res.ok) console.error('[Login] Resend recusou o link de acesso:', JSON.stringify(await res.json().catch(() => null)))
+    })
+    .catch((erro) => console.error('[Login] Falha ao enviar o link de acesso:', erro instanceof Error ? erro.message : erro))
 }

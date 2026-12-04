@@ -54,11 +54,19 @@ describe('enviarLinkDeAcesso', () => {
     expect(body.html).toContain('background:#2F5D55')
   })
 
-  it('lança erro quando o Resend rejeita', async () => {
-    fetchMock.mockResolvedValue({ ok: false, json: async () => ({ message: 'invalid' }) })
-    await expect(
-      enviarLinkDeAcesso({ identifier: 'a@b.com', url: URL_AUTHJS, provider: { apiKey: 'x', from: 'y' } }),
-    ).rejects.toThrow('Resend error')
+  it('não espera o envio (mesmo tempo de resposta com e sem acesso) e registra a recusa do Resend no log', async () => {
+    let responder: (v: unknown) => void = () => {}
+    fetchMock.mockReturnValue(new Promise((r) => (responder = r)))
+    const erro = vi.spyOn(console, 'error').mockImplementation(() => {})
+    // Volta antes de o Resend responder
+    await enviarLinkDeAcesso({ identifier: 'a@b.com', url: URL_AUTHJS, provider: { apiKey: 'x', from: 'y' } })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(erro).not.toHaveBeenCalled()
+
+    responder({ ok: false, json: async () => ({ message: 'invalid' }) })
+    await new Promise((r) => setTimeout(r, 0))
+    expect(erro).toHaveBeenCalledWith('[Login] Resend recusou o link de acesso:', expect.stringContaining('invalid'))
+    erro.mockRestore()
   })
 
   it('passa de 5 pedidos por hora para o mesmo e-mail: o 6º não é enviado', async () => {
