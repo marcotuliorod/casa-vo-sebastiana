@@ -137,32 +137,46 @@ function tipoDaImagem(bytes: Uint8Array): string | null {
   return null
 }
 
-export async function enviarLogo(_estado: EstadoFormLogo, formData: FormData): Promise<EstadoFormLogo> {
-  const erroAuth = await verificarAdmin()
-  if (erroAuth) return { erro: erroAuth }
-
-  const arquivo = formData.get('logo')
+/** Lê e confere o arquivo do formulário; devolve o erro para mostrar ou os bytes e o tipo. */
+async function lerImagem(
+  formData: FormData,
+  campo: string,
+  maxBytes: number
+): Promise<{ erro: string } | { bytes: Uint8Array; tipo: string }> {
+  const arquivo = formData.get(campo)
   if (!(arquivo instanceof File) || arquivo.size === 0) return { erro: 'Escolha uma imagem.' }
-  if (arquivo.size > LOGO_MAX_BYTES) {
-    return { erro: 'A imagem passa de 300 KB. Diminua o tamanho (por exemplo, 600 pixels de largura) e tente de novo.' }
+  if (arquivo.size > maxBytes) {
+    return {
+      erro: `A imagem passa de ${Math.round(maxBytes / 1024)} KB. Diminua o tamanho (por exemplo, 600 pixels de largura) e tente de novo.`,
+    }
   }
-
   const bytes = new Uint8Array(await arquivo.arrayBuffer())
   const tipo = tipoDaImagem(bytes)
   if (!tipo) return { erro: 'Use uma imagem PNG, JPG ou WebP.' }
+  return { bytes, tipo }
+}
+
+/** Grava a imagem do negócio aberto no painel; `colunas` recebe o endereço novo, o conteúdo e o tipo. */
+async function gravarImagem(
+  formData: FormData,
+  campo: string,
+  maxBytes: number,
+  colunas: (endereco: (base: string) => string, base64: string, tipo: string) => Partial<typeof negocios.$inferInsert>
+): Promise<EstadoFormLogo> {
+  const erroAuth = await verificarAdmin()
+  if (erroAuth) return { erro: erroAuth }
+
+  const lida = await lerImagem(formData, campo, maxBytes)
+  if ('erro' in lida) return { erro: lida.erro }
 
   try {
     const negocioId = await negocioAtual()
-    const endereco = `/api/logo/${negocioId}?v=${Date.now()}`
+    const versao = Date.now()
+    const endereco = (base: string) => `/api/${base}/${negocioId}?v=${versao}`
     await comoOperacaoGeral(() =>
       db
         .update(negocios)
-        .set({
-          logoImagem: Buffer.from(bytes).toString('base64'),
-          logoTipo: tipo,
-          logoHorizontal: endereco,
-          logoVertical: endereco,
-        })
+        .set(colunas(endereco, Buffer.from(lida.bytes).toString('base64'), lida.tipo))
         .where(eq(negocios.id, negocioId))
     )
   } catch (erro) {
@@ -173,15 +187,59 @@ export async function enviarLogo(_estado: EstadoFormLogo, formData: FormData): P
   return { ok: true }
 }
 
-/** Tira o logo: as páginas passam a mostrar o nome do negócio em texto. */
-export async function removerLogo(): Promise<void> {
+async function limparColunas(colunas: Partial<typeof negocios.$inferInsert>): Promise<void> {
   if (await verificarAdmin()) return
   const negocioId = await negocioAtual()
-  await comoOperacaoGeral(() =>
-    db
-      .update(negocios)
-      .set({ logoImagem: null, logoTipo: null, logoHorizontal: null, logoVertical: null })
-      .where(eq(negocios.id, negocioId))
-  )
+  await comoOperacaoGeral(() => db.update(negocios).set(colunas).where(eq(negocios.id, negocioId)))
   atualizarTelas()
+}
+
+export async function enviarLogo(_estado: EstadoFormLogo, formData: FormData): Promise<EstadoFormLogo> {
+  return gravarImagem(formData, 'logo', LOGO_MAX_BYTES, (endereco, base64, tipo) => ({
+    logoImagem: base64,
+    logoTipo: tipo,
+    logoHorizontal: endereco('logo'),
+    logoVertical: endereco('logo'),
+  }))
+}
+
+/** Tira o logo: as páginas passam a mostrar o nome do negócio em texto. */
+export async function removerLogo(): Promise<void> {
+  await limparColunas({ logoImagem: null, logoTipo: null, logoHorizontal: null, logoVertical: null })
+}
+
+/** Ícone da aba e do celular. Quadrado, de preferência 512 x 512 pixels. */
+export async function enviarIcone(_estado: EstadoFormLogo, formData: FormData): Promise<EstadoFormLogo> {
+  return gravarImagem(formData, 'icone', LOGO_MAX_BYTES, (endereco, base64, tipo) => ({
+    iconeImagem: base64,
+    iconeTipo: tipo,
+    icone: endereco('icone'),
+  }))
+}
+
+/** Tira o ícone próprio: volta a sair do logo (ou o da Calmarca, sem logo). */
+export async function removerIcone(): Promise<void> {
+  await limparColunas({ iconeImagem: null, iconeTipo: null, icone: null })
+}
+
+const COMPARTILHAR_MAX_BYTES = 600 * 1024
+
+/** Imagem de compartilhamento (WhatsApp, redes): 1200 x 630 pixels. */
+export async function enviarImagemCompartilhar(_estado: EstadoFormLogo, formData: FormData): Promise<EstadoFormLogo> {
+  return gravarImagem(formData, 'compartilhar', COMPARTILHAR_MAX_BYTES, (endereco, base64, tipo) => ({
+    compartilharImagem: base64,
+    compartilharTipo: tipo,
+    imagemCompartilhar: endereco('compartilhar'),
+    imagemCompartilharAlt: null,
+  }))
+}
+
+/** Tira a imagem enviada: volta a imagem gerada com logo e nome. */
+export async function removerImagemCompartilhar(): Promise<void> {
+  await limparColunas({
+    compartilharImagem: null,
+    compartilharTipo: null,
+    imagemCompartilhar: null,
+    imagemCompartilharAlt: null,
+  })
 }

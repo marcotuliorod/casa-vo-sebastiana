@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic'
 import { emailDeContato, getInfoCasa } from '@/lib/queries/casa'
 import { getDadosDoNegocio } from '@/lib/queries/negocio'
 import { CasaForm } from './CasaForm'
-import { IdentidadeForm, LogoForm } from './IdentidadeForm'
+import { IdentidadeForm, ImagemForm, LogoForm } from './IdentidadeForm'
 import { TesteEmailContato } from './TesteEmailContato'
 
 export const metadata = {
@@ -29,6 +29,8 @@ export default async function CasaPage() {
             Identidade
           </h2>
           <LogoForm logo={dados.logo} nome={dados.nome} />
+          <ImagemForm tipo="icone" atual={dados.icone} nome={dados.nome} />
+          <ImagemForm tipo="compartilhar" atual={dados.imagemCompartilhar} nome={dados.nome} />
           <IdentidadeForm dados={dados} />
         </section>
       ) : null}

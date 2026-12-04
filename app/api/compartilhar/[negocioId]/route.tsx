@@ -1,6 +1,6 @@
-// Imagem de compartilhamento (WhatsApp, redes sociais) de cada negócio: o logo
-// enviado no painel (se houver), o nome e a apresentação, em 1200x630.
-// A Casa usa a própria ilustração (public/compartilhar-casa.jpg, ver app/layout.tsx).
+// Imagem de compartilhamento (WhatsApp, redes sociais) de cada negócio: a enviada pelo
+// painel ou, sem ela, uma gerada com o logo (se houver), o nome e a apresentação, em 1200x630.
+// Negócios com imagem cadastrada como arquivo do site (ex.: a Casa) nem chegam aqui (app/layout.tsx).
 
 import { ImageResponse } from 'next/og'
 import { eq } from 'drizzle-orm'
@@ -26,12 +26,25 @@ export async function GET(_req: Request, { params }: { params: Promise<{ negocio
         logoImagem: negocios.logoImagem,
         logoTipo: negocios.logoTipo,
         corPrincipal: negocios.corPrincipal,
+        compartilharImagem: negocios.compartilharImagem,
+        compartilharTipo: negocios.compartilharTipo,
       })
       .from(negocios)
       .where(eq(negocios.id, id.data))
       .limit(1)
   )
   if (!n?.ativo) return new Response('Não encontrado', { status: 404 })
+
+  if (n.compartilharImagem && n.compartilharTipo) {
+    return new Response(Buffer.from(n.compartilharImagem, 'base64'), {
+      headers: {
+        'Content-Type': n.compartilharTipo,
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'none'",
+      },
+    })
+  }
 
   const logo =
     n.logoImagem && n.logoTipo && TIPOS_DESENHAVEIS.has(n.logoTipo)

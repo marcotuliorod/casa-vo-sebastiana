@@ -2,7 +2,16 @@
 
 import { useActionState, useState } from 'react'
 import { FormSemReset, useFormPending } from '@/components/shared/FormSemReset'
-import { enviarLogo, removerLogo, salvarIdentidade } from '@/lib/actions/identidade'
+import {
+  enviarIcone,
+  enviarImagemCompartilhar,
+  enviarLogo,
+  removerIcone,
+  removerImagemCompartilhar,
+  removerLogo,
+  salvarIdentidade,
+  type EstadoFormLogo,
+} from '@/lib/actions/identidade'
 import type { DadosDoNegocio } from '@/lib/queries/negocio'
 import { TERMOS_PADRAO } from '@/lib/negocio/identidade'
 import { COR_CALMARCA, normalizarCor } from '@/lib/negocio/cores'
@@ -97,43 +106,91 @@ export function IdentidadeForm({ dados }: { dados: DadosDoNegocio }) {
   )
 }
 
-function BotaoEnviarLogo() {
+function BotaoEnviar({ texto }: { texto: string }) {
   const pending = useFormPending()
   return (
     <Button type="submit" disabled={pending} className="bg-brand hover:bg-brand-hover">
       {pending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-      Enviar logo
+      {texto}
     </Button>
   )
 }
 
-export function LogoForm({ logo, nome }: { logo: string | null; nome: string }) {
-  const [estado, action] = useActionState(enviarLogo, null)
+type AcaoImagem = (estado: EstadoFormLogo, formData: FormData) => Promise<EstadoFormLogo>
+
+const IMAGENS = {
+  logo: {
+    titulo: 'Logo',
+    enviar: enviarLogo as AcaoImagem,
+    remover: removerLogo,
+    vazio: 'Sem logo: as páginas mostram o nome em texto.',
+    ajuda: 'PNG, JPG ou WebP de até 300 KB. Fundo transparente e formato mais largo do que alto ficam melhores.',
+    ok: 'Logo atualizado.',
+    botao: 'Enviar logo',
+    tirar: 'Tirar o logo',
+    altura: 'h-16',
+  },
+  icone: {
+    titulo: 'Ícone da aba e do celular',
+    enviar: enviarIcone as AcaoImagem,
+    remover: removerIcone,
+    vazio: 'Sem ícone próprio: sai do logo (PNG ou JPG) ou, sem logo, fica o da Calmarca.',
+    ajuda: 'PNG ou JPG quadrado, de preferência 512 x 512 pixels, até 300 KB.',
+    ok: 'Ícone atualizado. Celulares podem levar alguns dias para trocar o ícone guardado.',
+    botao: 'Enviar ícone',
+    tirar: 'Tirar o ícone',
+    altura: 'h-16 w-16 rounded-lg border',
+  },
+  compartilhar: {
+    titulo: 'Imagem ao compartilhar o link (WhatsApp, redes)',
+    enviar: enviarImagemCompartilhar as AcaoImagem,
+    remover: removerImagemCompartilhar,
+    vazio: 'Sem imagem própria: o sistema monta uma com o logo, o nome e a apresentação.',
+    ajuda: 'PNG ou JPG de 1200 x 630 pixels, até 600 KB.',
+    ok: 'Imagem atualizada. O WhatsApp pode levar alguns dias para mostrar a nova em links já enviados.',
+    botao: 'Enviar imagem',
+    tirar: 'Tirar a imagem',
+    altura: 'h-24 rounded border',
+  },
+} as const
+
+/** Envio e troca de uma imagem do negócio (logo, ícone ou imagem de compartilhamento). */
+export function ImagemForm({
+  tipo,
+  atual,
+  nome,
+}: {
+  tipo: keyof typeof IMAGENS
+  atual: string | null
+  nome: string
+}) {
+  const t = IMAGENS[tipo]
+  const [estado, action] = useActionState(t.enviar, null)
 
   return (
     <AdminCard>
       <AdminCardBody className="space-y-4">
-        <h2 className="text-sm font-semibold text-gray-800">Logo</h2>
-        {logo ? (
+        <h2 className="text-sm font-semibold text-gray-800">{t.titulo}</h2>
+        {atual ? (
           // eslint-disable-next-line @next/next/no-img-element -- prévia simples do arquivo enviado
-          <img src={logo} alt={`Logo atual de ${nome}`} className="h-16 w-auto object-contain" />
+          <img src={atual} alt={`${t.titulo} atual de ${nome}`} className={cn('w-auto object-contain', t.altura)} />
         ) : (
-          <p className="text-sm text-gray-500">Sem logo: as páginas mostram o nome em texto.</p>
+          <p className="text-sm text-gray-500">{t.vazio}</p>
         )}
         <FormSemReset action={action} limparApos={estado?.ok ? estado : null} className="space-y-3">
           <div className="space-y-1">
-            <Label htmlFor="logo">Nova imagem</Label>
+            <Label htmlFor={tipo}>Nova imagem</Label>
             <input
-              id="logo"
-              name="logo"
+              id={tipo}
+              name={tipo}
               type="file"
               accept="image/png,image/jpeg,image/webp"
               required
-              aria-describedby="logo-ajuda"
+              aria-describedby={`${tipo}-ajuda`}
               className="block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium"
             />
-            <p id="logo-ajuda" className="text-xs text-gray-500">
-              PNG, JPG ou WebP de até 300 KB. Fundo transparente e formato mais largo do que alto ficam melhores.
+            <p id={`${tipo}-ajuda`} className="text-xs text-gray-500">
+              {t.ajuda}
             </p>
           </div>
           {estado?.erro && (
@@ -143,23 +200,28 @@ export function LogoForm({ logo, nome }: { logo: string | null; nome: string }) 
           )}
           {estado?.ok && (
             <p role="status" className="flex items-center gap-2 text-sm text-green-700">
-              <CheckCircle2 className="h-4 w-4" /> Logo atualizado.
+              <CheckCircle2 className="h-4 w-4" /> {t.ok}
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <BotaoEnviarLogo />
+            <BotaoEnviar texto={t.botao} />
           </div>
         </FormSemReset>
-        {logo ? (
-          <form action={removerLogo}>
+        {atual ? (
+          <form action={t.remover}>
             <button type="submit" className="text-xs text-red-600 hover:underline">
-              Tirar o logo
+              {t.tirar}
             </button>
           </form>
         ) : null}
       </AdminCardBody>
     </AdminCard>
   )
+}
+
+/** Logo do negócio (mantido com este nome para a tela de identidade). */
+export function LogoForm({ logo, nome }: { logo: string | null; nome: string }) {
+  return <ImagemForm tipo="logo" atual={logo} nome={nome} />
 }
 
 /** Cor principal: o seletor do navegador e o código (#2D69AA) andam juntos. */
