@@ -5,7 +5,7 @@ import { ProgressSteps } from '@/components/booking/ProgressSteps'
 import { BookingForm } from '@/components/booking/BookingForm'
 import { whatsappNoFormulario } from '@/lib/whatsapp/avisos'
 import { Button } from '@/components/ui/button'
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, Clock } from 'lucide-react'
 import { formatarDataExtenso, ehDataPassada } from '@/lib/utils/date'
 import { verificarSlotEspecifico } from '@/lib/queries/availability'
 import { caminhoDoNegocio } from '@/lib/negocio/atual'
@@ -53,7 +53,7 @@ export default async function ConfirmarPage({ searchParams }: Props) {
       <div>
         <ProgressSteps passoAtual={3} />
         <div className="rounded-2xl bg-white p-8 shadow-sm border text-center">
-          <p className="text-3xl">⏰</p>
+          <Clock className="mx-auto h-8 w-8 text-gray-300" aria-hidden="true" />
           <p className="mt-2 font-medium text-gray-700">
             Este horário foi ocupado enquanto você preenchia o formulário.
           </p>

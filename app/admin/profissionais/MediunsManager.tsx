@@ -95,7 +95,7 @@ function LinhaMedium({ medium }: { medium: Medium }) {
   return (
     <div className={cn('border-b last:border-b-0', !medium.ativo && 'opacity-60')}>
       <div className="p-4">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           {/* Informações */}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
@@ -124,7 +124,7 @@ function LinhaMedium({ medium }: { medium: Medium }) {
           </div>
 
           {/* Ações */}
-          <div className="flex items-center gap-2 flex-shrink-0 flex-wrap justify-end">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-shrink-0 sm:justify-end">
             {medium.ativo && <CopiarLink token={medium.token_acesso} />}
 
             {/* Editar */}
@@ -248,7 +248,7 @@ function LinhaMedium({ medium }: { medium: Medium }) {
                   name="email"
                   type="email"
                   defaultValue={medium.email ?? ''}
-                  placeholder="medium@email.com"
+                  placeholder="nome@email.com"
                   className="h-8 text-sm"
                 />
               </div>
@@ -292,7 +292,7 @@ export function MediunsManager({ mediuns }: MediunsManagerProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="nome">Nome completo *</Label>
-              <Input id="nome" name="nome" placeholder="Ex: Mãe Joana" required />
+              <Input id="nome" name="nome" placeholder="Ex.: Maria Silva" required />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="especialidade">
@@ -317,7 +317,7 @@ export function MediunsManager({ mediuns }: MediunsManagerProps) {
                 E-mail{' '}
                 <span className="font-normal text-gray-400 text-xs">(recebe avisos de atendimento)</span>
               </Label>
-              <Input id="email" name="email" type="email" placeholder="medium@email.com" />
+              <Input id="email" name="email" type="email" placeholder="nome@email.com" />
             </div>
           </div>
 

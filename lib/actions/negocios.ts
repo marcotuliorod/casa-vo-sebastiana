@@ -102,7 +102,7 @@ export async function criarNegocioDemonstracao(_estado: EstadoFormNegocio, _form
 
   esquecerEnderecos()
   revalidatePath('/admin/negocios')
-  return { ok: 'Espaço Respiro criado, com terapeutas, horários, clientes e agendamentos fictícios.' }
+  return { ok: 'Espaço Respiro criado, com terapeutas, horários, clientes e agendamentos fictícios. Ele já aparece na lista abaixo.' }
 }
 
 const schemaDono = z.object({ negocio_id: z.uuid('Negócio inválido'), email })

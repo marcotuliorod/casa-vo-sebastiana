@@ -25,7 +25,7 @@ import { termosMaiusculos } from '@/lib/negocio/identidade'
 type ItemNav = { href: string; label: string; curto?: string; icone: typeof LayoutDashboard; exact: boolean }
 
 const navItems: ItemNav[] = [
-  { href: '/admin', label: 'Visão geral', curto: 'Início', icone: LayoutDashboard, exact: true },
+  { href: '/admin', label: 'Visão geral', icone: LayoutDashboard, exact: true },
   { href: '/admin/agendamentos', label: 'Agendamentos', icone: Calendar, exact: false },
   { href: '/admin/disponibilidade', label: 'Disponibilidade', icone: Clock, exact: false },
   { href: '/admin/eventos', label: 'Eventos', icone: CalendarRange, exact: false },
@@ -46,7 +46,7 @@ function itensDoMenu(plataforma: boolean, soExportacao: boolean): ItemNav[] {
 }
 
 function estaAtivo(item: ItemNav, pathname: string): boolean {
-  return item.exact ? pathname === item.href : pathname.startsWith(item.href)
+  return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`)
 }
 
 function useRotulo() {

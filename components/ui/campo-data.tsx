@@ -92,7 +92,7 @@ export function CampoData({ id, name, defaultValue, value, onChange, required, c
 
   // Data digitada que não existe (ex.: 31/02): o navegador avisa ao enviar
   useEffect(() => {
-    campoRef.current?.setCustomValidity(texto.length === 10 && !iso ? 'Data inválida. Use dd/mm/aaaa.' : '')
+    campoRef.current?.setCustomValidity(texto.length === 10 && !iso ? 'Essa data não existe. Confira o dia e o mês.' : '')
   }, [texto, iso])
 
   function mudar(novo: string) {
@@ -123,7 +123,7 @@ export function CampoData({ id, name, defaultValue, value, onChange, required, c
         placeholder="dd/mm/aaaa"
         maxLength={10}
         pattern="\d{2}/\d{2}/\d{4}"
-        title="Data no formato dd/mm/aaaa"
+        title="Data no formato dd/mm/aaaa (ex.: 09/12/2026)"
         required={required}
         value={texto}
         onChange={(e: ChangeEvent<HTMLInputElement>) => mudar(mascaraData(e.target.value))}
@@ -135,7 +135,7 @@ export function CampoData({ id, name, defaultValue, value, onChange, required, c
         type="button"
         onClick={abrirCalendario}
         className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-gray-400 hover:text-brand"
-        aria-label="Escolher no calendário"
+        aria-label="Escolher a data no calendário"
       >
         <CalendarDays className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -178,7 +178,7 @@ export function CampoHora({ id, name, defaultValue, required, className }: Campo
       placeholder="hh:mm"
       maxLength={5}
       pattern="([01]\d|2[0-3]):[0-5]\d"
-      title="Hora no formato hh:mm (24 horas)"
+      title="Hora no formato hh:mm, de 00:00 a 23:59 (ex.: 14:30)"
       required={required}
       value={texto}
       onChange={(e) => setTexto(mascaraHora(e.target.value))}

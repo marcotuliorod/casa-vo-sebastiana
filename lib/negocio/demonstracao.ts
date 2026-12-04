@@ -105,7 +105,7 @@ export async function criarDemonstracao(emailDono: string, agora: Date = new Dat
           nome: 'Espaço Respiro',
           slug: SLUG_DEMONSTRACAO,
           genero: 'm',
-          descricao: 'Espaço de demonstração da Calmarca. Agende à vontade para ver como funciona: nada aqui é real.',
+          descricao: 'Espaço de demonstração da Calmarca, com terapeutas e horários fictícios. Fique à vontade para pedir um horário e ver como funciona; nenhum atendimento acontece de verdade.',
           segmento: 'Terapias integrativas',
           termoProfissional: 'terapeuta',
           termoProfissionais: 'terapeutas',
@@ -175,7 +175,7 @@ export async function criarDemonstracao(emailDono: string, agora: Date = new Dat
         .values({
           negocioId: id,
           titulo: 'Roda de meditação',
-          descricao: 'Meditação guiada em grupo, para iniciantes. Traga uma roupa confortável.',
+          descricao: 'Meditação guiada em grupo, para iniciantes. Venha com roupa confortável.',
           dataInicio: proximoSabado(hoje),
           horaInicio: '09:00',
           horaFim: '10:30',

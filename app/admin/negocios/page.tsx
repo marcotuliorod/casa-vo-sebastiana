@@ -65,8 +65,8 @@ export default async function NegociosPage() {
             <div>
               <h2 className="font-semibold text-gray-900">Negócio de demonstração</h2>
               <p className="text-sm text-gray-500 mt-1">
-                Cria o Espaço Respiro, o espaço fictício das peças de venda, com terapeutas, horários, clientes e
-                agendamentos de exemplo. Você fica como responsável. Nenhum e-mail é enviado aos clientes fictícios.
+                Cria o Espaço Respiro, o exemplo usado nos materiais de divulgação, com terapeutas, horários, clientes e
+                agendamentos fictícios. Você fica como responsável por ele. Nenhum e-mail é enviado a esses clientes.
               </p>
             </div>
             <FormDemonstracao />

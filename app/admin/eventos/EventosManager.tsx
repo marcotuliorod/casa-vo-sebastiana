@@ -280,7 +280,7 @@ function LinhaEvento({ evento }: { evento: EventoComOcorrencias }) {
   return (
     <div className="border rounded-lg overflow-hidden">
       <div className="p-4">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-semibold text-gray-900">{evento.titulo}</span>
@@ -311,7 +311,7 @@ function LinhaEvento({ evento }: { evento: EventoComOcorrencias }) {
                 {totalInscritos} inscrito(s) total
               </span>
               <span>
-                Cap: {evento.capacidade} vagas
+                {evento.capacidade} vagas por data
               </span>
               <span>
                 Lembrete: {evento.lembrete_horas}h antes
@@ -329,7 +329,7 @@ function LinhaEvento({ evento }: { evento: EventoComOcorrencias }) {
             )}
           </div>
 
-          <div className="flex items-center gap-1 flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-1 sm:flex-shrink-0">
             {/* Expandir ocorrências */}
             {evento.ocorrencias.length > 0 && (
               <Button
