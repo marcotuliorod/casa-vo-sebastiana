@@ -31,7 +31,7 @@ export function TesteEmailContato({ destino }: { destino: string | null }) {
               {destino ? (
                 <>
                   Envia uma mensagem curta para <strong className="text-gray-700">{destino}</strong>. É para este
-                  endereço que os consulentes escrevem sobre os dados deles (página de Privacidade). Se mudou o
+                  endereço que as pessoas atendidas escrevem sobre os dados deles (página de Privacidade). Se mudou o
                   e-mail acima, salve antes de testar.
                 </>
               ) : (

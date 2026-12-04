@@ -93,6 +93,15 @@ export const negocios = pgTable(
   /** Imagens do logo (caminhos no site); sem elas, as páginas mostram o nome. */
     logoHorizontal: text("logo_horizontal"),
     logoVertical: text("logo_vertical"),
+    /** Logo enviado pelo painel (base64), servido em /api/logo/<id>; os caminhos acima apontam para ele. */
+    logoImagem: text("logo_imagem"),
+    /** Tipo do logo enviado: image/png, image/jpeg ou image/webp. */
+    logoTipo: text("logo_tipo"),
+    // Como o negócio chama quem atende e quem é atendido; vazio = profissional/cliente
+    termoProfissional: text("termo_profissional"),
+    termoProfissionais: text("termo_profissionais"),
+    termoCliente: text("termo_cliente"),
+    termoClientes: text("termo_clientes"),
   },
   (t) => [check("negocios_genero_valido", sql`${t.genero} in ('f', 'm', 'n')`)],
 );

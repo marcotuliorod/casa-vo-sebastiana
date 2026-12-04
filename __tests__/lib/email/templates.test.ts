@@ -185,6 +185,28 @@ describe('templates de e-mail', () => {
       expect(l.texto).toContain('seu atendimento em Ana Souza Terapias é amanhã')
     })
 
+    it('usam os termos do negócio nos avisos à equipe', () => {
+      const clinica = {
+        ...INFO_CASA_VAZIA,
+        identidade: {
+          ...identidadeSimples('Clínica Bem'),
+          termos: { profissional: 'terapeuta', profissionais: 'terapeutas', cliente: 'paciente', clientes: 'pacientes' },
+        },
+      }
+      const aviso = { nomeCliente: 'Maria', telefoneCliente: '11999999999', dataAgendada: '2025-07-15', horaInicio: '09:00', horaFim: '10:00', casa: clinica }
+      expect(emailNovoAgendamentoAdmin(aviso).texto).toContain('Paciente')
+      expect(emailCancelamentoAdmin(aviso).texto).toContain('cancelado pelo paciente')
+      const m = emailAtribuicaoMedium({ ...aviso, nomeMedium: 'Ana' })
+      expect(m.texto).toContain('Paciente')
+      expect(m.texto).toContain('Bom trabalho!')
+      expect(m.texto + emailNovoAgendamentoAdmin(aviso).texto).not.toMatch(/[Cc]onsulente|energia/)
+    })
+
+    it('sem termos escolhidos, usam profissional e cliente', () => {
+      const aviso = { nomeCliente: 'Maria', telefoneCliente: '11999999999', dataAgendada: '2025-07-15', horaInicio: '09:00', horaFim: '10:00', casa: semArtigo }
+      expect(emailNovoAgendamentoAdmin(aviso).texto).toContain('Cliente')
+    })
+
     it('sem despedida cadastrada, o e-mail termina sem ela', () => {
       const e = emailConfirmacao({ ...BASE, casa: semArtigo })
       expect(e.texto).not.toContain('Orixá')

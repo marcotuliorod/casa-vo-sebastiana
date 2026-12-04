@@ -17,17 +17,20 @@ import { cn } from '@/lib/utils/cn'
 import { AdminCardSub } from '@/components/admin/AdminCard'
 import { Link2, Loader2, UserCheck, UserX, Sparkles, Pencil, X, Trash2 } from 'lucide-react'
 import type { Medium } from '@/types/database'
+import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
+import { maiuscula } from '@/lib/negocio/identidade'
 
 interface MediunsManagerProps {
   mediuns: Medium[]
 }
 
-function SubmitButton({ label = 'Cadastrar médium' }: { label?: string }) {
+function SubmitButton({ label }: { label?: string }) {
   const pending = useFormPending()
+  const { termos } = useIdentidade()
   return (
     <Button type="submit" disabled={pending} className="bg-brand hover:bg-brand-hover">
       {pending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-      {label}
+      {label ?? `Cadastrar ${termos.profissional}`}
     </Button>
   )
 }
@@ -52,6 +55,7 @@ function CopiarLink({ token }: { token: string }) {
 
 function LinhaMedium({ medium }: { medium: Medium }) {
   const router = useRouter()
+  const { termos } = useIdentidade()
   const [, startTransition] = useTransition()
   const [editando, setEditando] = useState(false)
   const [confirmandoExcluir, setConfirmandoExcluir] = useState(false)
@@ -126,7 +130,7 @@ function LinhaMedium({ medium }: { medium: Medium }) {
             {/* Editar */}
             <button
               onClick={() => setEditando(!editando)}
-              title="Editar médium"
+              title={`Editar ${termos.profissional}`}
               className="flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-brand"
             >
               {editando ? <X className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}
@@ -136,7 +140,7 @@ function LinhaMedium({ medium }: { medium: Medium }) {
             {/* Toggle ativo */}
             <button
               onClick={handleToggle}
-              title={medium.ativo ? 'Desativar médium' : 'Reativar médium'}
+              title={`${medium.ativo ? 'Desativar' : 'Reativar'} ${termos.profissional}`}
               className={cn(
                 'flex items-center gap-1.5 text-xs font-medium',
                 medium.ativo
@@ -177,7 +181,7 @@ function LinhaMedium({ medium }: { medium: Medium }) {
             ) : (
               <button
                 onClick={() => setConfirmandoExcluir(true)}
-                title="Excluir médium"
+                title={`Excluir ${termos.profissional}`}
                 className="flex items-center gap-1.5 text-xs font-medium text-red-400 hover:text-red-600"
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -197,7 +201,7 @@ function LinhaMedium({ medium }: { medium: Medium }) {
       {/* Formulário de edição inline */}
       {editando && (
         <AdminCardSub>
-          <p className="text-xs font-medium text-gray-600 uppercase mb-3">Editar médium</p>
+          <p className="text-xs font-medium text-gray-600 uppercase mb-3">Editar {termos.profissional}</p>
           <FormSemReset action={actionEditar} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
@@ -218,7 +222,7 @@ function LinhaMedium({ medium }: { medium: Medium }) {
                   id={`esp-${medium.id}`}
                   name="especialidade"
                   defaultValue={medium.especialidade ?? ''}
-                  placeholder="Ex: Umbanda, Passe"
+                  placeholder="Ex: Atendimento individual, Grupo"
                   className="h-8 text-sm"
                 />
               </div>
@@ -269,6 +273,7 @@ function LinhaMedium({ medium }: { medium: Medium }) {
 
 export function MediunsManager({ mediuns }: MediunsManagerProps) {
   const router = useRouter()
+  const { termos } = useIdentidade()
   const [estado, action] = useActionState(
     async (anterior: { erro?: string } | null, formData: FormData): Promise<{ erro?: string } | null> => {
       const resultado = await criarMedium(anterior, formData)
@@ -282,7 +287,7 @@ export function MediunsManager({ mediuns }: MediunsManagerProps) {
     <div className="space-y-6">
       {/* Formulário de cadastro */}
       <div className="bg-white rounded-xl border p-5">
-        <h2 className="text-base font-semibold text-gray-800 mb-4">Adicionar médium</h2>
+        <h2 className="text-base font-semibold text-gray-800 mb-4">Adicionar {termos.profissional}</h2>
         <FormSemReset action={action} limparApos={estado && !estado.erro ? estado : null} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
@@ -297,7 +302,7 @@ export function MediunsManager({ mediuns }: MediunsManagerProps) {
               <Input
                 id="especialidade"
                 name="especialidade"
-                placeholder="Ex: Umbanda, Passe, Cura"
+                placeholder="Ex: Atendimento individual, Grupo"
               />
             </div>
             <div className="space-y-1.5">
@@ -328,14 +333,14 @@ export function MediunsManager({ mediuns }: MediunsManagerProps) {
       <div className="bg-white rounded-xl border overflow-hidden">
         <div className="px-5 py-3 border-b bg-gray-50">
           <h2 className="text-base font-semibold text-gray-800">
-            Médiuns cadastrados{' '}
+            {maiuscula(termos.profissionais)} cadastrados{' '}
             <span className="text-sm font-normal text-gray-500">({mediuns.length})</span>
           </h2>
         </div>
 
         {mediuns.length === 0 ? (
           <div className="py-12 text-center text-gray-400 text-sm">
-            Nenhum médium cadastrado ainda.
+            Ninguém cadastrado ainda.
           </div>
         ) : (
           <div>

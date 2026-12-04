@@ -1,12 +1,13 @@
 import { listarEventos } from '@/lib/queries/eventos'
 import { getOcorrenciasEvento } from '@/lib/queries/eventos'
 import { EventosManager } from './EventosManager'
+import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import type { OcorrenciaEvento, RecorrenciaTipo } from '@/types/database'
 
 export const metadata = { title: 'Eventos' }
 
 export default async function EventosPage() {
-  const eventos = await listarEventos()
+  const [eventos, { termos }] = await Promise.all([listarEventos(), getIdentidade()])
 
   // Carrega ocorrências para todos os eventos em paralelo
   const ocorrenciasPorEvento = await Promise.all(
@@ -38,7 +39,7 @@ export default async function EventosPage() {
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Eventos</h1>
         <p className="text-sm text-gray-500 mt-1">
-          Crie e gerencie eventos com inscrições para os consulentes.
+          Crie e gerencie eventos com inscrições para os {termos.clientes}.
         </p>
       </div>
 

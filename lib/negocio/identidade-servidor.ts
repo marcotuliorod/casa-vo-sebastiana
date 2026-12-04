@@ -6,13 +6,32 @@ import { db } from '@/lib/db'
 import { negocios } from '@/lib/db/schema'
 import { NEGOCIO_CASA_ID, comoOperacaoGeral, negocioDoTrechoId, negocioPadraoId } from './contexto'
 import { idDoNegocioPorSlug, negocioAtual, slugDaRequisicao } from './atual'
-import { IDENTIDADE_CASA, IDENTIDADE_NEUTRA, type Genero, type Identidade } from './identidade'
+import { IDENTIDADE_CASA, IDENTIDADE_NEUTRA, TERMOS_PADRAO, type Genero, type Identidade } from './identidade'
 
 /** Identidade do negócio pelo id. Se o banco falhar, segue com o mínimo (o site não cai). */
 export const identidadeDoNegocio = cache(async (negocioId: string): Promise<Identidade> => {
   try {
     const [linha] = await comoOperacaoGeral(() =>
-      db.select().from(negocios).where(eq(negocios.id, negocioId)).limit(1)
+      db
+        .select({
+          nome: negocios.nome,
+          apelido: negocios.apelido,
+          genero: negocios.genero,
+          descricao: negocios.descricao,
+          segmento: negocios.segmento,
+          tituloSite: negocios.tituloSite,
+          servicoSensivel: negocios.servicoSensivel,
+          despedida: negocios.despedida,
+          logoHorizontal: negocios.logoHorizontal,
+          logoVertical: negocios.logoVertical,
+          termoProfissional: negocios.termoProfissional,
+          termoProfissionais: negocios.termoProfissionais,
+          termoCliente: negocios.termoCliente,
+          termoClientes: negocios.termoClientes,
+        })
+        .from(negocios)
+        .where(eq(negocios.id, negocioId))
+        .limit(1)
     )
     if (linha) {
       return {
@@ -26,6 +45,12 @@ export const identidadeDoNegocio = cache(async (negocioId: string): Promise<Iden
         despedida: linha.despedida,
         logoHorizontal: linha.logoHorizontal,
         logoVertical: linha.logoVertical,
+        termos: {
+          profissional: linha.termoProfissional?.trim() || TERMOS_PADRAO.profissional,
+          profissionais: linha.termoProfissionais?.trim() || TERMOS_PADRAO.profissionais,
+          cliente: linha.termoCliente?.trim() || TERMOS_PADRAO.cliente,
+          clientes: linha.termoClientes?.trim() || TERMOS_PADRAO.clientes,
+        },
       }
     }
   } catch (erro) {

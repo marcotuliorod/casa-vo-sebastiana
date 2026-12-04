@@ -1,20 +1,22 @@
-// Gerenciamento de médiuns da casa
+// Cadastro de quem atende (médiuns, na Casa; o termo vem da identidade do negócio)
 import { listarMediuns } from '@/lib/queries/mediuns'
+import { getIdentidade } from '@/lib/negocio/identidade-servidor'
+import { maiuscula } from '@/lib/negocio/identidade'
 import { MediunsManager } from './MediunsManager'
 
-export const metadata = {
-  title: 'Médiuns',
+export async function generateMetadata() {
+  return { title: maiuscula((await getIdentidade()).termos.profissionais) }
 }
 
 export default async function MediunsPage() {
-  const mediuns = await listarMediuns()
+  const [mediuns, { termos }] = await Promise.all([listarMediuns(), getIdentidade()])
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-serif font-bold text-gray-900">Médiuns</h1>
+        <h1 className="text-2xl font-serif font-bold text-gray-900">{maiuscula(termos.profissionais)}</h1>
         <p className="text-sm text-gray-500 mt-1">
-          Cadastre os médiuns da casa e compartilhe os links de acesso com cada um.
+          Cadastre quem atende ({termos.profissionais}) e compartilhe o link de acesso com cada um.
         </p>
       </div>
 

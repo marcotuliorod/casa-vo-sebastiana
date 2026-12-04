@@ -135,7 +135,7 @@ describe.skipIf(!DATABASE_URL)('concorrência — integração com Postgres real
     const resultados = await Promise.all(meds.map((m) => assumirAgendamento(ag.id, m.tokenAcesso)))
 
     expect(resultados.filter((r) => !r.erro)).toHaveLength(1)
-    expect(resultados.filter((r) => r.erro === 'Este agendamento já foi assumido por outro médium.')).toHaveLength(1)
+    expect(resultados.filter((r) => r.erro === 'Este agendamento já foi assumido por outra pessoa da equipe.')).toHaveLength(1)
 
     const [final] = await db.select().from(schema.agendamentos).where(eq(schema.agendamentos.id, ag.id))
     const vencedor = meds[resultados.findIndex((r) => !r.erro)]

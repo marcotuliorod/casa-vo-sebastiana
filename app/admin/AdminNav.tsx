@@ -17,14 +17,16 @@ import {
 } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
+import { termosMaiusculos } from '@/lib/negocio/identidade'
 
 const navItems = [
   { href: '/admin', label: 'Dashboard', icone: LayoutDashboard, exact: true },
   { href: '/admin/agendamentos', label: 'Agendamentos', icone: Calendar, exact: false },
   { href: '/admin/disponibilidade', label: 'Disponibilidade', icone: Clock, exact: false },
   { href: '/admin/eventos', label: 'Eventos', icone: CalendarRange, exact: false },
-  { href: '/admin/consulentes', label: 'Consulentes', icone: Users, exact: false },
-  { href: '/admin/mediuns', label: 'Médiuns', icone: Sparkles, exact: false },
+  { href: '/admin/consulentes', label: 'clientes', icone: Users, exact: false },
+  { href: '/admin/mediuns', label: 'profissionais', icone: Sparkles, exact: false },
   { href: '/admin/recados', label: 'Mural de Recados', icone: MessageSquare, exact: false },
   { href: '/admin/casa', label: 'Informações do negócio', icone: Home, exact: false },
 ]
@@ -34,6 +36,10 @@ const itemNegocios = { href: '/admin/negocios', label: 'Negócios', icone: Build
 export function AdminNav({ plataforma = false }: { plataforma?: boolean }) {
   const pathname = usePathname()
   const router = useRouter()
+  const termos = termosMaiusculos(useIdentidade().termos)
+  // Os itens de clientes e profissionais usam os termos do negócio
+  const rotulo = (label: string) =>
+    label === 'clientes' ? termos.clientes : label === 'profissionais' ? termos.profissionais : label
 
   const handleLogout = async () => {
     await signOut({ redirect: false })
@@ -60,7 +66,7 @@ export function AdminNav({ plataforma = false }: { plataforma?: boolean }) {
                 )}
               >
                 <item.icone className="h-4 w-4 flex-shrink-0" />
-                {item.label}
+                {rotulo(item.label)}
               </Link>
             </li>
           )

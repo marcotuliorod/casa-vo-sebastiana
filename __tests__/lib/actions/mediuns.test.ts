@@ -68,7 +68,7 @@ describe('assumirAgendamento', () => {
       .mockReturnValueOnce({ from: vi.fn(() => mkSelectChain([MEDIUM_VALIDO])) })
       .mockReturnValueOnce({ from: vi.fn(() => mkSelectChain([AG_COM_MEDIUM])) })
     const resultado = await assumirAgendamento('ag-1', 'token-valido')
-    expect(resultado).toEqual({ erro: 'Este agendamento já foi assumido por outro médium.' })
+    expect(resultado).toEqual({ erro: 'Este agendamento já foi assumido por outra pessoa da equipe.' })
   })
 
   it('assume agendamento disponível com sucesso', async () => {
@@ -86,7 +86,7 @@ describe('assumirAgendamento', () => {
       .mockReturnValueOnce({ from: vi.fn(() => mkSelectChain([AG_SEM_MEDIUM])) })
     mockDb.update.mockReturnValue(mkUpdateChain(undefined, []))
     const resultado = await assumirAgendamento('ag-1', 'token-valido')
-    expect(resultado).toEqual({ erro: 'Este agendamento já foi assumido por outro médium.' })
+    expect(resultado).toEqual({ erro: 'Este agendamento já foi assumido por outra pessoa da equipe.' })
   })
 
   it('retorna erro de DB na atualização', async () => {

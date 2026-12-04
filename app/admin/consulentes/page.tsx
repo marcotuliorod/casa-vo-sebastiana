@@ -8,9 +8,11 @@ import { mapCliente } from '@/lib/db/mappers'
 import { ConsulentesManager } from './ConsulentesManager'
 import type { Cliente } from '@/types/database'
 import { doNegocio } from '@/lib/negocio/contexto'
+import { getIdentidade } from '@/lib/negocio/identidade-servidor'
+import { maiuscula } from '@/lib/negocio/identidade'
 
-export const metadata = {
-  title: 'Consulentes',
+export async function generateMetadata() {
+  return { title: maiuscula((await getIdentidade()).termos.clientes) }
 }
 
 interface ClienteComContagem extends Cliente {
@@ -19,7 +21,8 @@ interface ClienteComContagem extends Cliente {
 }
 
 export default async function ConsulentesPage() {
-  const [linhasClientes, linhasAgendamentos] = await Promise.all([
+  const [{ termos }, linhasClientes, linhasAgendamentos] = await Promise.all([
+    getIdentidade(),
     db.select().from(clientes).where(doNegocio(clientes)).orderBy(asc(clientes.nome)),
     db
       .select({ clienteId: agendamentos.clienteId, dataAgendada: agendamentos.dataAgendada })
@@ -52,9 +55,9 @@ export default async function ConsulentesPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-serif font-bold text-gray-900">Consulentes</h1>
+        <h1 className="text-2xl font-serif font-bold text-gray-900">{maiuscula(termos.clientes)}</h1>
         <p className="text-sm text-gray-500 mt-1">
-          {clientesComDados.length} consulente{clientesComDados.length !== 1 ? 's' : ''} cadastrado{clientesComDados.length !== 1 ? 's' : ''}
+          {clientesComDados.length} {clientesComDados.length !== 1 ? termos.clientes : termos.cliente} cadastrado{clientesComDados.length !== 1 ? 's' : ''}
         </p>
       </div>
 
