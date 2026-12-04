@@ -5,6 +5,7 @@ import { PrefixoNegocio } from '@/components/negocio/PrefixoNegocio'
 import { negocioParaOLayout } from '@/lib/negocio/identidade-servidor'
 import { IDENTIDADE_NEUTRA, referencias, tituloDoSite } from '@/lib/negocio/identidade'
 import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
+import { estiloDaCor } from '@/lib/negocio/cores'
 
 // Fontes servidas pelo próprio app (next/font baixa no build) — sem requisição
 // ao Google no navegador, o que também simplifica a CSP.
@@ -63,7 +64,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { prefixo, identidade } = await negocioParaOLayout()
   return (
     <html lang="pt-BR" className={`${inter.variable} ${playfair.variable}`}>
-      <body className="min-h-screen bg-background antialiased">
+      {/* Cor principal do negócio aberto; sem ela, a da Calmarca (app/globals.css) */}
+      <body className="min-h-screen bg-background antialiased" style={estiloDaCor(identidade.corPrincipal)}>
         <PrefixoNegocio prefixo={prefixo} identidade={identidade}>{children}</PrefixoNegocio>
       </body>
     </html>

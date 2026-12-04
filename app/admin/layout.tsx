@@ -10,6 +10,7 @@ import { TrocaNegocio } from './TrocaNegocio'
 import { PrefixoNegocio } from '@/components/negocio/PrefixoNegocio'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import { maiuscula } from '@/lib/negocio/identidade'
+import { COR_CALMARCA, estiloDaCor } from '@/lib/negocio/cores'
 
 export const metadata = {
   title: { template: '%s · Painel', default: 'Painel' },
@@ -36,7 +37,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Logo e textos do painel são os do negócio aberto nele (não os do endereço)
   return (
     <PrefixoNegocio prefixo="" identidade={identidade}>
-      <div className="min-h-screen bg-gray-50 flex">
+      {/* O painel usa as cores da Calmarca, seja qual for a cor do negócio */}
+      <div className="min-h-screen bg-gray-50 flex" style={estiloDaCor(COR_CALMARCA)}>
         {/* Sidebar */}
         <aside className="hidden md:flex md:w-60 flex-col bg-white border-r shadow-sm">
           <div className="p-5 border-b">

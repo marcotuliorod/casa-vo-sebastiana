@@ -103,6 +103,24 @@ describe.skipIf(!DATABASE_URL)('identidade do negócio — integração com Post
     })
   })
 
+  it('cor principal: salva normalizada, recusa formato errado e cor clara demais', async () => {
+    const salvar = (cor: string) =>
+      comNegocio(negocioId, () => salvarIdentidade(null, formulario({ nome: 'Estúdio Cor', genero: 'm', cor_principal: cor })))
+    expect(await salvar('2d69aa')).toEqual({ ok: true })
+    const [linha] = await dono.select({ cor: schema.negocios.corPrincipal }).from(schema.negocios).where(eq(schema.negocios.id, negocioId))
+    expect(linha.cor).toBe('#2D69AA')
+    expect(await salvar('azul')).toMatchObject({ campo: 'cor_principal' })
+    expect(await salvar('#A7C7E7')).toMatchObject({ campo: 'cor_principal', erro: expect.stringContaining('muito clara') })
+    expect(await salvar('')).toEqual({ ok: true })
+    const [vazia] = await dono.select({ cor: schema.negocios.corPrincipal }).from(schema.negocios).where(eq(schema.negocios.id, negocioId))
+    expect(vazia.cor).toBeNull()
+  })
+
+  it('a Casa mantém o Azul Sereno como cor principal', async () => {
+    const [casa] = await dono.select({ cor: schema.negocios.corPrincipal }).from(schema.negocios).where(eq(schema.negocios.id, NEGOCIO_CASA_ID))
+    expect(casa.cor).toBe('#2D69AA')
+  })
+
   it('logo: aceita PNG, serve pelo endereço próprio e pode ser tirado', async () => {
     const f = new FormData()
     f.set('logo', new File([PNG], 'logo.png', { type: 'image/png' }))

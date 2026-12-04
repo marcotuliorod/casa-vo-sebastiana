@@ -98,6 +98,8 @@ export const negocios = pgTable(
     logoImagem: text("logo_imagem"),
     /** Tipo do logo enviado: image/png, image/jpeg ou image/webp. */
     logoTipo: text("logo_tipo"),
+    /** Cor principal das páginas e dos e-mails ("#2D69AA"); vazio = a da Calmarca (lib/negocio/cores.ts). */
+    corPrincipal: text("cor_principal"),
     // Como o negócio chama quem atende e quem é atendido; vazio = profissional/cliente
     termoProfissional: text("termo_profissional"),
     termoProfissionais: text("termo_profissionais"),

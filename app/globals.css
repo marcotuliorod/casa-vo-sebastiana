@@ -3,8 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  /* Tema da Calmarca (painel, login, páginas do sistema). As páginas de cada negócio
+     trocam as variáveis de cor pela cor principal dele: lib/negocio/cores.ts, que gera
+     estes mesmos valores a partir de COR_CALMARCA (#2F5D55). */
   :root {
-    /* Fundo branco puro */
     --background: 0 0% 100%;
     --foreground: 220 23% 18%;        /* #2D3748 — texto escuro */
 
@@ -13,31 +15,29 @@
     --popover: 0 0% 100%;
     --popover-foreground: 220 23% 18%;
 
-    /* Azul Sereno acessível — CTAs e interativos */
-    --primary: 211 58% 42%;           /* #2D69AA — contraste 5,7:1 com branco */
-    --primary-foreground: 0 0% 100%;  /* branco */
+    --brand: 170 33% 27%;
+    --brand-hover: 170 33% 22%;
+    --brand-dark: 170 40% 19%;
+    --brand-muted: 170 33% 78%;
+    --brand-light: 170 33% 96%;
+    --brand-suave: 170 13% 90%;
 
-    /* Areia Sagrada — backgrounds secundários */
-    --secondary: 33 40% 84%;          /* #E8D8C3 */
+    --primary: 170 33% 27%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 170 13% 90%;
     --secondary-foreground: 220 23% 18%;
-
-    --muted: 207 30% 95%;             /* azul muito claro */
+    --muted: 170 30% 95%;
     --muted-foreground: 220 10% 50%;
-
-    /* Areia Sagrada como accent */
-    --accent: 33 40% 84%;             /* #E8D8C3 */
+    --accent: 170 13% 90%;
     --accent-foreground: 220 23% 18%;
 
-    /* Vermelho suave para erros */
+    /* Vermelho para erros */
     --destructive: 0 66% 47%;         /* #C62828 — contraste 5,6:1 com branco */
     --destructive-foreground: 0 0% 100%;
 
-    /* Bordas em azul-cinza suave */
-    --border: 207 35% 87%;            /* #C8DCF0 */
-    --input: 207 35% 87%;
-
-    /* Focus ring no azul sereno claro */
-    --ring: 207 57% 78%;              /* #A7C7E7 */
+    --border: 170 33% 87%;
+    --input: 170 33% 87%;
+    --ring: 170 33% 78%;
 
     --radius: 0.75rem;
   }

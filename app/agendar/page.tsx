@@ -73,7 +73,7 @@ export default async function AgendarPage({ searchParams }: Props) {
         </p>
 
         {datasComSlots.length === 0 ? (
-          <div role="status" className="rounded-xl bg-brand-areia/40 border border-brand-muted/30 p-4 text-sm text-gray-700 space-y-2">
+          <div role="status" className="rounded-xl bg-brand-suave/40 border border-brand-muted/30 p-4 text-sm text-gray-700 space-y-2">
             <p className="font-semibold text-brand-dark">No momento não há horários livres.</p>
             <p>
               Todos os horários dos próximos {DIAS_ANTECEDENCIA_AGENDAMENTO} dias estão ocupados ou ainda não

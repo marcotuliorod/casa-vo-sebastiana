@@ -28,7 +28,7 @@ interface BookingFormProps {
 
 function AppointmentSummary({ data, horaInicio, horaFim, profissional }: BookingFormProps) {
   return (
-    <div className="rounded-xl bg-brand-areia/40 p-4 text-center border border-brand-muted/30">
+    <div className="rounded-xl bg-brand-suave/40 p-4 text-center border border-brand-muted/30">
       <p className="text-sm text-brand font-medium">Você está agendando para:</p>
       <p className="text-lg font-bold text-brand-dark">{formatarDataExtensoTitulo(data)}</p>
       <p className="text-brand">

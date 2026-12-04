@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import { negocios } from '@/lib/db/schema'
 import { comoOperacaoGeral } from '@/lib/negocio/contexto'
+import { tomDaCor } from '@/lib/negocio/cores'
 
 // Formatos que o gerador de imagem sabe desenhar
 const TIPOS_DESENHAVEIS = new Set(['image/png', 'image/jpeg'])
@@ -24,6 +25,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ negocio
         ativo: negocios.ativo,
         logoImagem: negocios.logoImagem,
         logoTipo: negocios.logoTipo,
+        corPrincipal: negocios.corPrincipal,
       })
       .from(negocios)
       .where(eq(negocios.id, id.data))
@@ -47,7 +49,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ negocio
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(180deg, #eef4fb 0%, #ffffff 100%)',
+          background: `linear-gradient(180deg, ${tomDaCor(n.corPrincipal, '--brand-light')} 0%, #ffffff 100%)`,
           padding: '60px 80px',
           textAlign: 'center',
         }}
@@ -56,7 +58,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ negocio
           // eslint-disable-next-line @next/next/no-img-element -- desenho do next/og, não página
           <img src={logo} alt="" style={{ maxHeight: 200, maxWidth: 520, objectFit: 'contain', marginBottom: 40 }} />
         ) : null}
-        <div style={{ fontSize: logo ? 64 : 84, fontWeight: 700, color: '#1e3a5f', lineHeight: 1.1 }}>{n.nome}</div>
+        <div style={{ fontSize: logo ? 64 : 84, fontWeight: 700, color: tomDaCor(n.corPrincipal, '--brand-dark'), lineHeight: 1.1 }}>{n.nome}</div>
         <div style={{ fontSize: 34, color: '#4b5563', marginTop: 24, lineHeight: 1.3, maxWidth: 1000 }}>
           {descricao.length > 120 ? `${descricao.slice(0, 117)}...` : descricao}
         </div>

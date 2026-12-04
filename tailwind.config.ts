@@ -50,28 +50,19 @@ const config: Config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        // Design system oficial — Casa de Vó Sebastiana
+        // Cor da marca: a da Calmarca ou a cor principal do negócio aberto
+        // (variáveis em app/globals.css e lib/negocio/cores.ts)
         brand: {
-          DEFAULT: '#2D69AA',      // Azul Sereno — botões e links (contraste 5,7:1 com branco)
-          light: '#EEF5FB',        // Fundo azul muito claro — hover, backgrounds
-          muted: '#A7C7E7',        // Azul Sereno — bordas, acentos, focus ring
-          dark: '#1A4A7C',         // Azul escuro — títulos e texto de destaque
-          hover: '#235487',        // Azul escuro — hover dos botões primários
-          areia: '#E8D8C3',        // Areia Sagrada — backgrounds secundários
-          'areia-light': '#F5EDE2', // Areia clara — hover sobre areia
-          gold: '#D6B36A',         // Dourado sutil — acentos especiais
-          green: '#B7D3C0',        // Verde folha suave — sucesso/cura
+          DEFAULT: 'hsl(var(--brand) / <alpha-value>)',     // botões e links
+          light: 'hsl(var(--brand-light) / <alpha-value>)', // fundos claros, hover
+          muted: 'hsl(var(--brand-muted) / <alpha-value>)', // bordas, acentos, foco
+          dark: 'hsl(var(--brand-dark) / <alpha-value>)',   // títulos e destaques
+          hover: 'hsl(var(--brand-hover) / <alpha-value>)', // hover dos botões
+          suave: 'hsl(var(--brand-suave) / <alpha-value>)', // fundos secundários
+          green: '#B7D3C0',        // Verde suave — sucesso
           success: '#2E7D32',      // Verde sucesso (texto legível: 5,1:1)
           error: '#C62828',        // Vermelho erro (texto legível: 5,6:1)
           warning: '#F2C94C',      // Amarelo alerta
-        },
-        // Paleta original do logo (mantido para referência)
-        marca: {
-          azul: '#A7C7E7',
-          areia: '#E8D8C3',
-          dourado: '#D6B36A',
-          marinho: '#1A4A7C',
-          branco: '#FAFAFA',
         },
       },
       borderRadius: {
