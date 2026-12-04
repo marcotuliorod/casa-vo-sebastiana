@@ -64,7 +64,13 @@ describe('página de privacidade', () => {
     expect(screen.getByText(/até 2 anos depois do seu último/)).toBeInTheDocument()
     expect(screen.getByText(/maiores de 18 anos/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'gov.br/anpd' })).toHaveAttribute('href', 'https://www.gov.br/anpd')
-    expect(screen.getByText(/Versão 1\.1, de 03\/12\/2026/)).toBeInTheDocument()
+    expect(screen.getByText(/Versão 1\.2, de 04\/12\/2026/)).toBeInTheDocument()
+  })
+
+  it('explica que o negócio decide sobre os dados e a Calmarca só opera o sistema', async () => {
+    await renderPagina()
+    expect(screen.getByText(/usa o sistema de agendamento da Calmarca/)).toBeInTheDocument()
+    expect(screen.getByText(/a Calmarca é a operadora/)).toBeInTheDocument()
   })
 
   it('com celular de contato, oferece o WhatsApp junto do e-mail', async () => {

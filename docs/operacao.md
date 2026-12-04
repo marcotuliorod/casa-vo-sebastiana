@@ -219,7 +219,7 @@ Para testar o envio:
 
 ## E-mail de contato
 
-O e-mail de contato da tela "Informações da Casa" pode ser um endereço do domínio do site
+O e-mail de contato da tela "Informações do negócio" pode ser um endereço do domínio do site
 (ex.: `lgpd@mtrm.tech`) sem caixa de correio própria: o Resend recebe as mensagens e o site
 as repassa para o campo **"Repassar mensagens do e-mail de contato para"** da mesma tela.
 Quem recebe o repasse responde normalmente; a resposta vai direto para quem escreveu.

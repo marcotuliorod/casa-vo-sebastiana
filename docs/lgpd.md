@@ -6,10 +6,16 @@ um registro simplificado (Resolução CD/ANPD nº 2/2022). Mantenha-o atualizado
 mudar. Revisão feita a partir de um parecer gerado por IA em 25/11/2026 — **não substitui
 advogado**; os pontos do fim deste documento devem ser validados por um profissional.
 
+> Desde 04/12/2026 o sistema é a Calmarca, usada por vários negócios. Este registro é o da
+> Casa (negócio nº 1) como **controladora**. Cada negócio é controlador dos dados dos próprios
+> clientes; a Calmarca é **operadora** (guarda e trata os dados em nome deles, art. 39) e a
+> Política de Privacidade diz isso desde a versão 1.2. O registro da Calmarca como operadora e
+> o contrato com os negócios entram com os termos de uso, no lançamento pago (março de 2027).
+
 ## Responsável e contato
 
 - **Controlador:** a pessoa preenchida em "Responsável pelos dados" no painel (Informações
-  da Casa). Sem CNPJ, é a pessoa natural que dirige a Casa.
+  do negócio). Sem CNPJ, é a pessoa natural que dirige a Casa.
 - **Canal para os titulares:** o "E-mail de contato" do painel. Precisa ser uma caixa que
   alguém lê. Pedidos devem ser respondidos em até **15 dias** (art. 19).
 - **Encarregado (DPO):** não indicado (agente de pequeno porte, art. 41 + Res. 2/2022),
