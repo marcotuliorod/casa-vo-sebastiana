@@ -85,7 +85,7 @@ const PASSOS = [
     texto: 'Mande pelo WhatsApp, coloque na bio do Instagram ou no cartão. A página tem o seu nome e o seu logo.',
   },
   {
-    titulo: 'Receba os agendamentos',
+    titulo: 'Receba os pedidos e confirme',
     texto: 'O cliente escolhe o horário e faz o pedido. Você confirma com um toque, e ele recebe a confirmação por e-mail e um lembrete na véspera.',
   },
 ]
@@ -186,7 +186,7 @@ export default function CalmarcaPage() {
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#4A6660]">
               Seus clientes escolhem o horário e fazem o pedido num link com o seu nome. Você confirma com um toque, e
-              eles recebem a confirmação e o lembrete. Sem trocar dez mensagens para achar um horário.
+              eles recebem a confirmação e o lembrete por e-mail. Sem trocar dez mensagens para achar um horário.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
