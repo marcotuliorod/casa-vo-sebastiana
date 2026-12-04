@@ -72,7 +72,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Link href="/admin" aria-label="Calmarca, visão geral do painel" className="inline-block">
               <MarcaCalmarca className="text-2xl text-[#1E3833]" />
             </Link>
-            <TrocaNegocio negocios={acesso.negocios} abertoId={abertoId} className="mt-3" />
+            <TrocaNegocio negocios={acesso.negocios} abertoId={abertoId} className="mt-3" empilhado />
           </div>
           <AdminNav plataforma={user.plataforma} restrito={restrito} />
           <p className="mt-auto border-t px-5 py-3 text-xs text-gray-500">Agenda online para quem cuida</p>
