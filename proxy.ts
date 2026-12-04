@@ -17,6 +17,7 @@ import { NextResponse } from 'next/server'
 import { authConfig } from '@/lib/auth/config.edge'
 import { emailAutorizado } from '@/lib/auth/emails'
 import { CABECALHO_CAMINHO_PAINEL, CABECALHO_NEGOCIO, CABECALHO_PAINEL, separarNegocio } from '@/lib/negocio/rotas'
+import { decidirDominio, dominiosConfigurados } from '@/lib/negocio/dominios'
 
 const { auth } = NextAuth(authConfig)
 
@@ -26,8 +27,24 @@ export default auth((req) => {
   cabecalhos.delete(CABECALHO_PAINEL)
   cabecalhos.delete(CABECALHO_CAMINHO_PAINEL)
 
-  if (!req.nextUrl.pathname.startsWith('/admin')) {
-    const rota = separarNegocio(req.nextUrl.pathname)
+  // Endereço da Calmarca x endereço do negócio padrão (lib/negocio/dominios.ts)
+  let caminho = req.nextUrl.pathname
+  const decisao = decidirDominio(
+    req.headers.get('x-forwarded-host') ?? req.headers.get('host'),
+    caminho,
+    req.nextUrl.search,
+    req.method,
+    dominiosConfigurados()
+  )
+  if (decisao.tipo === 'redirecionar') return NextResponse.redirect(decisao.url, decisao.status)
+  if (decisao.tipo === 'reescrever') {
+    const destino = req.nextUrl.clone()
+    destino.pathname = decisao.caminho
+    return NextResponse.rewrite(destino, { request: { headers: cabecalhos } })
+  }
+
+  if (!caminho.startsWith('/admin')) {
+    const rota = separarNegocio(caminho)
     if (!rota) return NextResponse.next({ request: { headers: cabecalhos } })
 
     cabecalhos.set(CABECALHO_NEGOCIO, rota.slug)

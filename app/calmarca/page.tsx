@@ -17,7 +17,15 @@ import {
   Users,
 } from 'lucide-react'
 import { MarcaCalmarca as Marca } from '@/components/shared/MarcaCalmarca'
-import { ICONES_CALMARCA, IMAGEM_COMPARTILHAR_CALMARCA } from '@/lib/negocio/calmarca'
+import {
+  ICONES_CALMARCA,
+  IMAGEM_COMPARTILHAR_CALMARCA,
+  INSTAGRAM_CALMARCA,
+  TELEFONE_CALMARCA,
+  WHATSAPP_CALMARCA,
+} from '@/lib/negocio/calmarca'
+import { EMAIL_CALMARCA } from '@/lib/termos/versao'
+import { urlDaCalmarca } from '@/lib/negocio/dominios'
 import { PLANOS, reais } from '@/lib/cobranca/planos'
 import { FormListaEspera } from './FormListaEspera'
 
@@ -25,19 +33,20 @@ const TITULO = 'Calmarca · Agenda online para quem cuida'
 const DESCRICAO =
   'Agenda online para terapeutas e espaços de bem-estar. Seus clientes marcam sozinhos, num link com o seu nome, e recebem confirmação e lembrete por e-mail.'
 
-export const metadata: Metadata = {
+const METADADOS: Metadata = {
   title: { absolute: TITULO },
   description: DESCRICAO,
   applicationName: 'Calmarca',
   icons: ICONES_CALMARCA,
-  alternates: { canonical: '/calmarca' },
+  // Em produção esta página é a raiz de calmarca.com (proxy.ts, lib/negocio/dominios.ts)
+  alternates: { canonical: '/' },
   openGraph: {
     title: TITULO,
     description: DESCRICAO,
     type: 'website',
     locale: 'pt_BR',
     siteName: 'Calmarca',
-    url: '/calmarca',
+    url: '/',
     images: [IMAGEM_COMPARTILHAR_CALMARCA],
   },
   twitter: {
@@ -46,6 +55,11 @@ export const metadata: Metadata = {
     description: DESCRICAO,
     images: [IMAGEM_COMPARTILHAR_CALMARCA.url],
   },
+}
+
+// Endereço da Calmarca lido a cada visita (o .env do servidor não entra no build)
+export function generateMetadata(): Metadata {
+  return { ...METADADOS, metadataBase: new URL(urlDaCalmarca()) }
 }
 
 const PUBLICO = [
@@ -315,11 +329,27 @@ export default function CalmarcaPage() {
       </main>
 
       <footer className="border-t border-[#E3E9E4]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-[#6B857D] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-[#6B857D] sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-2">
             <Marca className="text-lg text-[#1E3833]" />
             <span>Agenda online para quem cuida</span>
           </div>
+          <nav aria-label="Contato da Calmarca" className="flex flex-wrap gap-x-4 gap-y-1">
+            <a href={`mailto:${EMAIL_CALMARCA}`} className="hover:underline">
+              {EMAIL_CALMARCA}
+            </a>
+            <a
+              href={`https://www.instagram.com/${INSTAGRAM_CALMARCA}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:underline"
+            >
+              Instagram @{INSTAGRAM_CALMARCA}
+            </a>
+            <a href={WHATSAPP_CALMARCA} target="_blank" rel="noopener noreferrer" className="hover:underline">
+              WhatsApp {TELEFONE_CALMARCA}
+            </a>
+          </nav>
           <nav aria-label="Documentos da Calmarca" className="flex flex-wrap gap-x-4 gap-y-1">
             <a href="/termos" className="hover:underline">
               Termos de uso

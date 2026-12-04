@@ -12,4 +12,12 @@ services:
       - traefik.http.routers.casa-vo.entrypoints=websecure
       - traefik.http.routers.casa-vo.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.casa-vo.tls.certresolver=letsencrypt
+      - traefik.http.routers.casa-vo.service=casa-vo
       - traefik.http.services.casa-vo.loadbalancer.server.port=3000
+      # Endereço da Calmarca (calmarca.com e www), com certificado próprio: se ele
+      # falhar, o de DOMAIN não é afetado. O app decide o que cada endereço abre
+      # (lib/negocio/dominios.ts).
+      - traefik.http.routers.calmarca.entrypoints=websecure
+      - traefik.http.routers.calmarca.rule=Host(`${DOMINIO_CALMARCA:-calmarca.com}`) || Host(`www.${DOMINIO_CALMARCA:-calmarca.com}`)
+      - traefik.http.routers.calmarca.tls.certresolver=letsencrypt
+      - traefik.http.routers.calmarca.service=casa-vo

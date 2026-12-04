@@ -3,6 +3,7 @@
 import { useActionState } from 'react'
 import { CheckCircle2, Loader2 } from 'lucide-react'
 import { entrarNaListaDeEspera, type EstadoListaEspera } from '@/lib/actions/lista-espera'
+import { EMAIL_LGPD } from '@/lib/termos/versao'
 
 const campo =
   'w-full rounded-lg border border-[#C9D8D1] bg-white px-3.5 py-2.5 text-[15px] text-[#1E3833] placeholder:text-[#8AA39A] focus:border-[#2F5D55] focus:outline-none focus:ring-2 focus:ring-[#2F5D55]/20'
@@ -126,7 +127,7 @@ export function FormListaEspera() {
         <span>
           Autorizo a Calmarca a guardar estes dados e entrar em contato comigo sobre o convite. Para pedir a exclusão,
           é só escrever para{' '}
-          <a href="mailto:lgpd@agenda.mtrm.tech" className="underline underline-offset-2">lgpd@agenda.mtrm.tech</a>.
+          <a href={`mailto:${EMAIL_LGPD}`} className="underline underline-offset-2">{EMAIL_LGPD}</a>.
         </span>
       </label>
 

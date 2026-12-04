@@ -33,7 +33,7 @@ export default function TermosPage() {
       <Secao titulo="1. O que é a Calmarca">
         <p>
           A Calmarca é uma agenda online para profissionais e espaços de terapia e bem-estar. Com ela, você publica uma
-          página de agendamento no endereço agenda.mtrm.tech/seu-nome, recebe pedidos de horário e inscrições em
+          página de agendamento no endereço calmarca.com/seu-nome, recebe pedidos de horário e inscrições em
           eventos e envia confirmações e lembretes por e-mail aos seus clientes.
         </p>
         <p>

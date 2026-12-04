@@ -4,10 +4,11 @@
 
 import { NextResponse, type NextRequest } from 'next/server'
 import { COOKIE_HISTORICO, verificarTokenHistorico } from '@/lib/historico/token'
-import { caminhoDoNegocio } from '@/lib/negocio/atual'
+import { caminhoDoNegocio, origemDoNegocio } from '@/lib/negocio/atual'
 
 export async function GET(req: NextRequest) {
-  const base = process.env.NEXT_PUBLIC_BASE_URL ?? req.url
+  // O cookie precisa ficar no mesmo endereço em que o histórico abre
+  const base = await origemDoNegocio()
   const token = req.nextUrl.searchParams.get('t')
   const valido = verificarTokenHistorico(token)
   // Dentro do endereço do negócio de quem abriu o link (/<slug>/historico)

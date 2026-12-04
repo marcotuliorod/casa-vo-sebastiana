@@ -5,10 +5,14 @@
 import type { Metadata } from 'next'
 import { MarcaCalmarca } from '@/components/shared/MarcaCalmarca'
 import { ICONES_CALMARCA } from '@/lib/negocio/calmarca'
+import { urlDaCalmarca } from '@/lib/negocio/dominios'
 
-export const metadata: Metadata = {
-  title: { template: '%s · Calmarca', default: 'Calmarca' },
-  icons: ICONES_CALMARCA,
+export function generateMetadata(): Metadata {
+  return {
+    title: { template: '%s · Calmarca', default: 'Calmarca' },
+    icons: ICONES_CALMARCA,
+    metadataBase: new URL(urlDaCalmarca()),
+  }
 }
 
 export default function TermosLayout({ children }: { children: React.ReactNode }) {
