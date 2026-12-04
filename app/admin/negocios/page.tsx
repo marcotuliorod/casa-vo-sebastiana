@@ -7,6 +7,8 @@ import { membrosNegocio } from '@/lib/db/schema'
 import { getUsuarioPlataforma } from '@/lib/auth/admin'
 import { comoOperacaoGeral, negocioPadraoId } from '@/lib/negocio/contexto'
 import { todosOsNegocios } from '@/lib/negocio/membros'
+import { todasAsAssinaturas } from '@/lib/cobranca/assinatura'
+import { PLANOS, type Plano } from '@/lib/cobranca/planos'
 import { negocioDoPainel } from '@/lib/negocio/painel'
 import { abrirNoPainel, alternarNegocioAtivo, removerDono } from '@/lib/actions/negocios'
 import { AdminCard, AdminCardBody, AdminCardSub } from '@/components/admin/AdminCard'
@@ -21,15 +23,16 @@ export const metadata = {
 export default async function NegociosPage() {
   if (!(await getUsuarioPlataforma())) notFound()
 
-  const [lista, membros, aberto] = await Promise.all([
+  const [lista, membros, aberto, assinaturas] = await Promise.all([
     todosOsNegocios(),
     comoOperacaoGeral(() =>
       db
         .select({ negocioId: membrosNegocio.negocioId, email: membrosNegocio.email })
         .from(membrosNegocio)
-        .orderBy(asc(membrosNegocio.criadoEm))
+        .orderBy(asc(membrosNegocio.criadoEm)),
     ),
     negocioDoPainel(),
+    todasAsAssinaturas(),
   ])
   const base = (process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000').replace(/\/+$/, '')
   const padrao = negocioPadraoId()
@@ -39,8 +42,8 @@ export default async function NegociosPage() {
       <div>
         <h1 className="text-2xl font-serif font-bold text-gray-900">Negócios</h1>
         <p className="text-sm text-gray-500 mt-1">
-          Cada negócio tem a própria página de agendamento e o próprio painel. Quem você cadastrar como
-          responsável entra no painel com o link de acesso enviado por e-mail e só vê o negócio dele.
+          Cada negócio tem a própria página de agendamento e o próprio painel. Quem você cadastrar como responsável
+          entra no painel com o link de acesso enviado por e-mail e só vê o negócio dele.
         </p>
       </div>
 
@@ -54,6 +57,7 @@ export default async function NegociosPage() {
       <ul className="space-y-4">
         {lista.map((n) => {
           const donos = membros.filter((m) => m.negocioId === n.id)
+          const assinatura = assinaturas.find((a) => a.negocioId === n.id)
           const ehPadrao = n.id === padrao
           const endereco = ehPadrao ? base : `${base}/${n.slug}`
           return (
@@ -65,6 +69,21 @@ export default async function NegociosPage() {
                     {n.id === aberto ? <Badge variant="secondary">Aberto no painel</Badge> : null}
                     {ehPadrao ? <Badge variant="outline">Endereço principal</Badge> : null}
                     {!n.ativo ? <Badge variant="destructive">Desligado</Badge> : null}
+                    {assinatura ? (
+                      <Badge
+                        variant={
+                          assinatura.situacao === 'ativa'
+                            ? 'success'
+                            : assinatura.situacao === 'cancelada'
+                              ? 'secondary'
+                              : 'warning'
+                        }
+                      >
+                        {PLANOS[assinatura.plano as Plano]?.nome ?? assinatura.plano}: {assinatura.situacao}
+                      </Badge>
+                    ) : !ehPadrao ? (
+                      <Badge variant="outline">Sem assinatura</Badge>
+                    ) : null}
                   </div>
                   <p className="text-sm">
                     <a href={endereco} target="_blank" rel="noreferrer" className="text-brand underline break-all">

@@ -1,0 +1,195 @@
+// Assinatura do sistema de cada negócio: contratar, cancelar e acompanhar os
+// avisos de pagamento do Asaas (app/api/webhooks/asaas). Tudo aqui vale para
+// qualquer negócio, por isso roda como operação geral; quem chama decide de qual
+// negócio se trata (o do painel, conferido contra o acesso de quem entrou).
+
+import { eq } from 'drizzle-orm'
+import { addMonths, format, parseISO } from 'date-fns'
+import { db } from '@/lib/db'
+import { assinaturas, eventosAsaas } from '@/lib/db/schema'
+import { comoOperacaoGeral } from '@/lib/negocio/contexto'
+import { hojeBr } from '@/lib/utils/date'
+import {
+  cancelarAssinatura,
+  cobrancasDaAssinatura,
+  criarAssinatura,
+  criarCliente,
+  ErroAsaas,
+} from './asaas'
+import { PLANOS, type Plano } from './planos'
+
+export type Assinatura = typeof assinaturas.$inferSelect
+
+export function assinaturaDoNegocio(negocioId: string): Promise<Assinatura | null> {
+  return comoOperacaoGeral(async () => {
+    const [linha] = await db.select().from(assinaturas).where(eq(assinaturas.negocioId, negocioId)).limit(1)
+    return linha ?? null
+  })
+}
+
+/** Assinaturas de todos os negócios (tela Negócios da plataforma). */
+export function todasAsAssinaturas(): Promise<Assinatura[]> {
+  return comoOperacaoGeral(() => db.select().from(assinaturas))
+}
+
+function maisUmMes(dia: string): string {
+  return format(addMonths(parseISO(dia), 1), 'yyyy-MM-dd')
+}
+
+/** Página de pagamento da cobrança em aberto mais recente, se já existir. */
+async function cobrancaEmAberto(assinaturaId: string) {
+  const cobrancas = await cobrancasDaAssinatura(assinaturaId)
+  return cobrancas.find((c) => c.status === 'PENDING' || c.status === 'OVERDUE') ?? null
+}
+
+/**
+ * Contrata o plano: cria (ou reaproveita) o cliente no Asaas e a assinatura mensal,
+ * com a primeira cobrança vencendo hoje. Lança ErroAsaas com mensagem para a tela.
+ */
+export async function contratar(dados: {
+  negocioId: string
+  plano: Plano
+  nome: string
+  documento: string
+  email: string
+}): Promise<Assinatura> {
+  const atual = await assinaturaDoNegocio(dados.negocioId)
+  if (atual?.asaasAssinaturaId && atual.situacao !== 'cancelada') {
+    throw new ErroAsaas('Este negócio já tem uma assinatura. Cancele a atual antes de trocar de plano.')
+  }
+
+  const plano = PLANOS[dados.plano]
+  const clienteId =
+    atual?.asaasClienteId ??
+    (await criarCliente({ nome: dados.nome, documento: dados.documento, email: dados.email, negocioId: dados.negocioId }))
+  const vencimento = hojeBr()
+  const assinaturaId = await criarAssinatura({
+    clienteId,
+    valorCentavos: plano.valorCentavos,
+    primeiroVencimento: vencimento,
+    descricao: `Agenda online, plano ${plano.nome}`,
+    negocioId: dados.negocioId,
+  })
+  // A primeira cobrança costuma sair junto; se ainda não saiu, o aviso PAYMENT_CREATED traz o link
+  const aberta = await cobrancaEmAberto(assinaturaId).catch(() => null)
+
+  const valores = {
+    plano: dados.plano,
+    valorCentavos: plano.valorCentavos,
+    situacao: 'aguardando',
+    asaasClienteId: clienteId,
+    asaasAssinaturaId: assinaturaId,
+    linkPagamento: aberta?.invoiceUrl ?? null,
+    proximoVencimento: aberta?.dueDate ?? vencimento,
+    atualizadoEm: new Date(),
+  }
+  return comoOperacaoGeral(async () => {
+    const [linha] = await db
+      .insert(assinaturas)
+      .values({ negocioId: dados.negocioId, ...valores })
+      .onConflictDoUpdate({ target: assinaturas.negocioId, set: valores })
+      .returning()
+    return linha
+  })
+}
+
+/** Cancela no Asaas (apaga as cobranças em aberto) e marca como cancelada. */
+export async function cancelar(negocioId: string): Promise<void> {
+  const atual = await assinaturaDoNegocio(negocioId)
+  if (!atual || atual.situacao === 'cancelada') return
+  if (atual.asaasAssinaturaId) await cancelarAssinatura(atual.asaasAssinaturaId)
+  await comoOperacaoGeral(() =>
+    db
+      .update(assinaturas)
+      .set({ situacao: 'cancelada', linkPagamento: null, atualizadoEm: new Date() })
+      .where(eq(assinaturas.negocioId, negocioId))
+  )
+}
+
+// ─── Avisos do Asaas ──────────────────────────────────────────
+
+export interface EventoAsaas {
+  id?: unknown
+  event?: unknown
+  payment?: {
+    id?: string
+    subscription?: string | null
+    status?: string
+    dueDate?: string
+    invoiceUrl?: string
+  }
+  subscription?: { id?: string }
+}
+
+const DATA = /^\d{4}-\d{2}-\d{2}$/
+
+/**
+ * Aplica um aviso do Asaas à assinatura correspondente. Devolve o que foi feito
+ * (para o registro). Avisos repetidos (mesmo id) são ignorados.
+ */
+export async function tratarEventoAsaas(evento: EventoAsaas): Promise<string> {
+  if (typeof evento.id !== 'string' || typeof evento.event !== 'string') return 'aviso sem id'
+  const tipo = evento.event
+  const pagamento = evento.payment
+  const assinaturaId = pagamento?.subscription ?? evento.subscription?.id ?? null
+  if (!assinaturaId) return 'não é de assinatura'
+
+  return comoOperacaoGeral(() =>
+    db.transaction(async (tx) => {
+      const novo = await tx
+        .insert(eventosAsaas)
+        .values({ id: evento.id as string, evento: tipo })
+        .onConflictDoNothing()
+        .returning({ id: eventosAsaas.id })
+      if (novo.length === 0) return 'já tratado'
+
+      const [atual] = await tx
+        .select()
+        .from(assinaturas)
+        .where(eq(assinaturas.asaasAssinaturaId, assinaturaId))
+        .limit(1)
+        .for('update')
+      if (!atual) return 'assinatura desconhecida'
+
+      const vencimento = pagamento?.dueDate && DATA.test(pagamento.dueDate) ? pagamento.dueDate : null
+      const link = pagamento?.invoiceUrl?.startsWith('https://') ? pagamento.invoiceUrl : null
+      const agora = new Date()
+      const mudar = (valores: Partial<typeof assinaturas.$inferInsert>) =>
+        tx
+          .update(assinaturas)
+          .set({ ...valores, atualizadoEm: agora })
+          .where(eq(assinaturas.negocioId, atual.negocioId))
+
+      if (atual.situacao === 'cancelada' && !tipo.startsWith('SUBSCRIPTION_')) return 'assinatura cancelada'
+
+      switch (tipo) {
+        case 'PAYMENT_CREATED':
+        case 'PAYMENT_UPDATED':
+          if (pagamento?.status === 'PENDING' || pagamento?.status === 'OVERDUE') {
+            await mudar({ linkPagamento: link, proximoVencimento: vencimento ?? atual.proximoVencimento })
+          }
+          return 'cobrança em aberto'
+        case 'PAYMENT_CONFIRMED':
+        case 'PAYMENT_RECEIVED': {
+          const ate = vencimento ? maisUmMes(vencimento) : atual.pagoAte
+          const pagoAte = ate && atual.pagoAte && atual.pagoAte > ate ? atual.pagoAte : ate
+          await mudar({ situacao: 'ativa', pagoAte, proximoVencimento: pagoAte, linkPagamento: null })
+          return 'pagamento recebido'
+        }
+        case 'PAYMENT_OVERDUE':
+          await mudar({ situacao: 'atrasada', linkPagamento: link ?? atual.linkPagamento })
+          return 'cobrança vencida'
+        case 'PAYMENT_REFUNDED':
+        case 'PAYMENT_CHARGEBACK_REQUESTED':
+          await mudar({ situacao: 'atrasada' })
+          return 'pagamento devolvido'
+        case 'SUBSCRIPTION_DELETED':
+        case 'SUBSCRIPTION_INACTIVATED':
+          await mudar({ situacao: 'cancelada', linkPagamento: null })
+          return 'assinatura cancelada'
+        default:
+          return 'aviso sem efeito'
+      }
+    })
+  )
+}
