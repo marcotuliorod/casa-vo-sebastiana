@@ -37,7 +37,7 @@ function SubmitButton({ label }: { label?: string }) {
   )
 }
 
-// `base` é o endereço do negócio aberto no painel (o da Casa, ou calmarca.com/<nome>):
+// `base` é o endereço do negócio aberto no painel (o da Casa ou calmarca.com/<nome>):
 // sem ele, o link levaria ao portal do negócio padrão, e não ao deste negócio.
 function CopiarLink({ token, base }: { token: string; base: string }) {
   const handleCopy = () => {

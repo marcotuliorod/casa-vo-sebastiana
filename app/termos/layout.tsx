@@ -16,7 +16,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default function TermosLayout({ children }: { children: React.ReactNode }) {
-  // No endereço próprio da Calmarca a página dela é a raiz; num endereço só, /calmarca
+  // No endereço próprio da Calmarca, a página dela é a raiz; quando há um endereço só (sem domínio próprio), é /calmarca
   const inicio = dominiosConfigurados() ? '/' : '/calmarca'
   return (
     <div className="min-h-screen bg-[#F7F4EE] text-[#1E3833]">
