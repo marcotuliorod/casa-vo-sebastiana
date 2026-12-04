@@ -34,7 +34,7 @@ const schemaListaEspera = z.object({
 /** O que a pessoa digitou volta junto com o erro, para o formulário não chegar vazio. */
 export type ValoresListaEspera = Partial<Record<'nome' | 'email' | 'whatsapp' | 'atividade' | 'cidade' | 'formato', string>>
 
-export type EstadoListaEspera = { erro: string; valores: ValoresListaEspera } | { ok: true; nome: string } | null
+export type EstadoListaEspera = { erro: string; valores: ValoresListaEspera; recarregar?: boolean } | { ok: true; nome: string } | null
 
 function texto(formData: FormData, campo: string): string {
   const v = formData.get(campo)
