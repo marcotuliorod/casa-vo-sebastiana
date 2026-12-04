@@ -23,6 +23,7 @@ import { normalizarTelefone, validarTelefone } from '@/lib/utils/phone'
 import { dataLimiteAgendamento, ehDataPassada, hojeBr, horaAgoraBr } from '@/lib/utils/date'
 import { enviarEmailComFila } from '@/lib/email/envio'
 import { listaDeEmails } from '@/lib/email/cliente'
+import { emailsDeAviso } from '@/lib/negocio/avisos'
 import { LIMITES, MENSAGEM_LIMITE, MENSAGEM_LIMITE_EMAIL, consumirLimite, ipDaRequisicao } from '@/lib/rate-limit'
 import { MENSAGEM_ISCA, campoIscaPreenchido } from '@/lib/isca'
 import { getInfoCasa } from '@/lib/queries/casa'
@@ -215,7 +216,7 @@ export async function criarAgendamento(
   // 4. Avisar a Casa (US-17). Sem log: logs_email é o histórico do consulente.
   await enviarEmailComFila({
     agendamentoId: agendamento.id,
-    para: listaDeEmails(process.env.ADMIN_EMAIL_NOTIFICACOES),
+    para: await emailsDeAviso(),
     email: emailNovoAgendamentoAdmin({
       nomeCliente: nome,
       telefoneCliente: telefoneNormalizado,
@@ -356,7 +357,7 @@ export async function inscreverEmEvento(
   // 7. Avisar a Casa
   await enviarEmailComFila({
     agendamentoId: agendamento.id,
-    para: listaDeEmails(process.env.ADMIN_EMAIL_NOTIFICACOES),
+    para: await emailsDeAviso(),
     email: emailNovoAgendamentoAdmin({
       nomeCliente: nome,
       telefoneCliente: telefoneNormalizado,
@@ -425,7 +426,7 @@ export async function cancelarAgendamento(token: string): Promise<{ erro?: strin
     // Sem agendamentoId: o cron descarta itens de agendamento cancelado (motivoDescarte),
     // e este aviso é justamente sobre o cancelamento.
     agendamentoId: null,
-    para: listaDeEmails(process.env.ADMIN_EMAIL_NOTIFICACOES),
+    para: await emailsDeAviso(),
     email: emailCancelamentoAdmin({
       nomeCliente: agendamento.cliente.nome,
       telefoneCliente: agendamento.cliente.telefone,

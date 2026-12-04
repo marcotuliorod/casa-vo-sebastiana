@@ -5,7 +5,7 @@ import { CasaForm } from './CasaForm'
 import { TesteEmailContato } from './TesteEmailContato'
 
 export const metadata = {
-  title: 'Informações da Casa',
+  title: 'Informações do negócio',
 }
 
 export default async function CasaPage() {
@@ -14,7 +14,7 @@ export default async function CasaPage() {
   return (
     <div className="space-y-5 max-w-2xl">
       <div>
-        <h1 className="text-2xl font-serif font-bold text-gray-900">Informações da Casa</h1>
+        <h1 className="text-2xl font-serif font-bold text-gray-900">Informações do negócio</h1>
         <p className="text-sm text-gray-500 mt-1">
           Aparecem na página inicial, na página do agendamento e nos e-mails aos consulentes.
           Campos em branco não aparecem.

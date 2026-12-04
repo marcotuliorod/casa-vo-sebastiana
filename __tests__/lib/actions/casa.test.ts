@@ -1,6 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 
+// Cadastro de donos de negócio: ninguém cadastrado (só a allowlist da plataforma)
+vi.mock('@/lib/negocio/membros', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/negocio/membros')>()),
+  negociosDoMembro: vi.fn(async () => []),
+  todosOsNegocios: vi.fn(async () => []),
+  emailsDosDonos: vi.fn(async () => []),
+}))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 const onConflictDoUpdate = vi.fn()
 const values = vi.fn(() => ({ onConflictDoUpdate }))

@@ -97,6 +97,28 @@ export const negocios = pgTable(
   (t) => [check("negocios_genero_valido", sql`${t.genero} in ('f', 'm', 'n')`)],
 );
 
+// Quem administra cada negócio (entrada por convite: a plataforma cadastra o e-mail).
+// Sem negocio_id na barreira do banco: é lida no login, antes de haver negócio atual.
+export const membrosNegocio = pgTable(
+  'membros_negocio',
+  {
+    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    negocioId: uuid('negocio_id')
+      .notNull()
+      .references(() => negocios.id, { onDelete: 'cascade' }),
+    /** Sempre em minúsculas */
+    email: text('email').notNull(),
+    papel: text('papel').notNull().default('dono'),
+    criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('membros_negocio_unico').on(t.negocioId, t.email),
+    index('membros_negocio_email_idx').on(t.email),
+    check('membros_negocio_papel_valido', sql`${t.papel} in ('dono')`),
+    check('membros_negocio_email_minusculo', sql`${t.email} = lower(${t.email})`),
+  ]
+)
+
 const colunaNegocio = () =>
   uuid("negocio_id")
     .notNull()

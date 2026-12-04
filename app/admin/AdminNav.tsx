@@ -12,6 +12,7 @@ import {
   Sparkles,
   MessageSquare,
   Home,
+  Building2,
   LogOut,
 } from 'lucide-react'
 import { signOut } from 'next-auth/react'
@@ -25,10 +26,12 @@ const navItems = [
   { href: '/admin/consulentes', label: 'Consulentes', icone: Users, exact: false },
   { href: '/admin/mediuns', label: 'Médiuns', icone: Sparkles, exact: false },
   { href: '/admin/recados', label: 'Mural de Recados', icone: MessageSquare, exact: false },
-  { href: '/admin/casa', label: 'Informações da Casa', icone: Home, exact: false },
+  { href: '/admin/casa', label: 'Informações do negócio', icone: Home, exact: false },
 ]
 
-export function AdminNav() {
+const itemNegocios = { href: '/admin/negocios', label: 'Negócios', icone: Building2, exact: false }
+
+export function AdminNav({ plataforma = false }: { plataforma?: boolean }) {
   const pathname = usePathname()
   const router = useRouter()
 
@@ -40,7 +43,7 @@ export function AdminNav() {
   return (
     <nav className="flex-1 flex flex-col p-3">
       <ul className="space-y-1 flex-1">
-        {navItems.map((item) => {
+        {(plataforma ? [...navItems, itemNegocios] : navItems).map((item) => {
           const ativo = item.exact
             ? pathname === item.href
             : pathname.startsWith(item.href)

@@ -1,12 +1,20 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+// Cadastro de donos de negócio: ninguém cadastrado (só a allowlist da plataforma)
+vi.mock('@/lib/negocio/membros', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/negocio/membros')>()),
+  negociosDoMembro: vi.fn(async () => []),
+  todosOsNegocios: vi.fn(async () => []),
+  emailsDosDonos: vi.fn(async () => []),
+}))
 vi.mock('@/lib/auth/config', () => ({
   auth: vi.fn(),
 }))
 
 import { auth } from '@/lib/auth/config'
 import { emailAutorizado } from '@/lib/auth/emails'
-import { getAdminUser, verificarAdmin } from '@/lib/auth/admin'
+import { getAdminUser, getUsuarioPlataforma, verificarAdmin } from '@/lib/auth/admin'
+import { negociosDoMembro } from '@/lib/negocio/membros'
 
 const mockAuth = auth as ReturnType<typeof vi.fn>
 
@@ -82,8 +90,25 @@ describe('getAdminUser / verificarAdmin', () => {
     process.env.ADMIN_EMAILS = 'admin@test.com'
     const user = { email: 'admin@test.com', id: 'uid-1' }
     mockAuth.mockResolvedValue(mkSession(user))
-    expect(await getAdminUser()).toEqual(user)
+    expect(await getAdminUser()).toEqual({ ...user, plataforma: true })
     expect(await verificarAdmin()).toBeNull()
+  })
+
+  it('aceita quem administra um negócio, sem ser da plataforma', async () => {
+    process.env.ADMIN_EMAILS = 'admin@test.com'
+    vi.mocked(negociosDoMembro).mockResolvedValueOnce([
+      { id: '22222222-2222-4222-8222-222222222222', nome: 'Estúdio', slug: 'estudio', ativo: true },
+    ])
+    mockAuth.mockResolvedValue(mkSession({ email: 'Dona@Test.com', id: 'uid-2' }))
+    expect(await getAdminUser()).toEqual({ email: 'Dona@Test.com', id: 'uid-2', plataforma: false })
+    expect(await getUsuarioPlataforma()).toBeNull()
+  })
+
+  it('recusa quem perdeu o acesso ao negócio, mesmo com sessão válida', async () => {
+    process.env.ADMIN_EMAILS = 'admin@test.com'
+    mockAuth.mockResolvedValue(mkSession({ email: 'ex-dona@test.com', id: 'uid-3' }))
+    expect(await getAdminUser()).toBeNull()
+    expect(await verificarAdmin()).toBe('Não autorizado.')
   })
 
   it('recusa usuário autenticado quando nenhuma lista está configurada', async () => {

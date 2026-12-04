@@ -3,6 +3,13 @@ import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 
 // ─── Mocks globais ─────────────────────────────────────────────────────────────
 
+// Cadastro de donos de negócio: ninguém cadastrado (só a allowlist da plataforma)
+vi.mock('@/lib/negocio/membros', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/negocio/membros')>()),
+  negociosDoMembro: vi.fn(async () => []),
+  todosOsNegocios: vi.fn(async () => []),
+  emailsDosDonos: vi.fn(async () => []),
+}))
 vi.mock('@/lib/queries/casa', async (importOriginal) => {
   const real = await importOriginal<typeof import('@/lib/queries/casa')>()
   return { ...real, getInfoCasa: vi.fn(async () => real.INFO_CASA_VAZIA) }

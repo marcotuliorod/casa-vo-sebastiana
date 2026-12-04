@@ -78,6 +78,13 @@
       "when": 1796341883738,
       "tag": "0010_identidade_negocio",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796345006320,
+      "tag": "0011_membros_negocio",
+      "breakpoints": true
     }
   ]
 }

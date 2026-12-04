@@ -32,7 +32,7 @@ describe('AvisoPrivacidade', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'falta preencher o e-mail de contato e o responsável pelos dados'
     )
-    expect(screen.getByRole('link', { name: /Informações da Casa/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Informações do negócio/ })).toHaveAttribute(
       'href',
       '/admin/casa#email_contato'
     )
