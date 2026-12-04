@@ -106,6 +106,43 @@ export const negocios = pgTable(
   (t) => [check("negocios_genero_valido", sql`${t.genero} in ('f', 'm', 'n')`)],
 );
 
+// Assinatura do sistema de cada negócio, cobrada pelo Asaas (lib/cobranca).
+// Fora da barreira por negócio: é lida pela plataforma e pelo aviso do Asaas,
+// que chega sem negócio atual.
+export const assinaturas = pgTable(
+  'assinaturas',
+  {
+    negocioId: uuid('negocio_id')
+      .primaryKey()
+      .references(() => negocios.id, { onDelete: 'cascade' }),
+    /** solo, espaco ou fundador (lib/cobranca/planos.ts) */
+    plano: text('plano').notNull(),
+    valorCentavos: integer('valor_centavos').notNull(),
+    /** aguardando (sem pagamento ainda), ativa, atrasada ou cancelada */
+    situacao: text('situacao').notNull().default('aguardando'),
+    asaasClienteId: text('asaas_cliente_id'),
+    asaasAssinaturaId: text('asaas_assinatura_id').unique('assinaturas_asaas_assinatura_unica'),
+    /** Página de pagamento da cobrança em aberto (Pix, cartão ou boleto, à escolha de quem paga) */
+    linkPagamento: text('link_pagamento'),
+    proximoVencimento: date('proximo_vencimento'),
+    /** Até quando está pago (vencimento da última cobrança paga + 1 mês) */
+    pagoAte: date('pago_ate'),
+    criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
+    atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('assinaturas_plano_valido', sql`${t.plano} in ('solo', 'espaco', 'fundador')`),
+    check('assinaturas_situacao_valida', sql`${t.situacao} in ('aguardando', 'ativa', 'atrasada', 'cancelada')`),
+  ]
+)
+
+// Avisos do Asaas já tratados (o Asaas pode mandar o mesmo aviso mais de uma vez).
+export const eventosAsaas = pgTable('eventos_asaas', {
+  id: text('id').primaryKey(),
+  evento: text('evento').notNull(),
+  recebidoEm: timestamp('recebido_em', { withTimezone: true }).notNull().defaultNow(),
+})
+
 // Quem administra cada negócio (entrada por convite: a plataforma cadastra o e-mail).
 // Sem negocio_id na barreira do banco: é lida no login, antes de haver negócio atual.
 export const membrosNegocio = pgTable(

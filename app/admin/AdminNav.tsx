@@ -13,6 +13,7 @@ import {
   MessageSquare,
   Home,
   Building2,
+  CreditCard,
   LogOut,
 } from 'lucide-react'
 import { signOut } from 'next-auth/react'
@@ -29,6 +30,7 @@ const navItems = [
   { href: '/admin/mediuns', label: 'profissionais', icone: Sparkles, exact: false },
   { href: '/admin/recados', label: 'Mural de Recados', icone: MessageSquare, exact: false },
   { href: '/admin/casa', label: 'Informações do negócio', icone: Home, exact: false },
+  { href: '/admin/assinatura', label: 'Assinatura', icone: CreditCard, exact: false },
 ]
 
 const itemNegocios = { href: '/admin/negocios', label: 'Negócios', icone: Building2, exact: false }

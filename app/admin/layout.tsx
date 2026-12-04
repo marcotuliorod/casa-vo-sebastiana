@@ -104,6 +104,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             >
               Informações
             </Link>
+            <Link
+              href="/admin/assinatura"
+              className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
+            >
+              Assinatura
+            </Link>
             {user.plataforma ? (
               <Link
                 href="/admin/negocios"

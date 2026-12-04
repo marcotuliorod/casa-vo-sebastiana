@@ -1,0 +1,102 @@
+export const dynamic = 'force-dynamic'
+
+import { negocioAtual } from '@/lib/negocio/atual'
+import { negocioPadraoId } from '@/lib/negocio/contexto'
+import { assinaturaDoNegocio } from '@/lib/cobranca/assinatura'
+import { cobrancaConfigurada, cobrancaDeTeste } from '@/lib/cobranca/asaas'
+import { PLANOS, reais, type Plano } from '@/lib/cobranca/planos'
+import { formatarData } from '@/lib/utils/date'
+import { AdminCard, AdminCardBody } from '@/components/admin/AdminCard'
+import { Badge } from '@/components/ui/badge'
+import { CancelarAssinatura, FormContratar } from './FormsAssinatura'
+
+export const metadata = {
+  title: 'Assinatura',
+}
+
+const SITUACAO: Record<string, { texto: string; variante: 'success' | 'warning' | 'destructive' | 'secondary' }> = {
+  aguardando: { texto: 'Aguardando o primeiro pagamento', variante: 'warning' },
+  ativa: { texto: 'Em dia', variante: 'success' },
+  atrasada: { texto: 'Pagamento atrasado', variante: 'destructive' },
+  cancelada: { texto: 'Cancelada', variante: 'secondary' },
+}
+
+export default async function AssinaturaPage() {
+  const negocioId = await negocioAtual()
+  const principal = negocioId === negocioPadraoId()
+  const assinatura = principal ? null : await assinaturaDoNegocio(negocioId)
+  const vigente = assinatura && assinatura.situacao !== 'cancelada' ? assinatura : null
+  const situacao = vigente ? SITUACAO[vigente.situacao] : null
+
+  return (
+    <div className="space-y-5 max-w-2xl">
+      <div>
+        <h1 className="text-2xl font-serif font-bold text-gray-900">Assinatura</h1>
+        <p className="text-sm text-gray-500 mt-1">
+          Mensalidade do sistema de agendamento, paga por Pix, cartão ou boleto.
+        </p>
+      </div>
+
+      {cobrancaDeTeste() && cobrancaConfigurada() ? (
+        <p className="text-sm rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-yellow-800">
+          Modo de teste: as cobranças são de mentira e nenhum valor é cobrado de verdade.
+        </p>
+      ) : null}
+
+      {principal ? (
+        <AdminCard>
+          <AdminCardBody>
+            <p className="text-sm text-gray-600">Este é o negócio principal do site e não paga assinatura.</p>
+          </AdminCardBody>
+        </AdminCard>
+      ) : !cobrancaConfigurada() ? (
+        <AdminCard>
+          <AdminCardBody>
+            <p className="text-sm text-gray-600">A cobrança ainda não está ligada. Por enquanto, nada a pagar.</p>
+          </AdminCardBody>
+        </AdminCard>
+      ) : vigente && situacao ? (
+        <AdminCard>
+          <AdminCardBody className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-semibold text-gray-900">
+                Plano {PLANOS[vigente.plano as Plano]?.nome ?? vigente.plano} · {reais(vigente.valorCentavos)} por mês
+              </h2>
+              <Badge variant={situacao.variante}>{situacao.texto}</Badge>
+            </div>
+            {vigente.pagoAte ? (
+              <p className="text-sm text-gray-600">Pago até {formatarData(vigente.pagoAte)}.</p>
+            ) : null}
+            {vigente.proximoVencimento && vigente.situacao !== 'ativa' ? (
+              <p className="text-sm text-gray-600">Vencimento: {formatarData(vigente.proximoVencimento)}.</p>
+            ) : null}
+            {vigente.linkPagamento ? (
+              <a
+                href={vigente.linkPagamento}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-9 items-center rounded-md bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover"
+              >
+                Pagar agora
+              </a>
+            ) : vigente.situacao === 'aguardando' ? (
+              <p className="text-sm text-gray-500">
+                A cobrança está sendo gerada. Atualize a página em alguns instantes.
+              </p>
+            ) : null}
+            <CancelarAssinatura />
+          </AdminCardBody>
+        </AdminCard>
+      ) : (
+        <FormContratar
+          planos={Object.entries(PLANOS).map(([id, p]) => ({
+            id,
+            nome: p.nome,
+            descricao: p.descricao,
+            valor: reais(p.valorCentavos),
+          }))}
+        />
+      )}
+    </div>
+  )
+}

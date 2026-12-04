@@ -249,3 +249,22 @@ quantos havia).
 Na mesma tela dá para dar acesso a mais alguém, tirar acesso (vale na hora) e
 desligar um negócio (a página pública some e o dono não entra mais). Os avisos de
 novo agendamento e de cancelamento vão para os e-mails cadastrados no negócio.
+
+## Cobrança das assinaturas (Asaas)
+
+Os negócios convidados pagam a mensalidade pela tela **Assinatura** do painel. A cobrança é
+feita pelo Asaas, e quem paga escolhe Pix, cartão ou boleto. A Casa (negócio principal) não paga.
+
+Para ligar, preencha no `.env`:
+
+| Variável | De onde vem |
+|---|---|
+| `ASAAS_API_KEY` | Asaas → Integrações → Chaves de API |
+| `ASAAS_API_URL` | `https://api-sandbox.asaas.com` para testes (padrão) ou `https://api.asaas.com` para a conta real |
+| `ASAAS_WEBHOOK_TOKEN` | gerar com `openssl rand -hex 32` |
+
+No Asaas, em Integrações → Webhooks, crie um webhook com o endereço
+`<endereço do site>/api/webhooks/asaas`, o mesmo token em "Token de autenticação" e os eventos de
+cobrança e de assinatura. É por ele que o painel fica sabendo que a mensalidade foi paga ou venceu.
+Se o site ficar fora do ar, o Asaas tenta de novo por algumas horas e depois pausa a fila: reative
+em Integrações → Webhooks.
