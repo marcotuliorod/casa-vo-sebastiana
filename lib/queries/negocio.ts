@@ -1,5 +1,5 @@
 // Dados do negócio aberto no painel, como estão gravados (campos vazios ficam
-// vazios), para a tela de identidade em /admin/casa.
+// vazios), para a tela de identidade em /admin/negocio.
 
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'

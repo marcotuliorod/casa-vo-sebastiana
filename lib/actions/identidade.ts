@@ -1,6 +1,6 @@
 'use server'
 
-// Identidade do negócio aberto no painel (tela /admin/casa): nome, textos, termos
+// Identidade do negócio aberto no painel (tela /admin/negocio): nome, textos, termos
 // e logo. Cada dono só altera o próprio negócio: o id vem de negocioAtual(), que no
 // painel é o negócio conferido contra o acesso de quem entrou (lib/negocio/painel.ts).
 

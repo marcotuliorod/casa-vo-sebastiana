@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Tela de identidade do negócio (/admin/casa) contra Postgres real: o dono altera
+// Tela de identidade do negócio (/admin/negocio) contra Postgres real: o dono altera
 // nome, textos, termos e logo só do próprio negócio, e as páginas passam a usá-los.
 //
 // Requer DATABASE_URL apontando para um Postgres já migrado (`npm run db:migrate`).

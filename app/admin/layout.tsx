@@ -90,13 +90,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               Eventos
             </Link>
             <Link
-              href="/admin/consulentes"
+              href="/admin/clientes"
               className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
             >
               {maiuscula(identidade.termos.clientes)}
             </Link>
             <Link
-              href="/admin/mediuns"
+              href="/admin/profissionais"
               className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
             >
               {maiuscula(identidade.termos.profissionais)}
@@ -108,7 +108,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               Mural
             </Link>
             <Link
-              href="/admin/casa"
+              href="/admin/negocio"
               className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
             >
               Informações

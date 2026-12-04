@@ -12,7 +12,7 @@ describe('robots.txt', () => {
   it('não bloqueia páginas com noindex (o buscador precisa ler o noindex)', () => {
     const r = robots()
     const regra = Array.isArray(r.rules) ? r.rules[0] : r.rules
-    for (const caminho of ['/agendamento', '/historico', '/mediuns']) {
+    for (const caminho of ['/agendamento', '/historico', '/portal']) {
       expect(regra.disallow).not.toContain(caminho)
     }
   })

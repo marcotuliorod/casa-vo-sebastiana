@@ -1,5 +1,5 @@
 // Webhook do Resend (evento email.received): repassa o que chega no e-mail de contato
-// da Casa para o "e-mail para repasse" do painel (/admin/casa). Ver lib/email/repasse.ts
+// da Casa para o "e-mail para repasse" do painel (/admin/negocio). Ver lib/email/repasse.ts
 // e docs/operacao.md ("E-mail de contato").
 
 import { NextRequest, NextResponse } from 'next/server'

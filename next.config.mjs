@@ -21,6 +21,17 @@ const nextConfig = {
   // Bundle mínimo para a imagem Docker (self-hosted, sem Vercel)
   output: 'standalone',
   poweredByHeader: false,
+  // Endereços antigos, com o vocabulário da Casa, continuam funcionando: links do
+  // portal já enviados por e-mail e favoritos do painel. Permanentes (308).
+  async redirects() {
+    return [
+      { source: '/admin/casa', destination: '/admin/negocio', permanent: true },
+      { source: '/admin/mediuns', destination: '/admin/profissionais', permanent: true },
+      { source: '/admin/consulentes', destination: '/admin/clientes', permanent: true },
+      { source: '/mediuns/:token', destination: '/portal/:token', permanent: true },
+      { source: '/:slug/mediuns/:token', destination: '/:slug/portal/:token', permanent: true },
+    ]
+  },
   async headers() {
     return [
       {

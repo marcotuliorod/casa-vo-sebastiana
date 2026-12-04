@@ -27,10 +27,10 @@ const navItems = [
   { href: '/admin/agendamentos', label: 'Agendamentos', icone: Calendar, exact: false },
   { href: '/admin/disponibilidade', label: 'Disponibilidade', icone: Clock, exact: false },
   { href: '/admin/eventos', label: 'Eventos', icone: CalendarRange, exact: false },
-  { href: '/admin/consulentes', label: 'clientes', icone: Users, exact: false },
-  { href: '/admin/mediuns', label: 'profissionais', icone: Sparkles, exact: false },
+  { href: '/admin/clientes', label: 'clientes', icone: Users, exact: false },
+  { href: '/admin/profissionais', label: 'profissionais', icone: Sparkles, exact: false },
   { href: '/admin/recados', label: 'Mural de Recados', icone: MessageSquare, exact: false },
-  { href: '/admin/casa', label: 'Informações do negócio', icone: Home, exact: false },
+  { href: '/admin/negocio', label: 'Informações do negócio', icone: Home, exact: false },
   { href: '/admin/exportar', label: 'Exportar dados', icone: Download, exact: false },
   { href: '/admin/assinatura', label: 'Assinatura', icone: CreditCard, exact: false },
 ]

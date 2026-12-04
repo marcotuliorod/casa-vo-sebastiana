@@ -34,13 +34,13 @@ describe('AvisoPrivacidade', () => {
     )
     expect(screen.getByRole('link', { name: /Informações do negócio/ })).toHaveAttribute(
       'href',
-      '/admin/casa#email_contato'
+      '/admin/negocio#email_contato'
     )
   })
 
   it('só o responsável faltando: link direto para o campo', () => {
     render(<AvisoPrivacidade info={{ ...completa, responsavelDados: null }} />)
     expect(screen.getByRole('alert')).toHaveTextContent('falta preencher o responsável pelos dados.')
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/admin/casa#responsavel_dados')
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/admin/negocio#responsavel_dados')
   })
 })

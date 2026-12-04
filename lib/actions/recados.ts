@@ -20,7 +20,7 @@ export type EstadoFormRecado = { erro?: string; campo?: string; ok?: boolean } |
 
 function revalidar() {
   revalidatePath('/admin/recados')
-  revalidatePath('/mediuns/[token]', 'layout')
+  revalidatePath('/portal/[token]', 'layout')
 }
 
 export async function criarRecado(
