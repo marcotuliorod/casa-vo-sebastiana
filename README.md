@@ -1,6 +1,30 @@
-# 🕯️ Casa de Vó Sebastiana — Sistema de Agendamento
+# Calmarca — Agenda online para quem cuida
 
-Sistema web completo de agendamento espiritual para o terreiro **Casa de Vó Sebastiana** (umbanda). Inclui fluxo público de agendamento em 3 passos, painel administrativo protegido e notificações automáticas por e-mail.
+Sistema de agendamento online para vários negócios (SaaS), com foco em terapeutas e espaços de
+bem-estar. Cada negócio tem o próprio endereço (`agenda.mtrm.tech/<nome-do-negocio>`), a própria
+identidade (nome, logo, cor, ícone, textos e como chama quem atende e quem é atendido), painel
+próprio e dados separados no banco. Inclui fluxo público de agendamento em 3 passos, eventos com
+vagas, portal de quem atende, painel administrativo e e-mails automáticos.
+
+A **Casa de Vó Sebastiana** é o negócio nº 1: a identidade dela (logo, Azul Sereno, "médium" e
+"consulente", textos) é só dado dela no banco, e as imagens ficam em
+`public/negocios/casa-vo-sebastiana/` (material de marca original em `docs/marcas/casa-vo-sebastiana/`).
+O endereço raiz, sem nome de negócio, abre o negócio padrão (`NEGOCIO_PADRAO_ID`, hoje a Casa).
+
+---
+
+### Marca: o que é da Calmarca e o que é de cada negócio
+
+| Da Calmarca (igual para todos) | De cada negócio (painel › Informações do negócio) |
+| --- | --- |
+| Verde #2F5D55 e tons (`COR_CALMARCA`, `app/globals.css`) | Cor principal (os tons saem dela, com conferência de contraste) |
+| Ícone provisório (`public/icones`) | Ícone próprio, ou gerado do logo (`/api/icone/<id>`) |
+| Fontes Inter e Playfair Display | Logo, imagem de compartilhamento (ou a gerada em `/api/compartilhar/<id>`) |
+| Login, e-mail do link de acesso, menu do painel | Nome, forma curta, artigo, apresentação, segmento, título da aba |
+| Endereço que não existe, erro geral, alertas do servidor | Termos de quem atende e de quem é atendido, despedidas dos e-mails |
+
+Código: `lib/negocio/cores.ts`, `lib/negocio/calmarca.ts` e `lib/negocio/identidade.ts`. O código
+não conhece a Casa: nada de nome, cor ou imagem dela fica fixo fora do banco.
 
 ---
 
@@ -12,7 +36,7 @@ Sistema web completo de agendamento espiritual para o terreiro **Casa de Vó Seb
 | Estilo | Tailwind CSS + shadcn/ui (Radix UI) |
 | Banco de dados | Postgres 17 self-hosted (Docker) + Drizzle ORM |
 | Autenticação | Auth.js (NextAuth v5) — Magic Link via Resend |
-| E-mails | Resend (login, confirmações, lembretes, cancelamentos e avisos à Casa/médiuns) |
+| E-mails | Resend (login, confirmações, lembretes, cancelamentos e avisos ao negócio e a quem atende) |
 | Deploy | Docker Compose self-hosted (app + Postgres + cron + backup), atrás do Traefik em produção (Caddy opcional para servidor dedicado) |
 | Datas | date-fns + date-fns-tz (America/Sao_Paulo) |
 | Calendário | react-day-picker |
@@ -29,33 +53,33 @@ Sistema web completo de agendamento espiritual para o terreiro **Casa de Vó Seb
   1. Escolher data — calendário interativo (dias com horários ativos na grade, até 60 dias)
   2. Escolher horário — grid de slots de 30 min disponíveis
   3. Preencher dados — nome, telefone, e-mail (obrigatório — é o canal de contato), observações e a
-     **autorização de uso dos dados** (obrigatória; o pedido revela busca por atendimento espiritual,
-     dado sensível pela LGPD — a data fica em `clientes.consentimento_em`)
+     **autorização de uso dos dados** (obrigatória; quando o negócio indica que o pedido revela dado sensível
+     pela LGPD, como saúde ou religião — a data fica em `clientes.consentimento_em`)
 - **Página do agendamento** acessível por link público via token (sem login), com endereço, mapa,
-  orientações e contato da Casa (tela "Informações da Casa")
+  orientações e contato do negócio (tela "Informações do negócio")
 - **Auto-cancelamento** via link público
-- **Privacidade** (`/privacidade`) — base legal, o que é coletado, para quê, quem tem acesso, por quanto tempo e como pedir acesso, correção ou exclusão (LGPD). Responsável e contato vêm da tela "Informações da Casa" (o `EMAIL_REPLY_TO` é a reserva)
-- **Meus Agendamentos** (`/historico`) — o consulente informa o e-mail e recebe um link de acesso válido por 1 hora (ver "Histórico do consulente")
+- **Privacidade** (`/privacidade`) — base legal, o que é coletado, para quê, quem tem acesso, por quanto tempo e como pedir acesso, correção ou exclusão (LGPD). Responsável e contato vêm da tela "Informações do negócio" (o `EMAIL_REPLY_TO` é a reserva)
+- **Meus Agendamentos** (`/historico`) — o cliente informa o e-mail e recebe um link de acesso válido por 1 hora (ver "Histórico do cliente")
 
 ### Painel Admin (protegido por login)
-- Dashboard com estatísticas (hoje, semana, mês, total de consulentes)
+- Dashboard com estatísticas (hoje, semana, mês, total de clientes)
 - Lista de agendamentos com filtros (data, status, busca por nome/telefone)
 - Gerenciamento de disponibilidade:
   - Ativar/desativar slots da grade semanal
   - Bloquear datas ou horários específicos
-- Confirmar (avisa o consulente por e-mail), marcar como realizado ou "não compareceu", cancelar com motivo (vai no e-mail) e editar data/horário (recusa dia bloqueado e choque de horário; avisa o consulente)
-- **Informações da Casa** (`/admin/casa`) — endereço, link do mapa, contato, orientações, política de cancelamento e responsável pelos dados; aparecem no site e nos e-mails
-- Lista de consulentes (clientes) — excluir um consulente apaga também todo o histórico de agendamentos e os registros de e-mail (pedido de exclusão de dados, LGPD); só é bloqueado se houver agendamento pendente ou confirmado
+- Confirmar (avisa o cliente por e-mail), marcar como realizado ou "não compareceu", cancelar com motivo (vai no e-mail) e editar data/horário (recusa dia bloqueado e choque de horário; avisa o cliente)
+- **Informações do negócio** (`/admin/negocio`) — endereço, link do mapa, contato, orientações, política de cancelamento e responsável pelos dados; aparecem no site e nos e-mails
+- Lista de clientes (clientes) — excluir um cliente apaga também todo o histórico de agendamentos e os registros de e-mail (pedido de exclusão de dados, LGPD); só é bloqueado se houver agendamento pendente ou confirmado
 
 ### Comunicação por e-mail
-- **Pedido recebido** — ao criar um agendamento ou inscrição; diz que ainda falta a confirmação da Casa
-- **Confirmado** — quando a Casa confirma no painel
-- **Alteração** — quando a Casa muda a data ou o horário
+- **Pedido recebido** — ao criar um agendamento ou inscrição; diz que ainda falta a confirmação do negócio
+- **Confirmado** — quando o negócio confirma no painel
+- **Alteração** — quando o negócio muda a data ou o horário
 - **Lembrete** — na véspera (a partir das 09:00 BRT) para agendamentos confirmados; para eventos, `lembrete_horas` antes
-- **Cancelamento** — enviado ao consulente quando ele ou a Casa cancela (com o motivo, se a Casa informar)
-- Os e-mails ao consulente levam endereço, mapa, contato e orientações da tela "Informações da Casa"
-- **Avisos à Casa** — novos agendamentos, inscrições e cancelamentos para `ADMIN_EMAIL_NOTIFICACOES`
-- **Aviso ao médium** — quando o admin atribui um atendimento a um médium com e-mail cadastrado
+- **Cancelamento** — enviado ao cliente quando ele ou o negócio cancela (com o motivo, se o negócio informar)
+- Os e-mails ao cliente levam endereço, mapa, contato e orientações da tela "Informações do negócio"
+- **Avisos ao negócio** — novos agendamentos, inscrições e cancelamentos para `ADMIN_EMAIL_NOTIFICACOES`
+- **Aviso a quem atende** — quando o admin atribui um atendimento a um profissional com e-mail cadastrado
 - Falhas de envio vão para a fila `email_queue` e o cron reenvia (até 3 tentativas, validade de 48h)
 - Registros de e-mail (`logs_email` e fila resolvida) são apagados depois de 90 dias
 
@@ -103,10 +127,11 @@ DATABASE_URL=postgres://app:MESMA_SENHA_ACIMA@postgres:5432/casa_vo_sebastiana
 AUTH_SECRET=                    # gere com: npx auth secret
 AUTH_URL=http://localhost:3000  # URL pública do site
 RESEND_API_KEY=re_...
-AUTH_EMAIL_FROM=Casa de Vó Sebastiana <login@seudominio.com.br>
+AUTH_EMAIL_FROM=Calmarca <login@seudominio.com.br>
 
 # ─── E-mails do sistema ─────────────────────────────────────────
-EMAIL_FROM=Casa de Vó Sebastiana <contato@seudominio.com.br>   # vazio = usa AUTH_EMAIL_FROM
+EMAIL_FROM=Calmarca <contato@seudominio.com.br>   # o nome é trocado pelo do negócio em cada e-mail
+#   # vazio = usa AUTH_EMAIL_FROM
 EMAIL_REPLY_TO=                 # opcional
 ADMIN_EMAIL_NOTIFICACOES=       # quem recebe avisos de agendamentos/cancelamentos (vírgula)
 
@@ -179,12 +204,12 @@ Acesse: https://localhost (certificado local automático do Caddy)
 | `DOMAIN` | Sim em produção | Domínio público do site, usado pelo Traefik (`Host(${DOMAIN})`) ou pelo Caddy; `localhost` para testes locais |
 | `COMPOSE_FILE` | Em produção | `docker-compose.yml:docker-compose.traefik.yml` para publicar via Traefik (VPS atual); omitir para usar o Caddy |
 | `EMAIL_FROM` | Não | Remetente dos e-mails do sistema (domínio verificado no Resend). Vazio = usa `AUTH_EMAIL_FROM` |
-| `EMAIL_REPLY_TO` | Não | Endereço que recebe as respostas dos consulentes |
+| `EMAIL_REPLY_TO` | Não | Endereço que recebe as respostas dos clientes |
 | `CRON_SECRET` | Sim | Token para autenticar chamadas do cron (mínimo 32 caracteres) |
 | `ADMIN_EMAILS` | Não | Lista de e-mails autorizados no `/admin`, separados por vírgula. Vazio = só os e-mails de `ADMIN_EMAIL_NOTIFICACOES`; os dois vazios = ninguém entra |
 | `ADMIN_EMAIL_NOTIFICACOES` | Não | E-mails (separados por vírgula) que recebem avisos de novos agendamentos, inscrições e cancelamentos |
 | `NEXT_PUBLIC_BASE_URL` | Sim | URL base para os links nos e-mails |
-| `MAX_AGENDAMENTOS_MES` | Não | Máximo de agendamentos por consulente (telefone) no mês. Vazio = sem limite |
+| `MAX_AGENDAMENTOS_MES` | Não | Máximo de agendamentos por cliente (telefone) no mês. Vazio = sem limite |
 | `NEGOCIO_PADRAO_ID` | Não | Negócio atendido por este servidor (id da tabela `negocios`). Vazio = a Casa de Vó Sebastiana (negócio nº 1) |
 
 O app confere a configuração ao subir (`instrumentation.ts`): sem `DATABASE_URL` ou `AUTH_SECRET`
@@ -215,9 +240,9 @@ e os dados que já existiam passaram a ser dela.
   e toda gravação informa `negocioId: negocioDaConsulta()`. A coluna não tem valor padrão: esquecer o
   negócio numa gravação vira erro, em vez de gravar no negócio errado.
 - **Endereço de cada negócio:** `agenda.mtrm.tech/<slug>/...` abre as páginas públicas daquele
-  negócio (agendar, agendamento, histórico, médiuns, privacidade). O `proxy.ts` tira o slug do
+  negócio (agendar, agendamento, histórico, profissionais, privacidade). O `proxy.ts` tira o slug do
   caminho e o passa no cabeçalho `x-negocio-slug` (`lib/negocio/rotas.ts`); o que vier de fora
-  nesse cabeçalho é descartado. Sem slug vale o negócio padrão (`NEGOCIO_PADRAO_ID`, ou a Casa),
+  nesse cabeçalho é descartado. Sem slug vale o negócio padrão (`NEGOCIO_PADRAO_ID`, ou o negócio nº 1),
   então os endereços de hoje não mudam. Slug desconhecido ou negócio desativado dá 404. O painel
   (`/admin`) continua sendo só do negócio padrão.
 - **Negócio atual** (`negocioAtual()` em `lib/negocio/atual.ts`): o de um trecho `comNegocio()`
@@ -232,7 +257,7 @@ e os dados que já existiam passaram a ser dela.
   páginas mostram o nome. A Casa recebeu os textos que já estavam fixos no site.
 - **Cron:** passa por cada negócio ativo com `comNegocio(id, ...)`, usando os dados e as
   informações (endereço, contato) de cada um nos e-mails.
-- **Unicidades valem dentro do negócio:** telefone do consulente, grade de horários, bloqueios e a
+- **Unicidades valem dentro do negócio:** telefone do cliente, grade de horários, bloqueios e a
   trava contra dois agendamentos no mesmo horário. Dois negócios podem atender no mesmo horário.
 - **Segunda barreira no banco (RLS):** a migração 0009 liga o Row Level Security do Postgres nas
   tabelas com `negocio_id`. Toda consulta do sistema (`lib/db/isolamento.ts`) roda numa transação
@@ -298,7 +323,7 @@ Além das colunas listadas, todas as tabelas abaixo têm `negocio_id` (UUID, obr
 > **Constraint anti-double-booking:** exclusion constraint GIST impede agendamentos sobrepostos com status `pendente` ou `confirmado` (exceto agendamentos de evento, que têm capacidade > 1). Erro Postgres `23P01` é capturado (via `lib/db/errors.ts`) e exibe mensagem amigável ao usuário.
 
 #### `logs_email`
-Histórico dos e-mails enviados ao consulente (avisos à Casa e aos médiuns não entram).
+Histórico dos e-mails enviados ao cliente (avisos ao negócio e a quem atende não entram).
 
 | Coluna | Tipo | Descrição |
 |--------|------|-----------|
@@ -319,7 +344,7 @@ E-mails que falharam, reenviados pelo cron: `destinatarios` (vírgula), `assunto
 Diferente do Supabase, este Postgres não usa Row Level Security. Toda autorização é feita na camada de aplicação:
 - `proxy.ts` protege `/admin/*` (sessão Auth.js válida + `ADMIN_EMAILS`).
 - Cada Server Action de mutação em `lib/actions/*` chama `verificarAdmin()` (`lib/auth/admin.ts`) antes de tocar o banco.
-- Rotas públicas (agendamento, cancelamento, mural do médium via token) não exigem sessão — a validação é o token em si (`token_publico`/`token_acesso`), não uma policy de banco.
+- Rotas públicas (agendamento, cancelamento, portal de quem atende via token) não exigem sessão — a validação é o token em si (`token_publico`/`token_acesso`), não uma policy de banco.
 
 ---
 
@@ -337,19 +362,19 @@ Diferente do Supabase, este Postgres não usa Row Level Security. Toda autoriza�
 | `/agendar/eventos/[id]` | Server Component | Inscrição em um evento |
 | `/agendamento/[token]` | Server Component | Detalhe público (sem login) |
 | `/agendamento/[token]/cancelar` | Client Component | Confirmação de cancelamento |
-| `/historico` | Server Component | Histórico do consulente — pede o link por e-mail ou mostra os agendamentos se o acesso for válido |
+| `/historico` | Server Component | Histórico do cliente — pede o link por e-mail ou mostra os agendamentos se o acesso for válido |
 | `/privacidade` | Server Component | Política de privacidade (LGPD) |
 | `/historico/acesso` | Route Handler | Destino do link do e-mail: valida o token, grava o cookie e redireciona |
-| `/mediuns/[token]` | Server Component | Área do médium (assumir/liberar agendamentos, mural de recados) |
+| `/portal/[token]` | Server Component | Portal de quem atende (assumir/liberar agendamentos, mural de recados) |
 | `/auth/login` | Client Component | Login admin (magic link via Auth.js) |
 | `/api/auth/[...nextauth]` | API Route | Rotas nativas do Auth.js (signin, callback, session, csrf…) |
 | `/admin` | Server Component | Dashboard (protegido) |
 | `/admin/agendamentos` | Server Component | Lista com filtros |
 | `/admin/disponibilidade` | Server Component | Grade e bloqueios |
-| `/admin/consulentes` | Server Component | Lista de clientes |
-| `/admin/mediuns` | Server Component | Cadastro de médiuns |
+| `/admin/clientes` | Server Component | Lista de clientes |
+| `/admin/profissionais` | Server Component | Cadastro de profissionais |
 | `/admin/eventos` | Server Component | Cadastro/edição de eventos recorrentes |
-| `/admin/recados` | Server Component | Mural de recados para médiuns |
+| `/admin/recados` | Server Component | Mural de recados para profissionais |
 | `/api/cron/lembretes` | API Route | Disparado pelo container `cron`: lembretes (horário + evento) e retry da fila de e-mail |
 
 ### Estrutura de Arquivos
@@ -371,7 +396,7 @@ casa-vo-sebastiana/
 │   │   ├── page.tsx                  # Detalhe público
 │   │   └── cancelar/page.tsx         # Cancelar agendamento
 │   ├── historico/                    # Meus Agendamentos (acesso por link enviado ao e-mail)
-│   ├── mediuns/[token]/              # Área do médium: assumir/liberar + mural de recados
+│   ├── portal/[token]/               # Portal de quem atende: assumir/liberar + mural de recados
 │   ├── auth/
 │   │   └── login/page.tsx            # Magic link (Auth.js)
 │   ├── admin/
@@ -380,8 +405,8 @@ casa-vo-sebastiana/
 │   │   ├── page.tsx                  # Dashboard stats + calendário mensal
 │   │   ├── agendamentos/page.tsx     # Lista + filtros
 │   │   ├── disponibilidade/page.tsx  # Grade semanal + bloqueios
-│   │   ├── consulentes/page.tsx      # Lista de clientes
-│   │   ├── mediuns/page.tsx          # Cadastro de médiuns
+│   │   ├── clientes/page.tsx         # Lista de clientes
+│   │   ├── mediuns/page.tsx          # Cadastro de profissionais
 │   │   ├── eventos/page.tsx          # Cadastro/edição de eventos
 │   │   └── recados/page.tsx          # Mural de recados
 │   └── api/
@@ -419,7 +444,7 @@ casa-vo-sebastiana/
 │   │   └── fila.ts                   # regras puras da fila (descarte, retry, horário dos lembretes)
 │   ├── actions/
 │   │   ├── booking.ts                # criarAgendamento + inscreverEmEvento + cancelarAgendamento
-│   │   ├── admin.ts                  # CRUD de agendamentos/grade/médiuns/eventos/clientes
+│   │   ├── admin.ts                  # CRUD de agendamentos/grade/profissionais/eventos/clientes
 │   │   ├── mediuns.ts                # assumirAgendamento + liberarAgendamento (via token)
 │   │   └── recados.ts                # CRUD do mural de recados
 │   ├── queries/
@@ -427,7 +452,7 @@ casa-vo-sebastiana/
 │   │   ├── appointments.ts           # listarAgendamentos + getEstatisticas + …
 │   │   ├── calendario.ts             # Contagens por dia para o calendário do dashboard
 │   │   ├── eventos.ts                # Ocorrências e contagem de inscritos por evento
-│   │   ├── mediuns.ts                # Listagem de médiuns
+│   │   ├── mediuns.ts                # Listagem de profissionais
 │   │   └── recados.ts                # Listagem de recados ativos
 │   └── utils/
 │       ├── date.ts                   # Helpers date-fns-tz (America/Sao_Paulo)
@@ -475,28 +500,28 @@ O remetente (`EMAIL_FROM`, ou `AUTH_EMAIL_FROM`) precisa ser de um **domínio ve
 Resend: com `onboarding@resend.dev` o Resend só entrega para o e-mail do dono da conta.
 
 As actions usam `enviarEmailComFila()` (`lib/email/envio.ts`), que nunca lança:
-- envio ok → log `enviado` em `logs_email` (só e-mails ao consulente);
+- envio ok → log `enviado` em `logs_email` (só e-mails ao cliente);
 - Resend recusa (`sucesso: false`) → log `falhou` + item em `email_queue`;
 - envio lança (sem chave/remetente, rede) → item em `email_queue`;
-- consulente sem e-mail (cadastros antigos) → nada a enviar.
+- cliente sem e-mail (cadastros antigos) → nada a enviar.
 
 O cron reenvia a fila de hora em hora (até 3 tentativas) e descarta itens com mais de 48h ou de
 agendamentos cancelados/passados (exceto o próprio e-mail de cancelamento). O aviso de
-cancelamento à Casa é enfileirado sem `agendamento_id` para não ser descartado.
+cancelamento ao negócio é enfileirado sem `agendamento_id` para não ser descartado.
 
-### Histórico do consulente
+### Histórico do cliente
 
-`/historico` não abre só com um dado digitado: o consulente informa o e-mail e recebe um link
+`/historico` não abre só com um dado digitado: o cliente informa o e-mail e recebe um link
 (`lib/actions/historico.ts`). O link leva um token assinado com HMAC-SHA256 a partir do
 `AUTH_SECRET` (`lib/historico/token.ts`), que diz qual e-mail pode ser consultado e expira em 1 hora.
 Não há tabela: o token se valida sozinho.
 
 - A resposta da tela é a mesma exista ou não o e-mail, e o envio roda depois da resposta
-  (`after()`), para não revelar quem é consulente da Casa.
+  (`after()`), para não revelar quem é cliente do negócio.
 - `/historico/acesso` valida o token, grava-o num cookie httpOnly (`path=/historico`) e
   redireciona, tirando o token da barra de endereço. O botão "Sair" apaga o cookie.
 - A busca junta todos os cadastros com aquele e-mail, sem diferenciar maiúsculas.
-- Esse link não vai para a `email_queue`: ele expira rápido e o consulente pode pedir outro.
+- Esse link não vai para a `email_queue`: ele expira rápido e o cliente pode pedir outro.
 
 ### Limite de tentativas
 
@@ -555,7 +580,7 @@ Authorization: Bearer {CRON_SECRET}
 
 **Lógica:**
 1. Busca atendimentos (não eventos) com `status = 'confirmado'`, `data_agendada = amanhã`, `lembrete_enviado = false`
-2. Para cada agendamento: envia o lembrete por e-mail ao consulente (sem e-mail cadastrado → pula)
+2. Para cada agendamento: envia o lembrete por e-mail ao cliente (sem e-mail cadastrado → pula)
 3. Registra resultado em `logs_email`
 4. Marca `lembrete_enviado = true` (idempotente — não envia duplicatas)
 5. Retorna `{ processados, falhas }`
@@ -709,7 +734,7 @@ Acesse `/admin/disponibilidade` → seção "Bloquear Data" → selecione a data
 | Forms | `useActionState` + `useFormStatus` | React 19 (Next.js 16); substitui o antigo `useFormState` do React 18 |
 | Anti-double-booking | Exclusion constraint GIST | Garantia a nível de banco, não só na aplicação |
 | Token público | `encode(gen_random_bytes(24), 'hex')` | 48 chars hex = 192 bits de entropia, não adivinhável |
-| Telefone | E.164 normalizado | Chave única do consulente; links `wa.me` para contato manual |
+| Telefone | E.164 normalizado | Chave única do cliente; links `wa.me` para contato manual |
 | Timezone | `America/Sao_Paulo` via date-fns-tz | Evita bugs de horário de verão e UTC offset |
 | `useFormStatus` | Extraído em componente filho | Deve ser chamado dentro do form, não no componente que contém `<form>` |
 | RLS não recriada no Postgres novo | Autorização só na camada de aplicação | Todo acesso a dados já passava por um client privilegiado (equivalente ao `service_role`); RLS nunca foi o mecanismo real de enforcement — ver seção "Autorização" acima |

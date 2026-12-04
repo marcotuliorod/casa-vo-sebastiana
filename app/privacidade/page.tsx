@@ -9,7 +9,7 @@ import { RodapePublico } from '@/components/shared/RodapePublico'
 import { emailDeContato, getInfoCasa, linkWhatsApp } from '@/lib/queries/casa'
 import { DATA_TEXTOS_LGPD, RETENCAO_CADASTRO_ANOS, VERSAO_TEXTOS_LGPD } from '@/lib/consentimento'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
-import { referencias } from '@/lib/negocio/identidade'
+import { maiuscula, referencias } from '@/lib/negocio/identidade'
 
 export const metadata = {
   title: 'Privacidade',
@@ -35,6 +35,8 @@ export default async function PrivacidadePage() {
   const [infoCasa, identidade] = await Promise.all([getInfoCasa(), getIdentidade()])
   const r = referencias(identidade)
   const t = identidade.termos
+  // Quem decide sobre os dados (LGPD, art. 5º, VI) é o negócio; a Calmarca opera o sistema
+  const controlador = identidade.genero === 'f' ? 'a controladora' : 'o controlador'
   const contato = emailDeContato(infoCasa)
   const responsavel = infoCasa.responsavelDados
 
@@ -84,6 +86,12 @@ export default async function PrivacidadePage() {
                 <>Pedidos e dúvidas sobre seus dados podem ser feitos pessoalmente {r.naCurto}.</>
               )}
             </p>
+            <p>
+              {maiuscula(r.oNome)} usa o sistema de agendamento da Calmarca. A Calmarca guarda e trata os
+              dados em nome {r.daCurto}, só para o sistema funcionar e seguindo as instruções {r.daCurto}; ela
+              não usa seus dados para nenhum fim próprio. Na linguagem da LGPD, {r.oCurto} é {controlador}
+              e a Calmarca é a operadora.
+            </p>
           </Secao>
 
           <Secao titulo="Com que autorização">
@@ -129,6 +137,7 @@ export default async function PrivacidadePage() {
                 ainda não têm {t.profissional}; o {t.profissional} que for atender você vê também seu nome completo,
                 telefone e as observações que você escreveu;
               </li>
+              <li>a Calmarca, que fornece o sistema de agendamento e cuida do servidor, só para mantê-lo funcionando;</li>
               <li>a empresa que hospeda o servidor do site (Hostinger), onde os dados ficam guardados;</li>
               <li>
                 o serviço de envio de e-mails (Resend), que recebe seu endereço e o texto de cada
@@ -143,7 +152,7 @@ export default async function PrivacidadePage() {
               Alguns serviços que usamos ficam em outros países: o servidor do site (Hostinger, com
               servidor nos Estados Unidos), o envio de e-mails (Resend, nos Estados Unidos) e as
               cópias de segurança (Google Drive, nos Estados Unidos). Esses serviços só guardam ou
-              entregam os dados para {r.oCurto} e não podem usá-los para outros fins. Escolhemos empresas
+              entregam os dados para {r.oCurto} e para a Calmarca e não podem usá-los para outros fins. Escolhemos empresas
               que se comprometem, em contrato, a proteger dados pessoais. Ao autorizar o uso dos seus
               dados, você também concorda com esse envio.
             </p>
