@@ -1,0 +1,438 @@
+// Página de apresentação da Calmarca, o sistema de agendamento para terapeutas e
+// espaços de bem-estar. Fica fora do endereço de qualquer negócio ("calmarca" é
+// reservado em lib/negocio/rotas.ts) e não usa a identidade do negócio aberto.
+// Até o lançamento pago (março de 2027) a entrada é por convite: o chamado é a
+// lista de espera, não um cadastro.
+
+import type { Metadata } from 'next'
+import {
+  BellRing,
+  CalendarCheck2,
+  CalendarRange,
+  Clock,
+  Link2,
+  MailCheck,
+  Palette,
+  ShieldCheck,
+  Users,
+} from 'lucide-react'
+import { PLANOS, reais } from '@/lib/cobranca/planos'
+import { FormListaEspera } from './FormListaEspera'
+
+const TITULO = 'Calmarca · Agenda online para quem cuida'
+const DESCRICAO =
+  'Agenda online para terapeutas e espaços de bem-estar. Seus clientes marcam sozinhos, num link com o seu nome, e recebem confirmação e lembrete por e-mail.'
+
+export const metadata: Metadata = {
+  title: { absolute: TITULO },
+  description: DESCRICAO,
+  applicationName: 'Calmarca',
+  alternates: { canonical: '/calmarca' },
+  openGraph: {
+    title: TITULO,
+    description: DESCRICAO,
+    type: 'website',
+    locale: 'pt_BR',
+    siteName: 'Calmarca',
+    url: '/calmarca',
+  },
+  twitter: { card: 'summary_large_image', title: TITULO, description: DESCRICAO },
+}
+
+/** "Calma" em destaque e "rca" mais leve: ajuda a ler "calma + marca", não "cal-marca". */
+function Marca({ className = '' }: { className?: string }) {
+  return (
+    <span className={`font-serif tracking-tight ${className}`}>
+      <span className="font-semibold">calma</span>
+      <span className="font-normal opacity-60">rca</span>
+    </span>
+  )
+}
+
+const PUBLICO = [
+  'Psicólogas e psicólogos',
+  'Terapeutas holísticos',
+  'Massoterapeutas',
+  'Reiki e terapias integrativas',
+  'Professores de yoga e meditação',
+  'Espaços terapêuticos com equipe',
+]
+
+const PASSOS = [
+  {
+    titulo: 'Monte sua agenda',
+    texto: 'Diga os dias e horários em que atende e marque as datas de folga.',
+  },
+  {
+    titulo: 'Compartilhe seu link',
+    texto: 'Mande pelo WhatsApp, coloque na bio do Instagram ou no cartão. A página tem o seu nome e o seu logo.',
+  },
+  {
+    titulo: 'Receba os agendamentos',
+    texto: 'O cliente escolhe o horário e confirma. Você recebe o aviso e ele recebe a confirmação e o lembrete.',
+  },
+]
+
+const RECURSOS = [
+  {
+    icone: Link2,
+    titulo: 'Seu link de agendamento',
+    texto: 'Uma página com o nome do seu consultório ou espaço, aberta 24 horas, sem o cliente precisar criar conta.',
+  },
+  {
+    icone: Clock,
+    titulo: 'Horários do seu jeito',
+    texto: 'Horários por dia da semana e bloqueio de datas para férias, feriados e imprevistos.',
+  },
+  {
+    icone: MailCheck,
+    titulo: 'Confirmação automática',
+    texto: 'Assim que alguém marca, os dois recebem um e-mail com data, horário e endereço.',
+  },
+  {
+    icone: BellRing,
+    titulo: 'Lembrete antes da sessão',
+    texto: 'O cliente recebe um lembrete por e-mail, o que reduz as faltas. Se não puder ir, cancela pelo próprio link.',
+  },
+  {
+    icone: CalendarRange,
+    titulo: 'Grupos e vivências',
+    texto: 'Rodas, workshops e práticas em grupo com número de vagas e inscrição pela mesma página.',
+  },
+  {
+    icone: Users,
+    titulo: 'Várias pessoas atendendo',
+    texto: 'Cadastre quem atende no espaço. Cada profissional acompanha os próprios atendimentos, e você vê tudo num só painel.',
+  },
+  {
+    icone: Palette,
+    titulo: 'Com a sua cara',
+    texto: 'Logo, descrição e até as palavras: paciente, cliente ou consulente, você escolhe como chamar.',
+  },
+  {
+    icone: ShieldCheck,
+    titulo: 'Privacidade levada a sério',
+    texto: 'Cada negócio só enxerga os próprios dados, com proteção no próprio banco. Feito seguindo a LGPD.',
+  },
+]
+
+const PERGUNTAS = [
+  {
+    p: 'Quando posso começar a usar?',
+    r: 'O lançamento é em março de 2027. Até lá estamos abrindo aos poucos, por convite, para quem está na lista de espera. Quem entra agora ajuda a decidir os próximos passos.',
+  },
+  {
+    p: 'Meus clientes precisam baixar aplicativo ou criar conta?',
+    r: 'Não. Eles abrem o seu link, escolhem o horário e informam nome, e-mail e telefone. Funciona no celular e no computador.',
+  },
+  {
+    p: 'Preciso instalar alguma coisa?',
+    r: 'Não. Você entra no painel pelo navegador, com um link de acesso enviado ao seu e-mail, sem senha para lembrar.',
+  },
+  {
+    p: 'Como funciona o pagamento?',
+    r: 'Assinatura mensal por Pix, cartão ou boleto. Você pode cancelar quando quiser.',
+  },
+  {
+    p: 'E o WhatsApp?',
+    r: 'Hoje as confirmações e os lembretes vão por e-mail. Os avisos por WhatsApp estão nos próximos passos.',
+  },
+]
+
+export default function CalmarcaPage() {
+  const solo = PLANOS.solo
+  const espaco = PLANOS.espaco
+  const fundador = PLANOS.fundador
+
+  return (
+    <div className="min-h-screen bg-[#F7F4EE] text-[#1E3833]">
+      {/* Topo */}
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
+        <Marca className="text-2xl text-[#1E3833]" />
+        <a
+          href="#lista"
+          className="rounded-full border border-[#2F5D55] px-4 py-2 text-sm font-semibold text-[#2F5D55] transition-colors hover:bg-[#2F5D55] hover:text-white"
+        >
+          Lista de espera
+        </a>
+      </header>
+
+      <main>
+        {/* Abertura */}
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-8 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-14">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#5E8A7E]">
+              Para terapeutas e espaços de bem-estar
+            </p>
+            <h1 className="mt-4 font-serif text-4xl leading-[1.1] text-[#1E3833] sm:text-5xl lg:text-6xl">
+              Agenda online para quem cuida
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#4A6660]">
+              Seus clientes marcam a sessão sozinhos, num link com o seu nome. Você recebe o aviso, eles recebem a
+              confirmação e o lembrete. Sem trocar dez mensagens para achar um horário.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <a
+                href="#lista"
+                className="inline-flex items-center justify-center rounded-xl bg-[#2F5D55] px-6 py-3.5 font-semibold text-white shadow-sm transition-colors hover:bg-[#244A43]"
+              >
+                Quero meu convite
+              </a>
+              <a
+                href="#como-funciona"
+                className="inline-flex items-center justify-center rounded-xl px-6 py-3.5 font-semibold text-[#2F5D55] hover:bg-[#2F5D55]/5"
+              >
+                Ver como funciona
+              </a>
+            </div>
+            <p className="mt-4 text-sm text-[#6B857D]">
+              Lançamento em março de 2027. Até lá, a entrada é por convite.
+            </p>
+          </div>
+
+          <ExemploAgenda />
+        </section>
+
+        {/* Para quem */}
+        <section className="border-y border-[#E3E9E4] bg-white/60">
+          <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+            <p className="text-center text-sm font-medium text-[#6B857D]">Feita para quem atende com hora marcada</p>
+            <ul className="mt-5 flex flex-wrap justify-center gap-2">
+              {PUBLICO.map((item) => (
+                <li key={item} className="rounded-full bg-[#EEF4F1] px-4 py-2 text-sm text-[#2F5D55]">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Como funciona */}
+        <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-20 sm:px-6">
+          <h2 className="font-serif text-3xl text-[#1E3833] sm:text-4xl">Como funciona</h2>
+          <ol className="mt-10 grid gap-6 md:grid-cols-3">
+            {PASSOS.map((passo, i) => (
+              <li key={passo.titulo} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-[#E3E9E4]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2F5D55] font-semibold text-white">
+                  {i + 1}
+                </span>
+                <h3 className="mt-4 text-lg font-semibold">{passo.titulo}</h3>
+                <p className="mt-2 leading-relaxed text-[#4A6660]">{passo.texto}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* Recursos */}
+        <section className="bg-[#1E3833] text-[#F7F4EE]">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+            <h2 className="max-w-2xl font-serif text-3xl sm:text-4xl">
+              Menos tempo organizando a agenda, mais tempo com quem você atende
+            </h2>
+            <ul className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {RECURSOS.map((r) => (
+                <li key={r.titulo}>
+                  <r.icone className="h-6 w-6 text-[#A9CBBE]" aria-hidden />
+                  <h3 className="mt-3 font-semibold">{r.titulo}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#C8D8D1]">{r.texto}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Planos */}
+        <section id="planos" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-20 sm:px-6">
+          <h2 className="font-serif text-3xl sm:text-4xl">Planos</h2>
+          <p className="mt-3 max-w-2xl text-[#4A6660]">
+            Preço fixo por mês, sem taxa por agendamento. Pix, cartão ou boleto, e você cancela quando quiser.
+          </p>
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <Plano
+              nome={solo.nome}
+              valor={reais(solo.valorCentavos)}
+              para="Para quem atende sozinho."
+              itens={['Seu link de agendamento', 'Confirmação e lembrete por e-mail', 'Grupos e vivências com vagas', 'Painel no celular e no computador']}
+            />
+            <Plano
+              destaque
+              nome={espaco.nome}
+              valor={reais(espaco.valorCentavos)}
+              para="Para espaços com mais de uma pessoa atendendo."
+              itens={['Tudo do Solo', 'Cadastro de quem atende no espaço', 'Cada profissional vê os próprios atendimentos', 'Tudo num só painel']}
+            />
+          </div>
+          <div className="mt-6 rounded-2xl border border-dashed border-[#5E8A7E] bg-[#EEF4F1] p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
+            <div>
+              <p className="font-semibold">Preço de fundador: {reais(fundador.valorCentavos)} por mês</p>
+              <p className="mt-1 text-sm text-[#4A6660]">
+                Para os 30 primeiros negócios, enquanto a assinatura estiver em dia. Quem está na lista de espera tem
+                prioridade.
+              </p>
+            </div>
+            <a
+              href="#lista"
+              className="mt-4 inline-flex shrink-0 items-center justify-center rounded-xl bg-[#2F5D55] px-5 py-3 font-semibold text-white hover:bg-[#244A43] sm:mt-0"
+            >
+              Entrar na lista
+            </a>
+          </div>
+        </section>
+
+        {/* Lista de espera */}
+        <section id="lista" className="scroll-mt-6 border-t border-[#E3E9E4] bg-[#EEF4F1]">
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.2fr]">
+            <div>
+              <h2 className="font-serif text-3xl sm:text-4xl">Entre na lista de espera</h2>
+              <p className="mt-4 leading-relaxed text-[#4A6660]">
+                Estamos abrindo aos poucos, para acompanhar de perto cada pessoa que começa a usar. Deixe seu contato e
+                nós chamamos você para conhecer a Calmarca e montar sua agenda junto.
+              </p>
+              <ul className="mt-6 space-y-3 text-[#2F5D55]">
+                <li className="flex gap-3"><CalendarCheck2 className="h-5 w-5 shrink-0" aria-hidden /> Ajuda para montar a primeira agenda</li>
+                <li className="flex gap-3"><CalendarCheck2 className="h-5 w-5 shrink-0" aria-hidden /> Prioridade no preço de fundador</li>
+                <li className="flex gap-3"><CalendarCheck2 className="h-5 w-5 shrink-0" aria-hidden /> Sua opinião entra no que vem a seguir</li>
+              </ul>
+            </div>
+            <FormListaEspera />
+          </div>
+        </section>
+
+        {/* Perguntas */}
+        <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
+          <h2 className="font-serif text-3xl sm:text-4xl">Perguntas frequentes</h2>
+          <div className="mt-8 divide-y divide-[#E3E9E4] border-y border-[#E3E9E4]">
+            {PERGUNTAS.map((q) => (
+              <details key={q.p} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+                  {q.p}
+                  <span className="text-xl text-[#5E8A7E] transition-transform group-open:rotate-45" aria-hidden>+</span>
+                </summary>
+                <p className="mt-3 leading-relaxed text-[#4A6660]">{q.r}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-[#E3E9E4]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-[#6B857D] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex items-center gap-2">
+            <Marca className="text-lg text-[#1E3833]" />
+            <span>Agenda online para quem cuida</span>
+          </div>
+          <a href="mailto:lgpd@agenda.mtrm.tech" className="hover:underline">
+            Privacidade: lgpd@agenda.mtrm.tech
+          </a>
+        </div>
+      </footer>
+    </div>
+  )
+}
+
+function Plano({
+  nome,
+  valor,
+  para,
+  itens,
+  destaque = false,
+}: {
+  nome: string
+  valor: string
+  para: string
+  itens: string[]
+  destaque?: boolean
+}) {
+  return (
+    <div
+      className={`rounded-2xl bg-white p-7 shadow-sm ${destaque ? 'ring-2 ring-[#2F5D55]' : 'ring-1 ring-[#E3E9E4]'}`}
+    >
+      <h3 className="text-lg font-semibold">{nome}</h3>
+      <p className="mt-1 text-sm text-[#6B857D]">{para}</p>
+      <p className="mt-5">
+        <span className="font-serif text-4xl">{valor}</span>
+        <span className="text-[#6B857D]"> por mês</span>
+      </p>
+      <ul className="mt-6 space-y-2.5 text-[#4A6660]">
+        {itens.map((item) => (
+          <li key={item} className="flex gap-2.5">
+            <CalendarCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2F5D55]" aria-hidden />
+            {item}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Ilustração de como o cliente vê a página de agendamento (dados de exemplo). */
+function ExemploAgenda() {
+  const dias = [
+    { semana: 'seg', dia: 8 },
+    { semana: 'ter', dia: 9, ativo: true },
+    { semana: 'qua', dia: 10 },
+    { semana: 'qui', dia: 11 },
+    { semana: 'sex', dia: 12 },
+  ]
+  const horarios = [
+    { h: '08:00', livre: false },
+    { h: '09:00', livre: true },
+    { h: '10:00', livre: true, escolhido: true },
+    { h: '14:00', livre: true },
+    { h: '15:00', livre: false },
+    { h: '16:00', livre: true },
+  ]
+  return (
+    <figure aria-label="Exemplo da página de agendamento que o cliente vê" className="relative mx-auto w-full max-w-md">
+      <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-[#DCE8E2]" aria-hidden />
+      <div className="rounded-3xl bg-white p-6 shadow-xl ring-1 ring-[#E3E9E4]">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EEF4F1] font-serif text-lg text-[#2F5D55]">
+            A
+          </div>
+          <div>
+            <p className="font-semibold">Ana Ribeiro</p>
+            <p className="text-sm text-[#6B857D]">Psicóloga · sessão de 50 min</p>
+          </div>
+        </div>
+
+        <p className="mt-6 text-sm font-medium text-[#4A6660]">Escolha o dia</p>
+        <div className="mt-2 grid grid-cols-5 gap-2">
+          {dias.map((d) => (
+            <div
+              key={d.dia}
+              className={`rounded-xl py-2 text-center ${d.ativo ? 'bg-[#2F5D55] text-white' : 'bg-[#F7F4EE] text-[#4A6660]'}`}
+            >
+              <p className="text-xs">{d.semana}</p>
+              <p className="font-semibold">{d.dia}</p>
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-5 text-sm font-medium text-[#4A6660]">Horários livres</p>
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          {horarios.map((h) => (
+            <div
+              key={h.h}
+              className={`rounded-lg py-2 text-center text-sm ${
+                h.escolhido
+                  ? 'bg-[#2F5D55] font-semibold text-white'
+                  : h.livre
+                    ? 'ring-1 ring-[#C9D8D1] text-[#1E3833]'
+                    : 'text-[#B5C4BE] line-through'
+              }`}
+            >
+              {h.h}
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 rounded-xl bg-[#2F5D55] py-3 text-center font-semibold text-white">Confirmar terça, 10:00</div>
+      </div>
+      <figcaption className="mt-6 flex items-center justify-center gap-2 text-sm text-[#4A6660]">
+        <MailCheck className="h-4 w-4 text-[#2F5D55]" aria-hidden />
+        Confirmação e lembrete chegam por e-mail
+      </figcaption>
+    </figure>
+  )
+}

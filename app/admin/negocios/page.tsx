@@ -1,9 +1,9 @@
 export const dynamic = 'force-dynamic'
 
 import { notFound } from 'next/navigation'
-import { asc } from 'drizzle-orm'
+import { asc, desc } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { membrosNegocio } from '@/lib/db/schema'
+import { listaEspera, membrosNegocio } from '@/lib/db/schema'
 import { getUsuarioPlataforma } from '@/lib/auth/admin'
 import { comoOperacaoGeral, negocioPadraoId } from '@/lib/negocio/contexto'
 import { todosOsNegocios } from '@/lib/negocio/membros'
@@ -23,7 +23,7 @@ export const metadata = {
 export default async function NegociosPage() {
   if (!(await getUsuarioPlataforma())) notFound()
 
-  const [lista, membros, aberto, assinaturas] = await Promise.all([
+  const [lista, membros, aberto, assinaturas, espera] = await Promise.all([
     todosOsNegocios(),
     comoOperacaoGeral(() =>
       db
@@ -33,6 +33,7 @@ export default async function NegociosPage() {
     ),
     negocioDoPainel(),
     todasAsAssinaturas(),
+    comoOperacaoGeral(() => db.select().from(listaEspera).orderBy(desc(listaEspera.criadoEm))),
   ])
   const base = (process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000').replace(/\/+$/, '')
   const padrao = negocioPadraoId()
@@ -140,6 +141,64 @@ export default async function NegociosPage() {
           )
         })}
       </ul>
+
+      <AdminCard>
+        <AdminCardBody className="space-y-3">
+          <div>
+            <h2 className="font-semibold text-gray-900">Lista de espera da Calmarca</h2>
+            <p className="text-sm text-gray-500 mt-1">
+              Quem se inscreveu na página{' '}
+              <a href={`${base}/calmarca`} target="_blank" rel="noreferrer" className="text-brand underline">
+                {base.replace(/^https?:\/\//, '')}/calmarca
+              </a>
+              . Para convidar, cadastre o negócio acima com o e-mail da pessoa.
+            </p>
+          </div>
+          {espera.length === 0 ? (
+            <p className="text-sm text-gray-500">Ninguém ainda.</p>
+          ) : (
+            <ul className="divide-y text-sm">
+              {espera.map((p) => (
+                <li key={p.id} className="py-2.5 space-y-0.5">
+                  <p className="font-medium text-gray-900">
+                    {p.nome}{' '}
+                    <span className="font-normal text-gray-500">
+                      · {p.atividade}
+                      {p.cidade ? ` · ${p.cidade}` : ''} · {p.formato === 'espaco' ? 'espaço' : 'sozinho(a)'}
+                    </span>
+                  </p>
+                  <p className="text-gray-600 break-all">
+                    <a href={`mailto:${p.email}`} className="text-brand underline">{p.email}</a>
+                    {p.whatsapp ? (
+                      <>
+                        {' · '}
+                        <a
+                          href={`https://wa.me/${whatsappInternacional(p.whatsapp)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-brand underline"
+                        >
+                          {p.whatsapp}
+                        </a>
+                      </>
+                    ) : null}
+                    <span className="text-gray-400">
+                      {' · '}
+                      {p.criadoEm.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}
+                    </span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </AdminCardBody>
+      </AdminCard>
     </div>
   )
+}
+
+/** "(31) 99999-9999" vira "5531999999999" para o link do WhatsApp. */
+function whatsappInternacional(numero: string): string {
+  const digitos = numero.replace(/\D/g, '')
+  return digitos.startsWith('55') && digitos.length > 11 ? digitos : `55${digitos}`
 }

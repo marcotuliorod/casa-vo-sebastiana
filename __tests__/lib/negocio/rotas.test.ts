@@ -34,6 +34,11 @@ describe('endereço do negócio', () => {
     expect(separarNegocio('/auth/login')).toBeNull()
   })
 
+  it('a página da Calmarca nunca é confundida com um negócio', () => {
+    expect(separarNegocio('/calmarca')).toBeNull()
+    expect(slugValido('calmarca')).toBe(false)
+  })
+
   it('arquivos e nomes fora do formato não são negócio', () => {
     expect(separarNegocio('/icon.png')).toBeNull()
     expect(separarNegocio('/robots.txt')).toBeNull()

@@ -22,6 +22,7 @@ export const SLUGS_RESERVADOS: ReadonlySet<string> = new Set([
   'auth',
   'api',
   'painel',
+  'calmarca',
   'cadastro',
   'entrar',
   'planos',

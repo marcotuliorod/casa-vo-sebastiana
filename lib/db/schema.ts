@@ -143,6 +143,31 @@ export const eventosAsaas = pgTable('eventos_asaas', {
   recebidoEm: timestamp('recebido_em', { withTimezone: true }).notNull().defaultNow(),
 })
 
+// Lista de espera da Calmarca (página /calmarca): quem quer usar o sistema e
+// aguarda convite. Da plataforma, sem negócio: fica fora da barreira por negócio
+// (RLS ligada sem regra para o papel app_negocio, ver 0014_lista_espera.sql).
+export const listaEspera = pgTable(
+  'lista_espera',
+  {
+    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    nome: text('nome').notNull(),
+    /** Sempre em minúsculas; um pedido por e-mail */
+    email: text('email').notNull(),
+    whatsapp: text('whatsapp'),
+    /** O que a pessoa faz (ex.: psicóloga, massoterapeuta, espaço de yoga) */
+    atividade: text('atividade').notNull(),
+    cidade: text('cidade'),
+    /** sozinho ou espaco */
+    formato: text('formato').notNull(),
+    criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('lista_espera_email_unico').on(t.email),
+    check('lista_espera_formato_valido', sql`${t.formato} in ('sozinho', 'espaco')`),
+    check('lista_espera_email_minusculo', sql`${t.email} = lower(${t.email})`),
+  ]
+)
+
 // Quem administra cada negócio (entrada por convite: a plataforma cadastra o e-mail).
 // Sem negocio_id na barreira do banco: é lida no login, antes de haver negócio atual.
 export const membrosNegocio = pgTable(
