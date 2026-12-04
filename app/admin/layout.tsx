@@ -11,7 +11,7 @@ import { PrefixoNegocio } from '@/components/negocio/PrefixoNegocio'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import { maiuscula } from '@/lib/negocio/identidade'
 import { COR_CALMARCA, estiloDaCor } from '@/lib/negocio/cores'
-import { ICONES_CALMARCA } from '@/lib/negocio/calmarca'
+import { ICONES_CALMARCA, NOME_CALMARCA } from '@/lib/negocio/calmarca'
 
 export const metadata = {
   title: { template: '%s · Painel', default: 'Painel' },
@@ -49,6 +49,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <TrocaNegocio negocios={acesso.negocios} abertoId={abertoId} className="mt-3" />
           </div>
           <AdminNav plataforma={user.plataforma} />
+          <p className="mt-auto border-t px-5 py-3 text-xs text-gray-400">
+            <span className="font-serif font-semibold text-brand-dark">{NOME_CALMARCA}</span> · Agenda online para quem
+            cuida
+          </p>
         </aside>
 
         {/* Conteúdo */}

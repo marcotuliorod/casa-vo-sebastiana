@@ -1,13 +1,24 @@
-// Login dos donos e equipes dos negócios: fora dos buscadores, com as cores da Calmarca.
+// Login dos donos e equipes dos negócios: é da Calmarca (nome, cores e ícone), seja
+// qual for o endereço. Fora dos buscadores.
+import type { Metadata } from 'next'
+import { PrefixoNegocio } from '@/components/negocio/PrefixoNegocio'
 import { COR_CALMARCA, estiloDaCor } from '@/lib/negocio/cores'
-import { ICONES_CALMARCA } from '@/lib/negocio/calmarca'
+import { ICONES_CALMARCA, NOME_CALMARCA } from '@/lib/negocio/calmarca'
+import { IDENTIDADE_NEUTRA } from '@/lib/negocio/identidade'
 
-export const metadata = {
-  title: 'Acesso da equipe',
+export const metadata: Metadata = {
+  title: { absolute: `Acesso · ${NOME_CALMARCA}` },
+  description: undefined,
+  applicationName: NOME_CALMARCA,
   robots: { index: false, follow: false },
   icons: ICONES_CALMARCA,
+  openGraph: { title: NOME_CALMARCA, siteName: NOME_CALMARCA, images: [] },
 }
 
 export default function LayoutAuth({ children }: { children: React.ReactNode }) {
-  return <div style={estiloDaCor(COR_CALMARCA)}>{children}</div>
+  return (
+    <PrefixoNegocio prefixo="" identidade={IDENTIDADE_NEUTRA}>
+      <div style={estiloDaCor(COR_CALMARCA)}>{children}</div>
+    </PrefixoNegocio>
+  )
 }

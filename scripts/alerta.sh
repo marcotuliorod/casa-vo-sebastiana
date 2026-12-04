@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Envia um e-mail de alerta para a Casa usando o Resend já configurado no .env
+# Envia um e-mail de alerta para quem administra o servidor usando o Resend já configurado no .env
 # (RESEND_API_KEY, EMAIL_FROM e ADMIN_EMAIL_NOTIFICACOES).
 #
 # Uso: ./scripts/alerta.sh "Assunto" <<< "texto do alerta"
@@ -9,7 +9,7 @@
 set -uo pipefail
 source "$(dirname "$0")/comum.sh"
 
-assunto="[Casa de Vó Sebastiana] ${1:-Alerta do servidor}"
+assunto="[Calmarca] ${1:-Alerta do servidor}"
 corpo=""
 if [ ! -t 0 ]; then corpo=$(cat); fi
 [ -n "$corpo" ] || corpo="${1:-Alerta do servidor}"
