@@ -16,7 +16,8 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react'
-import { ICONES_CALMARCA } from '@/lib/negocio/calmarca'
+import { SimboloCalmarca } from '@/components/shared/SimboloCalmarca'
+import { ICONES_CALMARCA, IMAGEM_COMPARTILHAR_CALMARCA } from '@/lib/negocio/calmarca'
 import { PLANOS, reais } from '@/lib/cobranca/planos'
 import { FormListaEspera } from './FormListaEspera'
 
@@ -37,16 +38,25 @@ export const metadata: Metadata = {
     locale: 'pt_BR',
     siteName: 'Calmarca',
     url: '/calmarca',
+    images: [IMAGEM_COMPARTILHAR_CALMARCA],
   },
-  twitter: { card: 'summary_large_image', title: TITULO, description: DESCRICAO },
+  twitter: {
+    card: 'summary_large_image',
+    title: TITULO,
+    description: DESCRICAO,
+    images: [IMAGEM_COMPARTILHAR_CALMARCA.url],
+  },
 }
 
 /** "Calma" em destaque e "rca" mais leve: ajuda a ler "calma + marca", não "cal-marca". */
 function Marca({ className = '' }: { className?: string }) {
   return (
-    <span className={`font-serif tracking-tight ${className}`}>
-      <span className="font-semibold">calma</span>
-      <span className="font-normal opacity-60">rca</span>
+    <span className={`inline-flex items-center gap-[0.3em] font-serif tracking-tight ${className}`}>
+      <SimboloCalmarca className="h-[1.15em] w-[1.15em]" />
+      <span>
+        <span className="font-semibold">calma</span>
+        <span className="font-normal opacity-60">rca</span>
+      </span>
     </span>
   )
 }
