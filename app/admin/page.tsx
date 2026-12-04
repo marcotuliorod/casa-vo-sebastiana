@@ -10,7 +10,8 @@ import { getContagensPorDia } from '@/lib/queries/calendario'
 import { Calendar, AlertCircle, Clock, TrendingUp } from 'lucide-react'
 
 export const metadata = {
-  title: 'Visão geral',
+  // A página de entrada do painel não herda o modelo "· Painel" do layout dela
+  title: { absolute: 'Visão geral · Painel' },
 }
 
 export default async function AdminVisaoGeral() {

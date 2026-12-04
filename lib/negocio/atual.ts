@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { negocios } from '@/lib/db/schema'
 import { comoOperacaoGeral, emOperacaoGeral, negocioDoTrechoId, negocioPadraoId } from './contexto'
-import { CABECALHO_NEGOCIO, CABECALHO_PAINEL } from './rotas'
+import { CABECALHO_CALMARCA, CABECALHO_NEGOCIO, CABECALHO_PAINEL } from './rotas'
 import { urlDaCalmarca, urlDoNegocioPadrao } from './dominios'
 
 const VALIDADE_MS = 60_000
@@ -67,6 +67,11 @@ async function cabecalhoDaRequisicao(nome: string): Promise<string | null> {
 /** Slug do endereço da requisição em andamento; null fora de requisição ou sem slug. */
 export function slugDaRequisicao(): Promise<string | null> {
   return cabecalhoDaRequisicao(CABECALHO_NEGOCIO)
+}
+
+/** true quando a página é da própria Calmarca (painel, login, termos...); o proxy.ts marca. */
+export async function requisicaoDaCalmarca(): Promise<boolean> {
+  return (await cabecalhoDaRequisicao(CABECALHO_CALMARCA)) === '1'
 }
 
 /** true quando a requisição é do painel (/admin); o proxy.ts marca. */

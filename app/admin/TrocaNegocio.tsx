@@ -13,7 +13,14 @@ interface Props {
 export function TrocaNegocio({ negocios, abertoId, className }: Props) {
   const aberto = negocios.find((n) => n.id === abertoId)
   if (negocios.length <= 1) {
-    return aberto ? <p className={`text-xs text-gray-500 ${className ?? ''}`}>{aberto.nome}</p> : null
+    return aberto ? (
+      <p className={`min-w-0 text-xs text-gray-500 ${className ?? ''}`}>
+        <span className="sr-only">Negócio aberto no painel: </span>
+        <span className="block truncate font-medium text-gray-700" title={aberto.nome}>
+          {aberto.nome}
+        </span>
+      </p>
+    ) : null
   }
   return (
     <form action={abrirNoPainel} className={`flex items-center gap-2 ${className ?? ''}`}>

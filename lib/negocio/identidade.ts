@@ -69,6 +69,14 @@ export const IDENTIDADE_NEUTRA: Identidade = {
   imagemCompartilharAlt: IMAGEM_COMPARTILHAR_CALMARCA.alt,
 }
 
+/**
+ * A identidade é a da própria Calmarca (página sem negócio). Compara pelo conteúdo,
+ * não pela referência: no navegador a identidade chega como cópia.
+ */
+export function ehDaCalmarca(identidade: Identidade): boolean {
+  return identidade.nome === IDENTIDADE_NEUTRA.nome && identidade.logoVertical === IDENTIDADE_NEUTRA.logoVertical
+}
+
 /** Identidade mínima, só com o nome. */
 export function identidadeSimples(nome: string): Identidade {
   return {

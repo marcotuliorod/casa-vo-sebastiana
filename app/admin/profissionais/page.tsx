@@ -6,7 +6,7 @@ import { MediunsManager } from './MediunsManager'
 import { ChaveAgenda } from './ChaveAgenda'
 import { agendaPorProfissional } from '@/lib/negocio/agenda'
 import { podeTerAgendaPorProfissional } from '@/lib/negocio/agenda-plano'
-import { negocioAtual } from '@/lib/negocio/atual'
+import { negocioAtual, urlDoNegocio } from '@/lib/negocio/atual'
 import { assinaturaDoNegocio } from '@/lib/cobranca/assinatura'
 
 export async function generateMetadata() {
@@ -14,11 +14,12 @@ export async function generateMetadata() {
 }
 
 export default async function MediunsPage() {
-  const [mediuns, { termos }, ligada, assinatura] = await Promise.all([
+  const [mediuns, { termos }, ligada, assinatura, enderecoDoNegocio] = await Promise.all([
     listarMediuns(),
     getIdentidade(),
     agendaPorProfissional(),
     negocioAtual().then(assinaturaDoNegocio),
+    urlDoNegocio(),
   ])
 
   return (
@@ -37,7 +38,7 @@ export default async function MediunsPage() {
         termoProfissionais={termos.profissionais}
       />
 
-      <MediunsManager mediuns={mediuns} />
+      <MediunsManager mediuns={mediuns} enderecoDoNegocio={enderecoDoNegocio} />
     </div>
   )
 }

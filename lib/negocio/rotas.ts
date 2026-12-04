@@ -15,6 +15,9 @@ export const CABECALHO_CAMINHO_PAINEL = 'x-painel-caminho'
 
 export const CABECALHO_NEGOCIO = 'x-negocio-slug'
 
+/** Marca as páginas da própria Calmarca (lib/negocio/dominios.ts, paginaDaCalmarca). */
+export const CABECALHO_CALMARCA = 'x-pagina-calmarca'
+
 /** Páginas públicas que existem dentro do endereço de cada negócio. */
 export const ROTAS_PUBLICAS = ['agendar', 'agendamento', 'historico', 'portal', 'privacidade'] as const
 
