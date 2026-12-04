@@ -30,7 +30,7 @@ export default function PrivacidadeCalmarcaPage() {
 
       <Secao titulo="1. Dois papéis diferentes">
         <Tabela
-          colunas={['Quem são as pessoas', 'Quem decide sobre os dados (controlador)', 'Papel da Calmarca']}
+          colunas={['De quem são os dados', 'Quem decide sobre os dados (controlador)', 'Papel da Calmarca']}
           linhas={[
             ['Profissionais e equipes que assinam a Calmarca', 'Calmarca', 'Controladora'],
             [
@@ -41,8 +41,8 @@ export default function PrivacidadeCalmarcaPage() {
           ]}
         />
         <p>
-          Se você é cliente de um negócio, a página de privacidade dele (no endereço agenda.mtrm.tech/nome-do-negócio/privacidade)
-          diz quem é o responsável e como pedir seus dados. Se você escrever para a Calmarca, encaminharemos o pedido
+          Se você é cliente de um negócio, a página de privacidade dele (no endereço agenda.mtrm.tech/nome-do-negocio/privacidade)
+          diz quem é o responsável e como fazer pedidos sobre seus dados. Se você escrever para a Calmarca, encaminharemos o pedido
           ao negócio.
         </p>
       </Secao>
@@ -52,7 +52,7 @@ export default function PrivacidadeCalmarcaPage() {
           colunas={['Dado', 'Para quê', 'Base legal (LGPD, art. 7º)', 'Por quanto tempo']}
           linhas={[
             [
-              'Nome e e-mail de quem acessa o painel, e a data e a versão em que aceitou estes textos',
+              'Nome e e-mail de quem acessa o painel, a data do aceite e a versão dos textos aceita',
               'Criar a conta, enviar o link de acesso, enviar avisos de agendamento e da conta, e provar o aceite',
               'Execução do contrato (inciso V)',
               `Enquanto a conta existir, mais ${PRAZO_EXCLUSAO_DIAS} dias`,
@@ -67,7 +67,7 @@ export default function PrivacidadeCalmarcaPage() {
               'Nome, e-mail e CPF ou CNPJ de quem paga',
               'Emitir a cobrança no Asaas. O CPF ou CNPJ vai direto para o Asaas e não fica guardado no nosso banco de dados',
               'Execução do contrato e obrigação legal (inciso II)',
-              'Situação da assinatura e datas de pagamento: pelo prazo exigido pela lei fiscal',
+              'O CPF ou CNPJ não fica conosco. A situação da assinatura e as datas de pagamento ficam guardadas pelo prazo exigido pela lei fiscal',
             ],
             [
               'Registros de acesso (data, hora, endereço IP)',
@@ -87,7 +87,7 @@ export default function PrivacidadeCalmarcaPage() {
 
       <Secao titulo="3. Dados dos clientes dos negócios">
         <p>
-          Como operadora, tratamos esses dados só para fazer a agenda funcionar e só pelas regras do Anexo A dos Termos
+          Como operadora, tratamos esses dados só para fazer a agenda funcionar, seguindo as regras do Anexo A dos Termos
           de uso. Em resumo:
         </p>
         <Lista>
@@ -101,7 +101,8 @@ export default function PrivacidadeCalmarcaPage() {
           </li>
           <li>
             <strong>Prazo:</strong> o definido na página de privacidade do negócio (hoje, até 2 anos depois do último
-            atendimento) ou até o fim da conta do negócio, o que vier primeiro.
+            atendimento) ou até {PRAZO_EXCLUSAO_DIAS} dias depois do fim da conta do negócio, o que vier
+            primeiro.
           </li>
           <li>
             <strong>Separação:</strong> cada negócio só vê os próprios clientes; o banco de dados bloqueia o acesso
@@ -125,7 +126,7 @@ export default function PrivacidadeCalmarcaPage() {
             ['Asaas', 'Cobrança da assinatura (Pix, cartão, boleto)', 'Brasil', 'Só assinantes'],
             [
               'Meta (WhatsApp)',
-              'Avisos de agendamento por WhatsApp, só quando o negócio liga essa opção',
+              'Avisos de agendamento por WhatsApp, só quando o negócio ativa essa opção',
               'Estados Unidos',
               'Clientes que escolhem receber avisos por WhatsApp (telefone e texto do aviso)',
             ],
@@ -150,16 +151,16 @@ export default function PrivacidadeCalmarcaPage() {
 
       <Secao titulo="6. Incidentes">
         <p>
-          Se houver um incidente que possa trazer risco relevante, comunicaremos a ANPD e as pessoas afetadas em até 3
-          dias úteis, como exige a Resolução CD/ANPD nº 15/2024. Quando envolver clientes de um negócio, avisaremos
+          Se houver um incidente que possa trazer risco relevante, comunicaremos o incidente à ANPD e às pessoas
+          afetadas em até 3 dias úteis, como exige a Resolução CD/ANPD nº 15/2024. Quando envolver clientes de um negócio, avisaremos
           antes o negócio, que é o controlador, e o ajudaremos a fazer a comunicação.
         </p>
       </Secao>
 
       <Secao titulo="7. Cookies">
         <p>
-          Só usamos cookies necessários: o de login no painel, o que lembra qual negócio está aberto no painel e o que
-          mantém aberto o histórico do cliente por 1 hora. Não usamos cookies de rastreamento nem de publicidade. Se
+          Só usamos cookies necessários: o de login no painel, o que lembra qual negócio você está vendo e o que
+          deixa o cliente ver o próprio histórico de agendamentos por 1 hora sem precisar entrar de novo. Não usamos cookies de rastreamento nem de publicidade. Se
           isso mudar (por exemplo, com uma ferramenta de estatísticas), esta política será atualizada antes.
         </p>
       </Secao>
@@ -168,7 +169,7 @@ export default function PrivacidadeCalmarcaPage() {
         <p>
           Você pode pedir, sem custo: confirmação de que tratamos seus dados, acesso, correção, cópia (portabilidade),
           informação sobre compartilhamento, exclusão de dados tratados com consentimento e revisão de decisões
-          automatizadas (não tomamos nenhuma). Respondemos em até 15 dias. Se não ficar satisfeito, você pode reclamar à
+          automatizadas (não tomamos nenhuma). Respondemos em até 15 dias. Se a resposta não resolver, você pode reclamar à
           ANPD em{' '}
           <a
             href="https://www.gov.br/anpd"

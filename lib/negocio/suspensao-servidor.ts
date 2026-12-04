@@ -12,7 +12,7 @@ import { negocioAtual } from './atual'
 import { situacaoDaCobranca } from './suspensao'
 
 export const MENSAGEM_AGENDA_SUSPENSA =
-  'A agenda online está temporariamente indisponível. Para marcar, entre em contato diretamente.'
+  'A agenda online está temporariamente indisponível. Para agendar ou remarcar, entre em contato diretamente com quem vai atender você.'
 
 /** true quando o negócio está suspenso. O negócio principal do site nunca é. */
 export async function negocioSuspenso(negocioId: string): Promise<boolean> {

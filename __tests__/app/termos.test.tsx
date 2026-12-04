@@ -60,8 +60,8 @@ describe('aviso de cobrança no painel', () => {
         naAssinatura={false}
       />
     )
-    expect(screen.getByRole('alert')).toHaveTextContent('venceu em 01/12/2026')
-    expect(screen.getByRole('alert')).toHaveTextContent('até 17/12/2026')
+    expect(screen.getByRole('status')).toHaveTextContent('venceu em 01/12/2026')
+    expect(screen.getByRole('status')).toHaveTextContent('a partir de 17/12/2026')
     expect(screen.getByRole('link', { name: 'Ir para Assinatura' })).toHaveAttribute('href', '/admin/assinatura')
   })
 
@@ -73,7 +73,7 @@ describe('aviso de cobrança no painel', () => {
       />
     )
     expect(screen.getByText('Conta suspensa por falta de pagamento')).toBeInTheDocument()
-    expect(screen.getByRole('alert')).toHaveTextContent('Nenhum dado foi apagado')
+    expect(screen.getByRole('status')).toHaveTextContent('Nenhum dado foi apagado')
     // Já na tela Assinatura: sem link para ela mesma
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })

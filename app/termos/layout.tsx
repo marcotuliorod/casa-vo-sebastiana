@@ -30,7 +30,7 @@ export default function TermosLayout({ children }: { children: React.ReactNode }
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">{children}</main>
-      <footer className="border-t border-[#E3E9E4] py-6 text-center text-xs text-[#6B857D]">
+      <footer className="border-t border-[#E3E9E4] py-6 text-center text-xs text-[#4A6660]">
         Calmarca · Agenda online para quem cuida
       </footer>
     </div>

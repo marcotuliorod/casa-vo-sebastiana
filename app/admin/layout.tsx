@@ -1,7 +1,6 @@
-import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getUsuarioDoPainel } from '@/lib/auth/admin'
-import { CABECALHO_CAMINHO_PAINEL } from '@/lib/negocio/rotas'
+import { caminhoDoPainel, conferirTela } from './_acesso'
 import { Logo } from '@/components/shared/Logo'
 import { AdminNav, AdminNavCelular } from './AdminNav'
 import { getInfoCasa } from '@/lib/queries/casa'
@@ -13,6 +12,7 @@ import { PrefixoNegocio } from '@/components/negocio/PrefixoNegocio'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import { COR_CALMARCA, estiloDaCor } from '@/lib/negocio/cores'
 import { SimboloCalmarca } from '@/components/shared/SimboloCalmarca'
+import { MarcaCalmarca } from '@/components/shared/MarcaCalmarca'
 import { ICONES_CALMARCA, NOME_CALMARCA } from '@/lib/negocio/calmarca'
 
 export const metadata = {
@@ -22,19 +22,13 @@ export const metadata = {
   robots: { index: false, follow: false },
 }
 
-const CAMINHO_ACEITE = '/admin/aceite'
-
-/** Telas que continuam abertas com o negócio suspenso por atraso (lib/negocio/suspensao.ts). */
-const TELAS_DA_SUSPENSAO = ['/admin/assinatura', '/admin/exportar']
-
 /** Moldura da tela de aceite dos termos: só a marca da Calmarca e o conteúdo, sem menu. */
 function TelaAceite({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-10" style={estiloDaCor(COR_CALMARCA)}>
+    <div className="min-h-screen bg-[#F7F4EE] px-4 py-10" style={estiloDaCor(COR_CALMARCA)}>
       <div className="mx-auto max-w-xl space-y-6">
-        <p className="flex items-center justify-center gap-2 text-2xl">
-          <SimboloCalmarca />
-          <span className="font-serif font-semibold text-brand-dark">{NOME_CALMARCA}</span>
+        <p className="text-center">
+          <MarcaCalmarca className="text-2xl text-[#1E3833]" />
         </p>
         <main>{children}</main>
       </div>
@@ -52,22 +46,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect('/auth/login')
   }
 
-  // As ações das telas bloqueadas abaixo já recusam, porque getAdminUser não deixa passar
-  const caminho = (await headers()).get(CABECALHO_CAMINHO_PAINEL) ?? ''
+  const caminho = await caminhoDoPainel()
+  conferirTela(user, caminho)
+  // Primeiro acesso (ou nova versão dos termos): a tela de aceite fica sem o menu
+  if (user.precisaAceitar && !user.soExportacao) return <TelaAceite>{children}</TelaAceite>
   const soExportacao = user.soExportacao
-  if (soExportacao) {
-    // Negócio desligado há menos de 30 dias: só a tela de exportação
-    if (caminho !== '/admin/exportar') redirect('/admin/exportar')
-  } else if (user.precisaAceitar) {
-    // Primeiro acesso (ou nova versão dos termos): só a tela de aceite, sem o menu
-    if (caminho !== CAMINHO_ACEITE) redirect(CAMINHO_ACEITE)
-    return <TelaAceite>{children}</TelaAceite>
-  } else if (caminho === CAMINHO_ACEITE) {
-    redirect('/admin')
-  } else if (user.suspenso && !TELAS_DA_SUSPENSAO.includes(caminho)) {
-    // Mensalidade com mais de 15 dias de atraso: só Assinatura e Exportar dados
-    redirect('/admin/assinatura')
-  }
 
   const [infoCasa, acesso, abertoId, identidade] = await Promise.all([
     getInfoCasa(),

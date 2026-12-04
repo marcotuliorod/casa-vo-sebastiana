@@ -189,6 +189,16 @@ export async function tratarEventoAsaas(evento: EventoAsaas): Promise<string> {
   const assinaturaId = pagamento?.subscription ?? evento.subscription?.id ?? null
   if (!assinaturaId) return 'não é de assinatura'
 
+  // Num pagamento, outras cobranças da assinatura ainda vencidas mantêm o atraso (e a
+  // suspensão): pagar só a mensalidade mais nova não apaga a dívida antiga. Sem
+  // resposta do Asaas, vale só o aviso recebido.
+  const pago = tipo === 'PAYMENT_CONFIRMED' || tipo === 'PAYMENT_RECEIVED'
+  const outrasVencidas = pago
+    ? await cobrancasDaAssinatura(assinaturaId)
+        .then((lista) => lista.filter((c) => c.status === 'OVERDUE' && c.id !== pagamento?.id && DATA.test(c.dueDate)))
+        .catch(() => [])
+    : []
+
   return comoOperacaoGeral(() =>
     db.transaction(async (tx) => {
       const novo = await tx
@@ -220,6 +230,8 @@ export async function tratarEventoAsaas(evento: EventoAsaas): Promise<string> {
       switch (tipo) {
         case 'PAYMENT_CREATED':
         case 'PAYMENT_UPDATED':
+          // Com pagamento atrasado, o link e o vencimento da tela ficam os da cobrança vencida
+          if (atual.situacao === 'atrasada' && pagamento?.status === 'PENDING') return 'cobrança em aberto'
           if (pagamento?.status === 'PENDING' || pagamento?.status === 'OVERDUE') {
             await mudar({ linkPagamento: link, proximoVencimento: vencimento ?? atual.proximoVencimento })
           }
@@ -228,12 +240,25 @@ export async function tratarEventoAsaas(evento: EventoAsaas): Promise<string> {
         case 'PAYMENT_RECEIVED': {
           const ate = vencimento ? maisUmMes(vencimento) : atual.pagoAte
           const pagoAte = ate && atual.pagoAte && atual.pagoAte > ate ? atual.pagoAte : ate
-          // Pagamento em dia: acaba o atraso e, com ele, a suspensão (lib/negocio/suspensao.ts)
+          const maisAntiga = [...outrasVencidas].sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0]
+          if (maisAntiga) {
+            // Ainda há mensalidade vencida: o atraso passa a contar dela
+            await mudar({
+              situacao: 'atrasada',
+              pagoAte,
+              proximoVencimento: maisAntiga.dueDate,
+              linkPagamento: maisAntiga.invoiceUrl?.startsWith('https://') ? maisAntiga.invoiceUrl : atual.linkPagamento,
+              atrasadaDesde: maisAntiga.dueDate,
+            })
+            return 'pagamento recebido, ainda com cobrança vencida'
+          }
+          // Tudo pago: acaba o atraso e, com ele, a suspensão (lib/negocio/suspensao.ts)
           await mudar({ situacao: 'ativa', pagoAte, proximoVencimento: pagoAte, linkPagamento: null, atrasadaDesde: null })
           return 'pagamento recebido'
         }
         case 'PAYMENT_OVERDUE':
-          // O atraso conta do vencimento da cobrança mais antiga ainda em aberto
+          // O atraso conta do vencimento da cobrança mais antiga ainda em aberto (o aviso
+          // de uma cobrança mais nova não adia a contagem)
           await mudar({
             situacao: 'atrasada',
             linkPagamento: link ?? atual.linkPagamento,

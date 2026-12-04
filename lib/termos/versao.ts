@@ -17,4 +17,4 @@ export const EMAIL_CALMARCA = 'calmarca.agenda@gmail.com'
 export const EMAIL_LGPD = 'lgpd@agenda.mtrm.tech'
 
 export const MENSAGEM_ACEITE =
-  'Para continuar, marque que você leu e aceita os termos de uso e a política de privacidade.'
+  'Para continuar, marque a caixa confirmando que você leu e aceita os termos de uso e a política de privacidade.'

@@ -46,8 +46,9 @@ export default function TermosPage() {
         <Lista>
           <li>Maiores de 18 anos ou empresas regularmente constituídas, com CPF ou CNPJ válido.</li>
           <li>
-            Até o lançamento pago, previsto para março de 2027, a conta só é criada por convite da Calmarca. Enquanto
-            durar essa fase, podemos recusar ou encerrar um convite sem justificativa.
+            Até o início da cobrança, previsto para março de 2027, a conta só é criada por convite da Calmarca.
+            Enquanto durar essa fase, podemos recusar um pedido de conta ou encerrar uma conta criada por convite, sem
+            justificativa.
           </li>
           <li>
             Você responde pelas informações que fornecer no cadastro e por manter atualizado o e-mail de acesso.
@@ -58,8 +59,8 @@ export default function TermosPage() {
       <Secao titulo="3. Sua conta e o acesso">
         <Lista>
           <li>
-            O acesso ao painel é feito por um link enviado ao e-mail cadastrado. Não compartilhe esse e-mail nem os
-            links recebidos.
+            O acesso ao painel é feito por um link enviado ao e-mail cadastrado. Não compartilhe o acesso a esse
+            e-mail nem os links de entrada recebidos.
           </li>
           <li>Você pode pedir acesso ao painel para pessoas da sua equipe e responde pelo que elas fizerem nele.</li>
           <li>
@@ -83,7 +84,7 @@ export default function TermosPage() {
         />
         <Lista>
           <li>
-            A cobrança é mensal e antecipada, feita pelo Asaas (Pix, cartão ou boleto). Para emitir a cobrança, o Asaas
+            A cobrança é mensal e antecipada, feita pelo Asaas, empresa de pagamentos (Pix, cartão ou boleto). Para emitir a cobrança, o Asaas
             recebe seu nome, e-mail e CPF ou CNPJ.
           </li>
           <li>Não há fidelidade nem multa de cancelamento.</li>
@@ -94,7 +95,7 @@ export default function TermosPage() {
           </li>
           <li>
             Podemos reajustar os preços avisando com pelo menos 30 dias de antecedência. O novo valor vale a partir da
-            cobrança seguinte ao aviso. O plano Fundador mantém o valor enquanto a assinatura não for cancelada.
+            primeira cobrança depois desse prazo. O plano Fundador mantém o valor enquanto a assinatura não for cancelada.
           </li>
           <li>
             Se você assinou como pessoa física pela internet, pode desistir em até 7 dias da contratação e receber de
@@ -107,8 +108,8 @@ export default function TermosPage() {
         <p>Você pode usar a Calmarca para organizar a agenda e os eventos do seu negócio. Você não pode:</p>
         <Lista>
           <li>
-            usar a Calmarca para guardar prontuário, laudo, diagnóstico, receita ou anotação clínica. O campo de
-            observações serve só para recados práticos do agendamento;
+            usar a Calmarca para guardar prontuário, laudo, diagnóstico, receita ou anotação clínica (o campo de
+            observações serve só para recados práticos do agendamento);
           </li>
           <li>
             cadastrar clientes sem que eles tenham pedido o agendamento, ou mandar mensagens que eles não esperam
@@ -141,7 +142,7 @@ export default function TermosPage() {
             Eles aparecem na página de privacidade do seu negócio;
           </li>
           <li>
-            responder aos pedidos dos seus clientes (ver, corrigir, apagar). O painel tem as ferramentas para isso, e
+            responder aos pedidos dos seus clientes (para ver, corrigir ou apagar os dados). O painel tem as ferramentas para isso, e
             ajudamos quando for preciso;
           </li>
           <li>não pedir aos clientes mais dados do que o necessário para o atendimento.</li>
@@ -164,7 +165,7 @@ export default function TermosPage() {
           </li>
           <li>Fazemos cópias de segurança diárias.</li>
           <li>
-            Suporte por e-mail, em <LinkEmail email={EMAIL_CALMARCA} />, em dias úteis, com resposta em até 2 dias
+            Suporte pelo e-mail <LinkEmail email={EMAIL_CALMARCA} />, em dias úteis, com resposta em até 2 dias
             úteis.
           </li>
         </Lista>
@@ -173,8 +174,8 @@ export default function TermosPage() {
       <Secao titulo="9. Responsabilidade">
         <Lista>
           <li>
-            A Calmarca não responde pelo atendimento que você presta, por faltas de clientes nem por e-mails que deixem
-            de chegar por causa do provedor de quem recebe.
+            A Calmarca não responde pelo atendimento que você presta, por faltas de clientes nem por e-mails que não
+            cheguem por problemas no serviço de e-mail de quem os recebe.
           </li>
           <li>
             Se houver dano causado por falha da Calmarca, nossa responsabilidade fica limitada ao valor pago por você
@@ -189,15 +190,16 @@ export default function TermosPage() {
           <li>Você pode cancelar a qualquer momento no painel. O acesso continua até o fim do período já pago.</li>
           <li>
             Depois do fim da conta, você tem {PRAZO_EXPORTACAO_DIAS} dias para baixar seus dados (clientes,
-            agendamentos, profissionais e eventos, em planilha), na tela Exportar dados do painel.
+            agendamentos, profissionais e eventos, em planilha), na tela &ldquo;Exportar dados&rdquo; do painel.
           </li>
           <li>
-            {PRAZO_EXCLUSAO_DIAS} dias depois do fim da conta, apagamos os dados do seu negócio e dos seus clientes,
-            inclusive das cópias de segurança no prazo de rotação delas, salvo o que a lei obrigar a guardar.
+            Passados {PRAZO_EXCLUSAO_DIAS} dias do fim da conta, apagamos os dados do seu negócio e dos seus clientes.
+            Nas cópias de segurança, eles somem à medida que as cópias antigas são substituídas. Guardamos só o que a
+            lei obrigar.
           </li>
           <li>
             Podemos encerrar o serviço como um todo avisando com pelo menos 60 dias de antecedência e devolvendo o valor
-            proporcional de períodos já pagos.
+            proporcional dos períodos já pagos e não usados.
           </li>
         </Lista>
       </Secao>
@@ -240,8 +242,8 @@ export default function TermosPage() {
             impede que um negócio veja os dados de outro.
           </li>
           <li>
-            <strong>Suboperadores.</strong> Você autoriza os fornecedores listados na Política de privacidade
-            (hospedagem, envio de e-mail, cópias de segurança e, quando você liga, avisos por WhatsApp). Avisaremos com
+            <strong>Suboperadores.</strong> Você autoriza a Calmarca a usar os fornecedores listados na Política de privacidade
+            (hospedagem, envio de e-mail, cópias de segurança e, quando você ativa, avisos por WhatsApp). Avisaremos com
             30 dias de antecedência a troca ou a inclusão de fornecedor que receba dados dos seus clientes; se não
             concordar, você pode cancelar.
           </li>
@@ -250,13 +252,13 @@ export default function TermosPage() {
             explica a Política de privacidade.
           </li>
           <li>
-            <strong>Sigilo e acesso.</strong> Só têm acesso a esses dados as pessoas da Calmarca que precisam dele
-            para suporte ou manutenção, sob dever de sigilo.
+            <strong>Sigilo e acesso.</strong> Só têm acesso a esses dados as pessoas da Calmarca que precisam desse
+            acesso para suporte ou manutenção, sob dever de sigilo.
           </li>
           <li>
             <strong>Incidentes.</strong> Se houver incidente de segurança com dados dos seus clientes, avisaremos você
             em até 48 horas depois de tomarmos conhecimento, com o que se souber até o momento, para que você possa
-            comunicar a ANPD e os clientes no prazo de 3 dias úteis (Resolução CD/ANPD nº 15/2024). Ajudaremos com as
+            comunicar o incidente à ANPD e aos clientes no prazo de 3 dias úteis (Resolução CD/ANPD nº 15/2024). Ajudaremos com as
             informações técnicas.
           </li>
           <li>

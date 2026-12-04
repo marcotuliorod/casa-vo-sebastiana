@@ -29,7 +29,7 @@ import {
 } from '@/lib/cobranca/assinatura'
 import { hojeBr } from '@/lib/utils/date'
 import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
-import { cancelarAssinatura } from '@/lib/cobranca/asaas'
+import { cancelarAssinatura, cobrancasDaAssinatura } from '@/lib/cobranca/asaas'
 import { POST } from '@/app/api/webhooks/asaas/route'
 
 const DATABASE_URL = process.env.DATABASE_URL
@@ -180,6 +180,60 @@ describe.skipIf(!DATABASE_URL)('assinaturas — integração com Postgres real',
       } finally {
         await dono.delete(schema.assinaturas).where(eq(schema.assinaturas.negocioId, NEGOCIO_CASA_ID))
       }
+    })
+  })
+
+  describe('pagamento com outra mensalidade ainda vencida', () => {
+    const outroId = '77777777-7777-4777-8777-' + String(marca).slice(-12).padStart(12, '0')
+    const sub = `sub_dupla_${marca}`
+    const aviso = (event: string, payment: Record<string, unknown>) => ({
+      id: `evt_${marca}_${++n}`,
+      event,
+      payment: { subscription: sub, ...payment },
+    })
+    const situacao = async () =>
+      (await dono.select().from(schema.assinaturas).where(eq(schema.assinaturas.negocioId, outroId)))[0]
+
+    beforeAll(async () => {
+      await dono.insert(schema.negocios).values({ id: outroId, slug: `dupla-${marca}`, nome: 'Estúdio Duas Contas' })
+      await dono
+        .insert(schema.assinaturas)
+        .values({ negocioId: outroId, plano: 'solo', valorCentavos: 4990, situacao: 'ativa', asaasAssinaturaId: sub })
+    })
+
+    afterAll(async () => {
+      await dono.delete(schema.negocios).where(eq(schema.negocios.id, outroId))
+    })
+
+    it('pagar só a mais nova não apaga o atraso da antiga; pagar a antiga apaga', async () => {
+      await tratarEventoAsaas(
+        aviso('PAYMENT_OVERDUE', { id: 'pay_nov', status: 'OVERDUE', dueDate: '2026-11-01', invoiceUrl: 'https://sandbox.asaas.com/i/nov' })
+      )
+      // A cobrança nova (ainda no prazo) não troca o link da vencida
+      await tratarEventoAsaas(
+        aviso('PAYMENT_CREATED', { id: 'pay_dez', status: 'PENDING', dueDate: '2026-12-01', invoiceUrl: 'https://sandbox.asaas.com/i/dez' })
+      )
+      expect(await situacao()).toMatchObject({ atrasadaDesde: '2026-11-01', linkPagamento: 'https://sandbox.asaas.com/i/nov' })
+
+      vi.mocked(cobrancasDaAssinatura).mockResolvedValueOnce([
+        { id: 'pay_dez', status: 'RECEIVED', dueDate: '2026-12-01' },
+        { id: 'pay_nov', status: 'OVERDUE', dueDate: '2026-11-01', invoiceUrl: 'https://sandbox.asaas.com/i/nov' },
+      ])
+      expect(await tratarEventoAsaas(aviso('PAYMENT_RECEIVED', { id: 'pay_dez', status: 'RECEIVED', dueDate: '2026-12-01' }))).toBe(
+        'pagamento recebido, ainda com cobrança vencida'
+      )
+      expect(await situacao()).toMatchObject({
+        situacao: 'atrasada',
+        atrasadaDesde: '2026-11-01',
+        linkPagamento: 'https://sandbox.asaas.com/i/nov',
+      })
+
+      vi.mocked(cobrancasDaAssinatura).mockResolvedValueOnce([
+        { id: 'pay_dez', status: 'RECEIVED', dueDate: '2026-12-01' },
+        { id: 'pay_nov', status: 'RECEIVED', dueDate: '2026-11-01' },
+      ])
+      await tratarEventoAsaas(aviso('PAYMENT_RECEIVED', { id: 'pay_nov', status: 'RECEIVED', dueDate: '2026-11-01' }))
+      expect(await situacao()).toMatchObject({ situacao: 'ativa', atrasadaDesde: null, linkPagamento: null })
     })
   })
 })
