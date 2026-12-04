@@ -37,7 +37,10 @@ const navItems = [
 
 const itemNegocios = { href: '/admin/negocios', label: 'Negócios', icone: Building2, exact: false }
 
-export function AdminNav({ plataforma = false }: { plataforma?: boolean }) {
+const itemExportar = navItems.find((item) => item.href === '/admin/exportar')!
+
+/** soExportacao: negócio desligado, que só pode baixar os dados (lib/negocio/encerramento.ts) */
+export function AdminNav({ plataforma = false, soExportacao = false }: { plataforma?: boolean; soExportacao?: boolean }) {
   const pathname = usePathname()
   const router = useRouter()
   const termos = termosMaiusculos(useIdentidade().termos)
@@ -53,7 +56,7 @@ export function AdminNav({ plataforma = false }: { plataforma?: boolean }) {
   return (
     <nav className="flex-1 flex flex-col p-3">
       <ul className="space-y-1 flex-1">
-        {(plataforma ? [...navItems, itemNegocios] : navItems).map((item) => {
+        {(soExportacao ? [itemExportar] : plataforma ? [...navItems, itemNegocios] : navItems).map((item) => {
           const ativo = item.exact
             ? pathname === item.href
             : pathname.startsWith(item.href)

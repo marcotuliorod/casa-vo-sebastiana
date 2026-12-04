@@ -70,6 +70,11 @@ export const negocios = pgTable(
     slug: text("slug").notNull().unique("negocios_slug_unique"),
     nome: text("nome").notNull(),
     ativo: boolean("ativo").notNull().default(true),
+    /**
+     * Quando o negócio foi desligado (pela plataforma ou pelo fim da assinatura). O dono
+     * ainda baixa os dados por PRAZO_EXPORTACAO_DIAS a partir daqui (lib/negocio/encerramento.ts).
+     */
+    desligadoEm: timestamp("desligado_em", { withTimezone: true }),
     criadoEm: timestamp("criado_em", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -149,6 +154,8 @@ export const assinaturas = pgTable(
     proximoVencimento: date('proximo_vencimento'),
     /** Até quando está pago (vencimento da última cobrança paga + 1 mês) */
     pagoAte: date('pago_ate'),
+    /** Quando o fim da assinatura cancelada desligou o negócio (null = ainda não desligou) */
+    encerradaEm: timestamp('encerrada_em', { withTimezone: true }),
     criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
     atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).notNull().defaultNow(),
   },

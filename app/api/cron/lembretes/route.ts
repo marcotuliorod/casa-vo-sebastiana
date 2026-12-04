@@ -1,5 +1,6 @@
 // Cron job (de hora em hora): lembretes de horário (a partir das 09:00 BRT),
-// lembretes de eventos e reenvio da fila email_queue.
+// lembretes de eventos, reenvio da fila email_queue e desligamento dos negócios
+// cuja assinatura cancelada chegou ao fim.
 // Disparado pelo container `cron` do Docker Compose (ver docker/cron/)
 
 import { NextRequest, NextResponse } from 'next/server'
@@ -13,6 +14,7 @@ import { amanha } from '@/lib/utils/date'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { apagarClienteComHistorico, idsCadastrosVencidos } from '@/lib/db/clientes'
 import { listarIdsNegociosAtivos } from '@/lib/queries/negocios'
+import { encerrarAssinaturasVencidas } from '@/lib/cobranca/assinatura'
 import { comNegocio, comoOperacaoGeral, doNegocio, negocioDaConsulta } from '@/lib/negocio/contexto'
 import { urlDoNegocio } from '@/lib/negocio/atual'
 import { timingSafeEqual } from 'node:crypto'
@@ -100,6 +102,16 @@ export async function GET(request: NextRequest) {
   // eventos e fila de retry rodam sempre.
   const rodarLembretesHorario = horaDeLembretesHorario(agoraCron)
 
+  // Fim da conta: assinatura cancelada cujo período pago acabou desliga o negócio
+  // (o dono ainda baixa os dados por 30 dias). Antes dos lembretes, para não avisar
+  // clientes de um negócio que acabou de sair do ar.
+  let negociosDesligados = 0
+  try {
+    negociosDesligados = await encerrarAssinaturasVencidas()
+  } catch (erro) {
+    console.error('[Cron lembretes] Falha ao encerrar assinaturas vencidas:', erro instanceof Error ? erro.message : erro)
+  }
+
   // Cada negócio é processado com os próprios dados e as próprias informações
   // (endereço, contato) nos e-mails. A limpeza de registros antigos é geral.
   const total = contagemVazia()
@@ -151,6 +163,7 @@ export async function GET(request: NextRequest) {
       total: total.totalFila,
     },
     email_disponivel: emailDisponivel,
+    negocios_desligados: negociosDesligados,
   })
 }
 

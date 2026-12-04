@@ -40,6 +40,9 @@ describe.skipIf(!DATABASE_URL)('donos de negócio — integração com Postgres 
   const marca = Date.now()
   const ativoId = '33333333-3333-4333-8333-' + String(marca).slice(-12).padStart(12, '0')
   const desligadoId = '44444444-4444-4444-8444-' + String(marca).slice(-12).padStart(12, '0')
+  const recemDesligadoId = '55555555-5555-4555-8555-' + String(marca).slice(-12).padStart(12, '0')
+  const desligadoHa31DiasId = '7a7a7a7a-7a7a-4a7a-8a7a-' + String(marca).slice(-12).padStart(12, '0')
+  const DIA = 24 * 60 * 60 * 1000
   const emailDona = `dona-${marca}@teste.com`
 
   beforeAll(async () => {
@@ -48,15 +51,31 @@ describe.skipIf(!DATABASE_URL)('donos de negócio — integração com Postgres 
     await dono.insert(schema.negocios).values([
       { id: ativoId, slug: `ativo-${marca}`, nome: 'Estúdio Ativo' },
       { id: desligadoId, slug: `desligado-${marca}`, nome: 'Estúdio Desligado', ativo: false },
+      {
+        id: recemDesligadoId,
+        slug: `recem-${marca}`,
+        nome: 'Estúdio Recém-desligado',
+        ativo: false,
+        desligadoEm: new Date(Date.now() - 2 * DIA),
+      },
+      {
+        id: desligadoHa31DiasId,
+        slug: `antigo-${marca}`,
+        nome: 'Estúdio Antigo',
+        ativo: false,
+        desligadoEm: new Date(Date.now() - 31 * DIA),
+      },
     ])
     await dono.insert(schema.membrosNegocio).values([
       { negocioId: ativoId, email: emailDona },
       { negocioId: desligadoId, email: emailDona },
+      { negocioId: recemDesligadoId, email: emailDona },
+      { negocioId: desligadoHa31DiasId, email: emailDona },
     ])
   })
 
   afterAll(async () => {
-    await dono.delete(schema.negocios).where(inArray(schema.negocios.id, [ativoId, desligadoId]))
+    await dono.delete(schema.negocios).where(inArray(schema.negocios.id, [ativoId, desligadoId, recemDesligadoId, desligadoHa31DiasId]))
     await client.end()
   })
 
@@ -68,9 +87,12 @@ describe.skipIf(!DATABASE_URL)('donos de negócio — integração com Postgres 
     delete process.env.ADMIN_EMAIL_NOTIFICACOES
   })
 
-  it('a dona só tem acesso aos negócios ativos, com o e-mail em qualquer caixa', async () => {
+  it('a dona tem acesso aos ativos e, só para exportar, aos desligados há menos de 30 dias', async () => {
     const lista = await negociosDoMembro(emailDona.toUpperCase())
-    expect(lista.map((n) => n.id)).toEqual([ativoId])
+    expect(lista.map((n) => n.id)).toEqual([ativoId, recemDesligadoId])
+    expect(lista[0].exportarAte).toBeNull()
+    const ate = lista[1].exportarAte!.getTime()
+    expect(Math.abs(ate - (Date.now() + 28 * DIA))).toBeLessThan(60_000)
   })
 
   it('o banco recusa e-mail com maiúsculas e cadastro repetido', async () => {
@@ -89,6 +111,14 @@ describe.skipIf(!DATABASE_URL)('donos de negócio — integração com Postgres 
   describe('negócio aberto no painel', () => {
     beforeEach(() => {
       req.cabecalhos = new Headers({ [CABECALHO_PAINEL]: '1' })
+    })
+
+    it('com o cookie no negócio desligado, a dona abre ele (para exportar)', async () => {
+      req.email = emailDona
+      req.cookie = recemDesligadoId
+      expect(await negocioAtual()).toBe(recemDesligadoId)
+      req.cookie = desligadoHa31DiasId
+      expect(await negocioAtual()).toBe(ativoId)
     })
 
     it('a dona abre o negócio dela, mesmo com o cookie apontando para outro', async () => {

@@ -1,6 +1,8 @@
 import Link from 'next/link'
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getAdminUser } from '@/lib/auth/admin'
+import { getUsuarioDoPainel } from '@/lib/auth/admin'
+import { CABECALHO_CAMINHO_PAINEL } from '@/lib/negocio/rotas'
 import { Logo } from '@/components/shared/Logo'
 import { AdminNav } from './AdminNav'
 import { getInfoCasa } from '@/lib/queries/casa'
@@ -21,13 +23,21 @@ export const metadata = {
 }
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  // getAdminUser confere a allowlist da plataforma ou o cadastro de dono no banco —
+  // getUsuarioDoPainel confere a allowlist da plataforma ou o cadastro de dono no banco —
   // o proxy já faz uma checagem, isto é defesa em profundidade caso o layout seja
   // alcançado por outro caminho.
-  const user = await getAdminUser()
+  const user = await getUsuarioDoPainel()
 
   if (!user) {
     redirect('/auth/login')
+  }
+
+  // Negócio desligado há menos de 30 dias: só a tela de exportação (as ações das
+  // outras telas já recusam, porque getAdminUser não deixa passar)
+  const soExportacao = user.soExportacao
+  if (soExportacao) {
+    const caminho = (await headers()).get(CABECALHO_CAMINHO_PAINEL) ?? ''
+    if (caminho !== '/admin/exportar') redirect('/admin/exportar')
   }
 
   const [infoCasa, acesso, abertoId, identidade] = await Promise.all([
@@ -48,7 +58,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Logo size="sm" className="flex-col" />
             <TrocaNegocio negocios={acesso.negocios} abertoId={abertoId} className="mt-3" />
           </div>
-          <AdminNav plataforma={user.plataforma} />
+          <AdminNav plataforma={user.plataforma} soExportacao={soExportacao} />
           <p className="mt-auto border-t px-5 py-3 text-xs text-gray-400">
             <span className="font-serif font-semibold text-brand-dark">{NOME_CALMARCA}</span> · Agenda online para quem
             cuida
@@ -65,72 +75,89 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
           {/* Nav mobile */}
           <nav className="md:hidden bg-white border-b px-4 py-2 flex gap-2 overflow-x-auto">
-            <Link
-              href="/admin"
-              className="text-xs text-brand font-medium whitespace-nowrap px-3 py-1.5 rounded-full bg-brand-light"
-            >
-              Dashboard
-            </Link>
-            <Link
-              href="/admin/agendamentos"
-              className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
-            >
-              Agendamentos
-            </Link>
-            <Link
-              href="/admin/disponibilidade"
-              className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
-            >
-              Disponibilidade
-            </Link>
-            <Link
-              href="/admin/eventos"
-              className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
-            >
-              Eventos
-            </Link>
-            <Link
-              href="/admin/clientes"
-              className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
-            >
-              {maiuscula(identidade.termos.clientes)}
-            </Link>
-            <Link
-              href="/admin/profissionais"
-              className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
-            >
-              {maiuscula(identidade.termos.profissionais)}
-            </Link>
-            <Link
-              href="/admin/recados"
-              className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
-            >
-              Mural
-            </Link>
-            <Link
-              href="/admin/negocio"
-              className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
-            >
-              Informações
-            </Link>
-            <Link
-              href="/admin/assinatura"
-              className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
-            >
-              Assinatura
-            </Link>
-            {user.plataforma ? (
+            {soExportacao ? (
               <Link
-                href="/admin/negocios"
-                className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
+                href="/admin/exportar"
+                className="text-xs text-brand font-medium whitespace-nowrap px-3 py-1.5 rounded-full bg-brand-light"
               >
-                Negócios
+                Exportar dados
               </Link>
-            ) : null}
+            ) : (
+              <>
+                <Link
+                  href="/admin"
+                  className="text-xs text-brand font-medium whitespace-nowrap px-3 py-1.5 rounded-full bg-brand-light"
+                >
+                  Dashboard
+                </Link>
+                <Link
+                  href="/admin/agendamentos"
+                  className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
+                >
+                  Agendamentos
+                </Link>
+                <Link
+                  href="/admin/disponibilidade"
+                  className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
+                >
+                  Disponibilidade
+                </Link>
+                <Link
+                  href="/admin/eventos"
+                  className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
+                >
+                  Eventos
+                </Link>
+                <Link
+                  href="/admin/clientes"
+                  className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
+                >
+                  {maiuscula(identidade.termos.clientes)}
+                </Link>
+                <Link
+                  href="/admin/profissionais"
+                  className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
+                >
+                  {maiuscula(identidade.termos.profissionais)}
+                </Link>
+                <Link
+                  href="/admin/recados"
+                  className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
+                >
+                  Mural
+                </Link>
+                <Link
+                  href="/admin/negocio"
+                  className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
+                >
+                  Informações
+                </Link>
+                <Link
+                  href="/admin/exportar"
+                  className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
+                >
+                  Exportar dados
+                </Link>
+                <Link
+                  href="/admin/assinatura"
+                  className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
+                >
+                  Assinatura
+                </Link>
+                {user.plataforma ? (
+                  <Link
+                    href="/admin/negocios"
+                    className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
+                  >
+                    Negócios
+                  </Link>
+                ) : null}
+              </>
+            )}
           </nav>
 
           <main className="flex-1 p-6">
-            <AvisoPrivacidade info={infoCasa} />
+            {soExportacao ? null : <AvisoPrivacidade info={infoCasa} />}
             {children}
           </main>
         </div>

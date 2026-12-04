@@ -20,7 +20,15 @@ vi.mock('@/lib/cobranca/asaas', async (importOriginal) => ({
   cancelarAssinatura: vi.fn(async () => undefined),
 }))
 
-import { assinaturaDoNegocio, cancelar, contratar, tratarEventoAsaas } from '@/lib/cobranca/assinatura'
+import {
+  assinaturaDoNegocio,
+  cancelar,
+  contratar,
+  encerrarAssinaturasVencidas,
+  tratarEventoAsaas,
+} from '@/lib/cobranca/assinatura'
+import { hojeBr } from '@/lib/utils/date'
+import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 import { cancelarAssinatura } from '@/lib/cobranca/asaas'
 import { POST } from '@/app/api/webhooks/asaas/route'
 
@@ -112,11 +120,61 @@ describe.skipIf(!DATABASE_URL)('assinaturas — integração com Postgres real',
   })
 
   it('cancelar apaga no Asaas e marca como cancelada; avisos depois disso não reativam', async () => {
-    await cancelar(negocioId)
+    // Pago até 2027-02-04: o negócio só sai do ar se essa data já passou
+    expect(await cancelar(negocioId)).toEqual({ desligado: hojeBr() >= '2027-02-04' })
     expect(cancelarAssinatura).toHaveBeenCalledWith(assinaturaId)
     expect((await assinaturaDoNegocio(negocioId))?.situacao).toBe('cancelada')
     expect(await tratarEventoAsaas(evento('PAYMENT_RECEIVED', { status: 'RECEIVED', dueDate: '2027-02-04' }))).toBe(
       'assinatura cancelada'
     )
+  })
+
+  describe('fim da conta depois do cancelamento', () => {
+    const negocio = async () =>
+      (await dono.select().from(schema.negocios).where(eq(schema.negocios.id, negocioId)))[0]
+
+    beforeAll(async () => {
+      // Volta ao ponto logo depois do cancelamento, seja qual for a data de hoje
+      await dono.update(schema.negocios).set({ ativo: true, desligadoEm: null }).where(eq(schema.negocios.id, negocioId))
+      await dono.update(schema.assinaturas).set({ encerradaEm: null }).where(eq(schema.assinaturas.negocioId, negocioId))
+    })
+
+    it('o negócio segue no ar até o fim do período pago', async () => {
+      expect(await encerrarAssinaturasVencidas('2027-02-03', negocioId)).toBe(0)
+      expect((await negocio()).ativo).toBe(true)
+    })
+
+    it('no fim do período pago, o negócio é desligado e começa o prazo de 30 dias', async () => {
+      expect(await encerrarAssinaturasVencidas('2027-02-04', negocioId)).toBe(1)
+      const n = await negocio()
+      expect(n.ativo).toBe(false)
+      expect(Math.abs(n.desligadoEm!.getTime() - Date.now())).toBeLessThan(60_000)
+      expect((await assinaturaDoNegocio(negocioId))?.encerradaEm).not.toBeNull()
+    })
+
+    it('não desliga de novo (a plataforma pode religar)', async () => {
+      await dono.update(schema.negocios).set({ ativo: true, desligadoEm: null }).where(eq(schema.negocios.id, negocioId))
+      expect(await encerrarAssinaturasVencidas('2027-06-01', negocioId)).toBe(0)
+      expect((await negocio()).ativo).toBe(true)
+    })
+
+    it('assinar de novo zera o encerramento', async () => {
+      await contratar({ negocioId, plano: 'solo', nome: 'Ana', documento: '52998224725', email: 'ana@teste.com' })
+      expect((await assinaturaDoNegocio(negocioId))?.encerradaEm).toBeNull()
+    })
+
+    it('nunca desliga o negócio principal do site', async () => {
+      await dono
+        .insert(schema.assinaturas)
+        .values({ negocioId: NEGOCIO_CASA_ID, plano: 'solo', valorCentavos: 4990, situacao: 'cancelada', pagoAte: '2027-01-01' })
+        .onConflictDoNothing()
+      try {
+        expect(await encerrarAssinaturasVencidas('2027-06-01', NEGOCIO_CASA_ID)).toBe(0)
+        const [casa] = await dono.select().from(schema.negocios).where(eq(schema.negocios.id, NEGOCIO_CASA_ID))
+        expect(casa.ativo).toBe(true)
+      } finally {
+        await dono.delete(schema.assinaturas).where(eq(schema.assinaturas.negocioId, NEGOCIO_CASA_ID))
+      }
+    })
   })
 })

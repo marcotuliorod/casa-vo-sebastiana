@@ -30,7 +30,7 @@ export function TrocaNegocio({ negocios, abertoId, className }: Props) {
         {negocios.map((n) => (
           <option key={n.id} value={n.id}>
             {n.nome}
-            {n.ativo ? '' : ' (desligado)'}
+            {n.exportarAte ? ' (só exportação)' : n.ativo ? '' : ' (desligado)'}
           </option>
         ))}
       </select>

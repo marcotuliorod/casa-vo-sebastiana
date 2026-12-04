@@ -10,8 +10,10 @@ import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 import { acessoDoUsuario, escolherNegocio } from '@/lib/negocio/painel'
 import { negociosDoMembro, todosOsNegocios } from '@/lib/negocio/membros'
 
-const A = { id: '11111111-1111-4111-8111-111111111111', nome: 'A', slug: 'a', ativo: true }
-const B = { id: '22222222-2222-4222-8222-222222222222', nome: 'B', slug: 'b', ativo: true }
+const A = { id: '11111111-1111-4111-8111-111111111111', nome: 'A', slug: 'a', ativo: true, exportarAte: null }
+const B = { id: '22222222-2222-4222-8222-222222222222', nome: 'B', slug: 'b', ativo: true, exportarAte: null }
+/** Desligado, ainda no prazo de exportação; o nome vem antes na ordem alfabética */
+const D = { id: '33333333-3333-4333-8333-333333333333', nome: '0 D', slug: 'd', ativo: false, exportarAte: new Date('2099-01-01') }
 
 afterEach(() => {
   delete process.env.ADMIN_EMAILS
@@ -25,8 +27,11 @@ describe('acessoDoUsuario', () => {
 
   it('quem está na allowlist é da plataforma e vê todos os negócios', async () => {
     process.env.ADMIN_EMAILS = 'admin@test.com'
-    vi.mocked(todosOsNegocios).mockResolvedValueOnce([A, B])
-    expect(await acessoDoUsuario('Admin@Test.com')).toEqual({ plataforma: true, negocios: [A, B] })
+    vi.mocked(todosOsNegocios).mockResolvedValueOnce([
+      { ...A, desligadoEm: null },
+      { ...B, desligadoEm: null },
+    ])
+    expect(await acessoDoUsuario('Admin@Test.com')).toMatchObject({ plataforma: true, negocios: [A, B] })
   })
 
   it('o dono vê só os negócios que administra', async () => {
@@ -43,6 +48,12 @@ describe('escolherNegocio', () => {
 
   it('ignora escolha de negócio de outra pessoa (cookie editado) e abre o primeiro dela', () => {
     expect(escolherNegocio({ plataforma: false, negocios: [A] }, B.id)).toBe(A.id)
+  })
+
+  it('sem escolha, abre um negócio em uso antes de um desligado', () => {
+    expect(escolherNegocio({ plataforma: false, negocios: [D, A] }, undefined)).toBe(A.id)
+    expect(escolherNegocio({ plataforma: false, negocios: [D] }, undefined)).toBe(D.id)
+    expect(escolherNegocio({ plataforma: false, negocios: [D, A] }, D.id)).toBe(D.id)
   })
 
   it('dono sem negócio nenhum não abre nada', () => {

@@ -3,11 +3,13 @@
 // qualquer negócio, por isso roda como operação geral; quem chama decide de qual
 // negócio se trata (o do painel, conferido contra o acesso de quem entrou).
 
-import { eq } from 'drizzle-orm'
+import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { addMonths, format, parseISO } from 'date-fns'
 import { db } from '@/lib/db'
-import { assinaturas, eventosAsaas } from '@/lib/db/schema'
-import { comoOperacaoGeral } from '@/lib/negocio/contexto'
+import { assinaturas, eventosAsaas, negocios } from '@/lib/db/schema'
+import { comoOperacaoGeral, negocioPadraoId } from '@/lib/negocio/contexto'
+import { assinaturaTerminou } from '@/lib/negocio/encerramento'
+import { esquecerEnderecos } from '@/lib/negocio/atual'
 import { hojeBr } from '@/lib/utils/date'
 import {
   cancelarAssinatura,
@@ -81,6 +83,7 @@ export async function contratar(dados: {
     asaasAssinaturaId: assinaturaId,
     linkPagamento: aberta?.invoiceUrl ?? null,
     proximoVencimento: aberta?.dueDate ?? vencimento,
+    encerradaEm: null,
     atualizadoEm: new Date(),
   }
   return comoOperacaoGeral(async () => {
@@ -93,10 +96,14 @@ export async function contratar(dados: {
   })
 }
 
-/** Cancela no Asaas (apaga as cobranças em aberto) e marca como cancelada. */
-export async function cancelar(negocioId: string): Promise<void> {
+/**
+ * Cancela no Asaas (apaga as cobranças em aberto) e marca como cancelada. O sistema
+ * segue funcionando até o fim do período pago; se ele já acabou, o negócio é
+ * desligado na hora (encerrarAssinaturasVencidas). Devolve se desligou agora.
+ */
+export async function cancelar(negocioId: string): Promise<{ desligado: boolean }> {
   const atual = await assinaturaDoNegocio(negocioId)
-  if (!atual || atual.situacao === 'cancelada') return
+  if (!atual || atual.situacao === 'cancelada') return { desligado: false }
   if (atual.asaasAssinaturaId) await cancelarAssinatura(atual.asaasAssinaturaId)
   await comoOperacaoGeral(() =>
     db
@@ -104,6 +111,54 @@ export async function cancelar(negocioId: string): Promise<void> {
       .set({ situacao: 'cancelada', linkPagamento: null, atualizadoEm: new Date() })
       .where(eq(assinaturas.negocioId, negocioId))
   )
+  const desligados = await encerrarAssinaturasVencidas(hojeBr(), negocioId)
+  return { desligado: desligados > 0 }
+}
+
+/**
+ * Fim da conta por cancelamento (termos de uso, item 10): desliga os negócios cuja
+ * assinatura cancelada chegou ao fim do período pago. A partir daí o dono só baixa
+ * os dados, por 30 dias (lib/negocio/encerramento.ts). Roda no cron de hora em hora
+ * e logo depois de um cancelamento. Nunca desliga o negócio principal do site.
+ * Devolve quantos negócios foram desligados.
+ */
+export async function encerrarAssinaturasVencidas(hoje: string = hojeBr(), soDoNegocio?: string): Promise<number> {
+  const desligados = await comoOperacaoGeral(() =>
+    db.transaction(async (tx) => {
+      const canceladas = await tx
+        .select({
+          negocioId: assinaturas.negocioId,
+          situacao: assinaturas.situacao,
+          pagoAte: assinaturas.pagoAte,
+          encerradaEm: assinaturas.encerradaEm,
+        })
+        .from(assinaturas)
+        .where(
+          and(
+            eq(assinaturas.situacao, 'cancelada'),
+            isNull(assinaturas.encerradaEm),
+            soDoNegocio ? eq(assinaturas.negocioId, soDoNegocio) : undefined
+          )
+        )
+        .for('update')
+      const ids = canceladas
+        .filter((a) => a.negocioId !== negocioPadraoId() && assinaturaTerminou(a, hoje))
+        .map((a) => a.negocioId)
+      if (ids.length === 0) return 0
+
+      const agora = new Date()
+      await tx.update(assinaturas).set({ encerradaEm: agora, atualizadoEm: agora }).where(inArray(assinaturas.negocioId, ids))
+      // Negócio que a plataforma já tinha desligado mantém a data (e o prazo) de antes
+      const linhas = await tx
+        .update(negocios)
+        .set({ ativo: false, desligadoEm: agora })
+        .where(and(inArray(negocios.id, ids), eq(negocios.ativo, true)))
+        .returning({ id: negocios.id })
+      return linhas.length
+    })
+  )
+  if (desligados > 0) esquecerEnderecos()
+  return desligados
 }
 
 // ─── Avisos do Asaas ──────────────────────────────────────────

@@ -7,6 +7,9 @@ import { listaEspera, membrosNegocio } from '@/lib/db/schema'
 import { getUsuarioPlataforma } from '@/lib/auth/admin'
 import { comoOperacaoGeral, negocioPadraoId } from '@/lib/negocio/contexto'
 import { todosOsNegocios } from '@/lib/negocio/membros'
+import { situacaoDoNegocio } from '@/lib/negocio/encerramento'
+import { formatInTimeZone } from 'date-fns-tz'
+import { FUSO_HORARIO_BR } from '@/lib/utils/date'
 import { todasAsAssinaturas } from '@/lib/cobranca/assinatura'
 import { PLANOS, type Plano } from '@/lib/cobranca/planos'
 import { negocioDoPainel } from '@/lib/negocio/painel'
@@ -61,6 +64,7 @@ export default async function NegociosPage() {
           const assinatura = assinaturas.find((a) => a.negocioId === n.id)
           const ehPadrao = n.id === padrao
           const endereco = ehPadrao ? base : `${base}/${n.slug}`
+          const situacao = situacaoDoNegocio(n)
           return (
             <li key={n.id}>
               <AdminCard>
@@ -69,7 +73,13 @@ export default async function NegociosPage() {
                     <h2 className="font-semibold text-gray-900">{n.nome}</h2>
                     {n.id === aberto ? <Badge variant="secondary">Aberto no painel</Badge> : null}
                     {ehPadrao ? <Badge variant="outline">Endereço principal</Badge> : null}
-                    {!n.ativo ? <Badge variant="destructive">Desligado</Badge> : null}
+                    {situacao.tipo === 'exportacao' ? (
+                      <Badge variant="destructive">
+                        Desligado · dono baixa os dados até {formatInTimeZone(situacao.ate, FUSO_HORARIO_BR, 'dd/MM/yyyy')}
+                      </Badge>
+                    ) : situacao.tipo === 'encerrado' ? (
+                      <Badge variant="destructive">Desligado · sem acesso do dono</Badge>
+                    ) : null}
                     {assinatura ? (
                       <Badge
                         variant={
