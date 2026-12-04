@@ -15,6 +15,11 @@ vi.mock('@/lib/queries/casa', async (importOriginal) => {
   return { ...real, getInfoCasa: vi.fn(async () => real.INFO_CASA_VAZIA) }
 })
 vi.mock('next/navigation', () => ({ redirect: vi.fn(), notFound: vi.fn(), unstable_rethrow: vi.fn() }))
+// Agenda no ar (sem suspensão por atraso), salvo nos testes que dizem o contrário
+vi.mock('@/lib/negocio/suspensao-servidor', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/negocio/suspensao-servidor')>()),
+  agendaSuspensa: vi.fn(async () => false),
+}))
 // A gravação do cadastro é a real; a consulta de conflito de telefone é controlada pelo teste
 const telefoneDeOutroCadastro = vi.fn(async () => false)
 vi.mock('@/lib/db/clientes', async (importOriginal) => ({
@@ -367,6 +372,18 @@ describe('criarAgendamento — agenda por profissional', () => {
 })
 
 describe('criarAgendamento — validação no servidor', () => {
+  it('com a agenda suspensa por atraso na mensalidade, não cria agendamento nem inscrição', async () => {
+    const { agendaSuspensa, MENSAGEM_AGENDA_SUSPENSA } = await import('@/lib/negocio/suspensao-servidor')
+    vi.mocked(agendaSuspensa).mockResolvedValue(true)
+    try {
+      expect(await criarAgendamento(null, formAgendamento())).toEqual({ erro: MENSAGEM_AGENDA_SUSPENSA })
+      expect(await inscreverEmEvento(null, formInscricao())).toEqual({ erro: MENSAGEM_AGENDA_SUSPENSA })
+      expect(mockEnviarEmail).not.toHaveBeenCalled()
+    } finally {
+      vi.mocked(agendaSuspensa).mockResolvedValue(false)
+    }
+  })
+
   // "Hoje" nos testes é 01/04/2025 às 08:00 (horário de Brasília)
 
   it('recusa data que já passou', async () => {

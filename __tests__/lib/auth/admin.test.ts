@@ -10,11 +10,25 @@ vi.mock('@/lib/negocio/membros', async (importOriginal) => ({
 vi.mock('@/lib/auth/config', () => ({
   auth: vi.fn(),
 }))
+// Aceite dos termos: por padrão, já aceitou a versão atual
+vi.mock('@/lib/termos/aceite', () => ({
+  aceiteDaVersaoAtual: vi.fn(async () => new Date('2026-12-04T12:00:00Z')),
+}))
 
 import { auth } from '@/lib/auth/config'
 import { emailAutorizado } from '@/lib/auth/emails'
-import { getAdminUser, getUsuarioDoPainel, getUsuarioPlataforma, verificarAdmin } from '@/lib/auth/admin'
+import {
+  getAdminUser,
+  getUsuarioDaAssinatura,
+  getUsuarioDoPainel,
+  getUsuarioPlataforma,
+  verificarAdmin,
+} from '@/lib/auth/admin'
 import { negociosDoMembro } from '@/lib/negocio/membros'
+import { aceiteDaVersaoAtual } from '@/lib/termos/aceite'
+
+const EM_DIA = { tipo: 'em-dia' as const }
+const ESTUDIO = { id: '22222222-2222-4222-8222-222222222222', nome: 'Estúdio', slug: 'estudio', ativo: true, exportarAte: null, cobranca: EM_DIA }
 
 const mockAuth = auth as ReturnType<typeof vi.fn>
 
@@ -24,6 +38,7 @@ function mkSession(user: { email: string; id: string } | null) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.mocked(negociosDoMembro).mockResolvedValue([])
   delete process.env.ADMIN_EMAILS
   delete process.env.ADMIN_EMAIL_NOTIFICACOES
 })
@@ -97,7 +112,7 @@ describe('getAdminUser / verificarAdmin', () => {
   it('aceita quem administra um negócio, sem ser da plataforma', async () => {
     process.env.ADMIN_EMAILS = 'admin@test.com'
     vi.mocked(negociosDoMembro).mockResolvedValueOnce([
-      { id: '22222222-2222-4222-8222-222222222222', nome: 'Estúdio', slug: 'estudio', ativo: true, exportarAte: null },
+      ESTUDIO,
     ])
     mockAuth.mockResolvedValue(mkSession({ email: 'Dona@Test.com', id: 'uid-2' }))
     expect(await getAdminUser()).toEqual({ email: 'Dona@Test.com', id: 'uid-2', plataforma: false })
@@ -113,10 +128,20 @@ describe('getAdminUser / verificarAdmin', () => {
         slug: 'estudio',
         ativo: false,
         exportarAte: new Date('2099-01-01T00:00:00Z'),
+        cobranca: EM_DIA,
       },
     ])
     mockAuth.mockResolvedValue(mkSession({ email: 'dona@test.com', id: 'uid-2' }))
-    expect(await getUsuarioDoPainel()).toEqual({ email: 'dona@test.com', id: 'uid-2', plataforma: false, soExportacao: true })
+    expect(await getUsuarioDoPainel()).toEqual({
+      email: 'dona@test.com',
+      id: 'uid-2',
+      plataforma: false,
+      soExportacao: true,
+      suspenso: false,
+      precisaAceitar: false,
+    })
+    // Para só baixar os dados, não precisa aceitar os termos
+    expect(aceiteDaVersaoAtual).not.toHaveBeenCalled()
     // Todas as telas e ações (menos a exportação) passam por getAdminUser/verificarAdmin
     expect(await getAdminUser()).toBeNull()
     expect(await verificarAdmin()).toBe('Não autorizado.')
@@ -125,7 +150,46 @@ describe('getAdminUser / verificarAdmin', () => {
   it('a plataforma nunca fica só com a exportação', async () => {
     process.env.ADMIN_EMAILS = 'admin@test.com'
     mockAuth.mockResolvedValue(mkSession({ email: 'admin@test.com', id: 'uid-1' }))
-    expect(await getUsuarioDoPainel()).toMatchObject({ plataforma: true, soExportacao: false })
+    expect(await getUsuarioDoPainel()).toMatchObject({
+      plataforma: true,
+      soExportacao: false,
+      suspenso: false,
+      precisaAceitar: false,
+    })
+    expect(aceiteDaVersaoAtual).not.toHaveBeenCalled()
+  })
+
+  it('dono com o negócio suspenso por atraso só entra na assinatura (e na exportação)', async () => {
+    process.env.ADMIN_EMAILS = 'admin@test.com'
+    vi.mocked(negociosDoMembro).mockResolvedValue([
+      { ...ESTUDIO, cobranca: { tipo: 'suspensa', vencidaEm: '2026-11-01', suspensaDesde: '2026-11-17' } },
+    ])
+    mockAuth.mockResolvedValue(mkSession({ email: 'dona@test.com', id: 'uid-2' }))
+    expect(await getUsuarioDoPainel()).toMatchObject({ soExportacao: false, suspenso: true, precisaAceitar: false })
+    expect(await getAdminUser()).toBeNull()
+    expect(await verificarAdmin()).toBe('Não autorizado.')
+    expect(await getUsuarioDaAssinatura()).toEqual({ email: 'dona@test.com', id: 'uid-2', plataforma: false })
+  })
+
+  it('pagamento atrasado ainda dentro do prazo não limita o painel', async () => {
+    process.env.ADMIN_EMAILS = 'admin@test.com'
+    vi.mocked(negociosDoMembro).mockResolvedValue([
+      { ...ESTUDIO, cobranca: { tipo: 'atrasada', vencidaEm: '2026-12-01', suspendeEm: '2026-12-17' } },
+    ])
+    mockAuth.mockResolvedValue(mkSession({ email: 'dona@test.com', id: 'uid-2' }))
+    expect(await getAdminUser()).toEqual({ email: 'dona@test.com', id: 'uid-2', plataforma: false })
+  })
+
+  it('dono que ainda não aceitou os termos não usa o painel nem a assinatura', async () => {
+    process.env.ADMIN_EMAILS = 'admin@test.com'
+    vi.mocked(negociosDoMembro).mockResolvedValue([ESTUDIO])
+    vi.mocked(aceiteDaVersaoAtual).mockResolvedValueOnce(null)
+    mockAuth.mockResolvedValue(mkSession({ email: 'dona@test.com', id: 'uid-2' }))
+    expect(await getUsuarioDoPainel()).toMatchObject({ precisaAceitar: true, suspenso: false })
+    vi.mocked(aceiteDaVersaoAtual).mockResolvedValueOnce(null)
+    expect(await getAdminUser()).toBeNull()
+    vi.mocked(aceiteDaVersaoAtual).mockResolvedValueOnce(null)
+    expect(await getUsuarioDaAssinatura()).toBeNull()
   })
 
   it('recusa quem perdeu o acesso ao negócio, mesmo com sessão válida', async () => {

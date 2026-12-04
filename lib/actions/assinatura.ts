@@ -1,11 +1,12 @@
 'use server'
 
-// Assinatura do sistema do negócio aberto no painel (tela /admin/assinatura).
+// Assinatura do sistema do negócio aberto no painel (tela /admin/assinatura). Também
+// funciona com o negócio suspenso por atraso: é por aqui que o dono volta a pagar.
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
-import { getAdminUser } from '@/lib/auth/admin'
+import { getUsuarioDaAssinatura } from '@/lib/auth/admin'
 import { negocioAtual } from '@/lib/negocio/atual'
 import { negocioPadraoId } from '@/lib/negocio/contexto'
 import { cobrancaConfigurada, ErroAsaas } from '@/lib/cobranca/asaas'
@@ -35,7 +36,7 @@ async function negocioQuePaga(): Promise<string | { erro: string }> {
 }
 
 export async function contratarPlano(_estado: EstadoAssinatura, formData: FormData): Promise<EstadoAssinatura> {
-  const usuario = await getAdminUser()
+  const usuario = await getUsuarioDaAssinatura()
   if (!usuario?.email) return { erro: 'Não autorizado.' }
   if (!cobrancaConfigurada()) return { erro: 'A cobrança ainda não está ligada no servidor.' }
 
@@ -72,7 +73,7 @@ export async function contratarPlano(_estado: EstadoAssinatura, formData: FormDa
 }
 
 export async function cancelarPlano(_estado: EstadoAssinatura): Promise<EstadoAssinatura> {
-  if (!(await getAdminUser())) return { erro: 'Não autorizado.' }
+  if (!(await getUsuarioDaAssinatura())) return { erro: 'Não autorizado.' }
   const negocio = await negocioQuePaga()
   if (typeof negocio !== 'string') return negocio
   let desligado = false

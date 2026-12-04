@@ -6,6 +6,7 @@ import { Logo } from '@/components/shared/Logo'
 import { AdminNav, AdminNavCelular } from './AdminNav'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { AvisoPrivacidade } from '@/components/admin/AvisoPrivacidade'
+import { AvisoCobranca } from '@/components/admin/AvisoCobranca'
 import { acessoDaSessao, negocioDoPainel } from '@/lib/negocio/painel'
 import { TrocaNegocio } from './TrocaNegocio'
 import { PrefixoNegocio } from '@/components/negocio/PrefixoNegocio'
@@ -21,6 +22,26 @@ export const metadata = {
   robots: { index: false, follow: false },
 }
 
+const CAMINHO_ACEITE = '/admin/aceite'
+
+/** Telas que continuam abertas com o negócio suspenso por atraso (lib/negocio/suspensao.ts). */
+const TELAS_DA_SUSPENSAO = ['/admin/assinatura', '/admin/exportar']
+
+/** Moldura da tela de aceite dos termos: só a marca da Calmarca e o conteúdo, sem menu. */
+function TelaAceite({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen bg-gray-50 px-4 py-10" style={estiloDaCor(COR_CALMARCA)}>
+      <div className="mx-auto max-w-xl space-y-6">
+        <p className="flex items-center justify-center gap-2 text-2xl">
+          <SimboloCalmarca />
+          <span className="font-serif font-semibold text-brand-dark">{NOME_CALMARCA}</span>
+        </p>
+        <main>{children}</main>
+      </div>
+    </div>
+  )
+}
+
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // getUsuarioDoPainel confere a allowlist da plataforma ou o cadastro de dono no banco —
   // o proxy já faz uma checagem, isto é defesa em profundidade caso o layout seja
@@ -31,12 +52,21 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect('/auth/login')
   }
 
-  // Negócio desligado há menos de 30 dias: só a tela de exportação (as ações das
-  // outras telas já recusam, porque getAdminUser não deixa passar)
+  // As ações das telas bloqueadas abaixo já recusam, porque getAdminUser não deixa passar
+  const caminho = (await headers()).get(CABECALHO_CAMINHO_PAINEL) ?? ''
   const soExportacao = user.soExportacao
   if (soExportacao) {
-    const caminho = (await headers()).get(CABECALHO_CAMINHO_PAINEL) ?? ''
+    // Negócio desligado há menos de 30 dias: só a tela de exportação
     if (caminho !== '/admin/exportar') redirect('/admin/exportar')
+  } else if (user.precisaAceitar) {
+    // Primeiro acesso (ou nova versão dos termos): só a tela de aceite, sem o menu
+    if (caminho !== CAMINHO_ACEITE) redirect(CAMINHO_ACEITE)
+    return <TelaAceite>{children}</TelaAceite>
+  } else if (caminho === CAMINHO_ACEITE) {
+    redirect('/admin')
+  } else if (user.suspenso && !TELAS_DA_SUSPENSAO.includes(caminho)) {
+    // Mensalidade com mais de 15 dias de atraso: só Assinatura e Exportar dados
+    redirect('/admin/assinatura')
   }
 
   const [infoCasa, acesso, abertoId, identidade] = await Promise.all([
@@ -45,6 +75,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     negocioDoPainel(),
     getIdentidade(),
   ])
+  const cobranca = acesso.negocios.find((n) => n.id === abertoId)?.cobranca ?? { tipo: 'em-dia' as const }
+  const restrito = soExportacao ? 'exportacao' : user.suspenso ? 'suspenso' : null
 
   // Logo e textos do painel são os do negócio aberto nele (não os do endereço)
   return (
@@ -57,7 +89,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Logo size="sm" className="flex-col" />
             <TrocaNegocio negocios={acesso.negocios} abertoId={abertoId} className="mt-3" />
           </div>
-          <AdminNav plataforma={user.plataforma} soExportacao={soExportacao} />
+          <AdminNav plataforma={user.plataforma} restrito={restrito} />
           <p className="mt-auto border-t px-5 py-3 text-xs text-gray-400">
             <SimboloCalmarca className="mr-1 inline-block align-[-0.15em] text-sm" />
             <span className="font-serif font-semibold text-brand-dark">{NOME_CALMARCA}</span> · Agenda online para quem
@@ -74,10 +106,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </header>
 
           {/* Nav mobile */}
-          <AdminNavCelular plataforma={user.plataforma} soExportacao={soExportacao} />
+          <AdminNavCelular plataforma={user.plataforma} restrito={restrito} />
 
           <main className="flex-1 p-4 sm:p-6">
-            {soExportacao ? null : <AvisoPrivacidade info={infoCasa} />}
+            {soExportacao ? null : <AvisoCobranca cobranca={cobranca} naAssinatura={caminho === '/admin/assinatura'} />}
+            {restrito ? null : <AvisoPrivacidade info={infoCasa} />}
             {children}
           </main>
         </div>

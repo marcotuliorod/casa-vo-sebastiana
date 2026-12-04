@@ -24,12 +24,12 @@ describe('download das planilhas (/admin/exportar/<planilha>)', () => {
   })
 
   it('planilha desconhecida: 404', async () => {
-    vi.mocked(getUsuarioDoPainel).mockResolvedValue({ id: '1', email: 'a@b.c', plataforma: false, soExportacao: false })
+    vi.mocked(getUsuarioDoPainel).mockResolvedValue({ id: '1', email: 'a@b.c', plataforma: false, soExportacao: false, suspenso: false, precisaAceitar: false })
     expect((await pedir('senhas')).status).toBe(404)
   })
 
   it('entrega o CSV como arquivo para baixar', async () => {
-    vi.mocked(getUsuarioDoPainel).mockResolvedValue({ id: '1', email: 'a@b.c', plataforma: false, soExportacao: false })
+    vi.mocked(getUsuarioDoPainel).mockResolvedValue({ id: '1', email: 'a@b.c', plataforma: false, soExportacao: false, suspenso: false, precisaAceitar: false })
     const r = await pedir('clientes')
     expect(r.status).toBe(200)
     expect(r.headers.get('Content-Type')).toContain('text/csv')
@@ -37,7 +37,7 @@ describe('download das planilhas (/admin/exportar/<planilha>)', () => {
   })
 
   it('dono de negócio desligado há menos de 30 dias ainda baixa', async () => {
-    vi.mocked(getUsuarioDoPainel).mockResolvedValue({ id: '1', email: 'a@b.c', plataforma: false, soExportacao: true })
+    vi.mocked(getUsuarioDoPainel).mockResolvedValue({ id: '1', email: 'a@b.c', plataforma: false, soExportacao: true, suspenso: false, precisaAceitar: false })
     expect((await pedir('agendamentos')).status).toBe(200)
   })
 })

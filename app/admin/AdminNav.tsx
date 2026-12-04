@@ -40,9 +40,18 @@ const navItems: ItemNav[] = [
 const itemNegocios: ItemNav = { href: '/admin/negocios', label: 'Negócios', icone: Building2, exact: false }
 
 const itemExportar = navItems.find((item) => item.href === '/admin/exportar')!
+const itemAssinatura = navItems.find((item) => item.href === '/admin/assinatura')!
 
-function itensDoMenu(plataforma: boolean, soExportacao: boolean): ItemNav[] {
-  return soExportacao ? [itemExportar] : plataforma ? [...navItems, itemNegocios] : navItems
+/**
+ * Painel com acesso limitado: 'exportacao' para negócio desligado (lib/negocio/encerramento.ts),
+ * 'suspenso' para mensalidade com mais de 15 dias de atraso (lib/negocio/suspensao.ts).
+ */
+export type PainelRestrito = 'exportacao' | 'suspenso' | null
+
+function itensDoMenu(plataforma: boolean, restrito: PainelRestrito): ItemNav[] {
+  if (restrito === 'exportacao') return [itemExportar]
+  if (restrito === 'suspenso') return [itemAssinatura, itemExportar]
+  return plataforma ? [...navItems, itemNegocios] : navItems
 }
 
 function estaAtivo(item: ItemNav, pathname: string): boolean {
@@ -64,8 +73,7 @@ function useSair() {
   }
 }
 
-/** soExportacao: negócio desligado, que só pode baixar os dados (lib/negocio/encerramento.ts) */
-export function AdminNav({ plataforma = false, soExportacao = false }: { plataforma?: boolean; soExportacao?: boolean }) {
+export function AdminNav({ plataforma = false, restrito = null }: { plataforma?: boolean; restrito?: PainelRestrito }) {
   const pathname = usePathname()
   const rotulo = useRotulo()
   const handleLogout = useSair()
@@ -73,7 +81,7 @@ export function AdminNav({ plataforma = false, soExportacao = false }: { platafo
   return (
     <nav className="flex-1 flex flex-col p-3">
       <ul className="space-y-1 flex-1">
-        {itensDoMenu(plataforma, soExportacao).map((item) => {
+        {itensDoMenu(plataforma, restrito).map((item) => {
           const ativo = estaAtivo(item, pathname)
 
           return (
@@ -108,14 +116,20 @@ export function AdminNav({ plataforma = false, soExportacao = false }: { platafo
 }
 
 /** Menu do celular: uma faixa que rola para o lado, com o item da página atual marcado. */
-export function AdminNavCelular({ plataforma = false, soExportacao = false }: { plataforma?: boolean; soExportacao?: boolean }) {
+export function AdminNavCelular({
+  plataforma = false,
+  restrito = null,
+}: {
+  plataforma?: boolean
+  restrito?: PainelRestrito
+}) {
   const pathname = usePathname()
   const rotulo = useRotulo()
   const handleLogout = useSair()
 
   return (
     <nav aria-label="Menu do painel" className="md:hidden bg-white border-b px-4 py-2 flex gap-2 overflow-x-auto">
-      {itensDoMenu(plataforma, soExportacao).map((item) => {
+      {itensDoMenu(plataforma, restrito).map((item) => {
         const ativo = estaAtivo(item, pathname)
         return (
           <Link

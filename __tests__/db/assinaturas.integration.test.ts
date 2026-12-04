@@ -102,7 +102,11 @@ describe.skipIf(!DATABASE_URL)('assinaturas — integração com Postgres real',
       proximoVencimento: '2027-01-04',
     })
     await tratarEventoAsaas(evento('PAYMENT_OVERDUE', { status: 'OVERDUE', dueDate: '2027-01-04' }))
-    expect((await assinaturaDoNegocio(negocioId))?.situacao).toBe('atrasada')
+    // O atraso conta do vencimento: é dele que saem os 15 dias até a suspensão
+    expect(await assinaturaDoNegocio(negocioId)).toMatchObject({ situacao: 'atrasada', atrasadaDesde: '2027-01-04' })
+    // Outra cobrança vencida não adia a contagem
+    await tratarEventoAsaas(evento('PAYMENT_OVERDUE', { status: 'OVERDUE', dueDate: '2027-02-04' }))
+    expect((await assinaturaDoNegocio(negocioId))?.atrasadaDesde).toBe('2027-01-04')
   })
 
   it('o aviso só é aceito com o token certo', async () => {
@@ -116,7 +120,8 @@ describe.skipIf(!DATABASE_URL)('assinaturas — integração com Postgres real',
     const certo = await POST(pedido('x'.repeat(40)) as never)
     expect(certo.status).toBe(200)
     expect(await certo.json()).toEqual({ resultado: 'pagamento recebido' })
-    expect(await assinaturaDoNegocio(negocioId)).toMatchObject({ situacao: 'ativa', pagoAte: '2027-02-04' })
+    // Pagou: acaba o atraso (e a suspensão, se já tivesse começado)
+    expect(await assinaturaDoNegocio(negocioId)).toMatchObject({ situacao: 'ativa', pagoAte: '2027-02-04', atrasadaDesde: null })
   })
 
   it('cancelar apaga no Asaas e marca como cancelada; avisos depois disso não reativam', async () => {

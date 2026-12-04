@@ -10,10 +10,11 @@ import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 import { acessoDoUsuario, escolherNegocio } from '@/lib/negocio/painel'
 import { negociosDoMembro, todosOsNegocios } from '@/lib/negocio/membros'
 
-const A = { id: '11111111-1111-4111-8111-111111111111', nome: 'A', slug: 'a', ativo: true, exportarAte: null }
-const B = { id: '22222222-2222-4222-8222-222222222222', nome: 'B', slug: 'b', ativo: true, exportarAte: null }
+const EM_DIA = { tipo: 'em-dia' as const }
+const A = { id: '11111111-1111-4111-8111-111111111111', nome: 'A', slug: 'a', ativo: true, exportarAte: null, cobranca: EM_DIA }
+const B = { id: '22222222-2222-4222-8222-222222222222', nome: 'B', slug: 'b', ativo: true, exportarAte: null, cobranca: EM_DIA }
 /** Desligado, ainda no prazo de exportação; o nome vem antes na ordem alfabética */
-const D = { id: '33333333-3333-4333-8333-333333333333', nome: '0 D', slug: 'd', ativo: false, exportarAte: new Date('2099-01-01') }
+const D = { id: '33333333-3333-4333-8333-333333333333', nome: '0 D', slug: 'd', ativo: false, exportarAte: new Date('2099-01-01'), cobranca: EM_DIA }
 
 afterEach(() => {
   delete process.env.ADMIN_EMAILS

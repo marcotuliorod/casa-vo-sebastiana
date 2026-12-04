@@ -228,15 +228,21 @@ export async function tratarEventoAsaas(evento: EventoAsaas): Promise<string> {
         case 'PAYMENT_RECEIVED': {
           const ate = vencimento ? maisUmMes(vencimento) : atual.pagoAte
           const pagoAte = ate && atual.pagoAte && atual.pagoAte > ate ? atual.pagoAte : ate
-          await mudar({ situacao: 'ativa', pagoAte, proximoVencimento: pagoAte, linkPagamento: null })
+          // Pagamento em dia: acaba o atraso e, com ele, a suspensão (lib/negocio/suspensao.ts)
+          await mudar({ situacao: 'ativa', pagoAte, proximoVencimento: pagoAte, linkPagamento: null, atrasadaDesde: null })
           return 'pagamento recebido'
         }
         case 'PAYMENT_OVERDUE':
-          await mudar({ situacao: 'atrasada', linkPagamento: link ?? atual.linkPagamento })
+          // O atraso conta do vencimento da cobrança mais antiga ainda em aberto
+          await mudar({
+            situacao: 'atrasada',
+            linkPagamento: link ?? atual.linkPagamento,
+            atrasadaDesde: atual.atrasadaDesde ?? vencimento ?? hojeBr(),
+          })
           return 'cobrança vencida'
         case 'PAYMENT_REFUNDED':
         case 'PAYMENT_CHARGEBACK_REQUESTED':
-          await mudar({ situacao: 'atrasada' })
+          await mudar({ situacao: 'atrasada', atrasadaDesde: atual.atrasadaDesde ?? hojeBr() })
           return 'pagamento devolvido'
         case 'SUBSCRIPTION_DELETED':
         case 'SUBSCRIPTION_INACTIVATED':

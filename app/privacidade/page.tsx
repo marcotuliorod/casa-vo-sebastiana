@@ -93,7 +93,11 @@ export default async function PrivacidadePage() {
               {maiuscula(r.oNome)} usa o sistema de agendamento da Calmarca. A Calmarca guarda e trata os
               dados em nome {r.daCurto}, só para o sistema funcionar e seguindo as instruções {r.daCurto}; ela
               não usa seus dados para nenhum fim próprio. Na linguagem da LGPD, {r.oCurto} é {controlador}
-              e a Calmarca é a operadora.
+              e a Calmarca é a operadora. A{' '}
+              <a href="/termos/privacidade" className="text-brand-dark underline">
+                política de privacidade da Calmarca
+              </a>{' '}
+              explica como ela cuida desses dados.
             </p>
           </Secao>
 
