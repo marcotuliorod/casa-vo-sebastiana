@@ -25,7 +25,8 @@ import {
   salvarIdentidade,
 } from '@/lib/actions/identidade'
 import { identidadeDoNegocio } from '@/lib/negocio/identidade-servidor'
-import { TERMOS_CASA, TERMOS_PADRAO } from '@/lib/negocio/identidade'
+import { TERMOS_PADRAO } from '@/lib/negocio/identidade'
+import { IDENTIDADE_CASA, TERMOS_CASA } from '../fixtures/casa'
 import { GET as logoGET } from '@/app/api/logo/[negocioId]/route'
 import { GET as compartilharGET } from '@/app/api/compartilhar/[negocioId]/route'
 import { GET as iconeGET } from '@/app/api/icone/[negocioId]/route'
@@ -206,6 +207,8 @@ describe.skipIf(!DATABASE_URL)('identidade do negócio — integração com Post
     expect(casa.icone).toBe('/negocios/casa-vo-sebastiana/icone-180.png')
     expect(casa.imagemCompartilhar).toBe('/negocios/casa-vo-sebastiana/compartilhar.jpg')
     expect(casa.imagemCompartilharAlt).toMatch(/vela acesa/)
+    expect(casa.despedidaProfissional).toBe('Que a energia guie seu trabalho!')
+    expect(casa).toEqual(IDENTIDADE_CASA)
   })
 
   it('logo: recusa arquivo que não é imagem, mesmo com nome .png', async () => {

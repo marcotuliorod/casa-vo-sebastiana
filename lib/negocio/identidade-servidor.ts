@@ -4,10 +4,10 @@ import { cache } from 'react'
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { negocios } from '@/lib/db/schema'
-import { NEGOCIO_CASA_ID, comoOperacaoGeral, negocioDoTrechoId, negocioPadraoId } from './contexto'
+import { comoOperacaoGeral, negocioDoTrechoId, negocioPadraoId } from './contexto'
 import { normalizarCor } from './cores'
 import { idDoNegocioPorSlug, negocioAtual, slugDaRequisicao } from './atual'
-import { IDENTIDADE_CASA, IDENTIDADE_NEUTRA, TERMOS_PADRAO, type Genero, type Identidade } from './identidade'
+import { IDENTIDADE_NEUTRA, TERMOS_PADRAO, type Genero, type Identidade } from './identidade'
 
 /**
  * Sem ícone próprio, o ícone sai do logo enviado pelo painel (/api/icone/<id>), com a
@@ -33,6 +33,7 @@ export const identidadeDoNegocio = cache(async (negocioId: string): Promise<Iden
           tituloSite: negocios.tituloSite,
           servicoSensivel: negocios.servicoSensivel,
           despedida: negocios.despedida,
+          despedidaProfissional: negocios.despedidaProfissional,
           logoHorizontal: negocios.logoHorizontal,
           logoVertical: negocios.logoVertical,
           corPrincipal: negocios.corPrincipal,
@@ -59,6 +60,7 @@ export const identidadeDoNegocio = cache(async (negocioId: string): Promise<Iden
         tituloSite: linha.tituloSite,
         servicoSensivel: linha.servicoSensivel,
         despedida: linha.despedida,
+        despedidaProfissional: linha.despedidaProfissional,
         logoHorizontal: linha.logoHorizontal,
         logoVertical: linha.logoVertical,
         corPrincipal: normalizarCor(linha.corPrincipal),
@@ -76,7 +78,7 @@ export const identidadeDoNegocio = cache(async (negocioId: string): Promise<Iden
   } catch (erro) {
     console.error('[Negócio] Falha ao ler a identidade:', erro instanceof Error ? erro.message : erro)
   }
-  return negocioId === NEGOCIO_CASA_ID ? IDENTIDADE_CASA : IDENTIDADE_NEUTRA
+  return IDENTIDADE_NEUTRA
 })
 
 /** Identidade do negócio atual (endereço desconhecido: página não encontrada). */

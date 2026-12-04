@@ -4,11 +4,11 @@
 // e a identidade (nome, logo, textos) de quem abriu o site.
 
 import { createContext, useCallback, useContext } from 'react'
-import { IDENTIDADE_CASA, type Identidade } from '@/lib/negocio/identidade'
+import { IDENTIDADE_NEUTRA, type Identidade } from '@/lib/negocio/identidade'
 
 const PrefixoContexto = createContext('')
-// Sem o provedor (testes de componentes), vale a Casa, o negócio padrão
-const IdentidadeContexto = createContext<Identidade>(IDENTIDADE_CASA)
+// Sem o provedor (testes de componentes), vale a identidade da plataforma
+const IdentidadeContexto = createContext<Identidade>(IDENTIDADE_NEUTRA)
 
 export function PrefixoNegocio({
   prefixo,

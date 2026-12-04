@@ -83,6 +83,9 @@ export function IdentidadeForm({ dados }: { dados: DadosDoNegocio }) {
             <legend className="text-sm font-semibold text-gray-800">E-mails e privacidade</legend>
             <Campo nome="despedida" rotulo="Despedida dos e-mails (opcional)" valor={dados.despedida} estado={estado}
               maxLength={150} placeholder="Ex.: Até breve!" />
+            <Campo nome="despedida_profissional" rotulo={`Despedida dos e-mails aos ${dados.termoProfissionais?.trim() || TERMOS_PADRAO.profissionais} (opcional)`}
+              valor={dados.despedidaProfissional} estado={estado} maxLength={150} placeholder="Bom trabalho!"
+              ajuda="Fecha o aviso de novo atendimento. Vazio: &quot;Bom trabalho!&quot;." />
             <Campo nome="servico_sensivel" rotulo="O agendamento revela algo sensível? (opcional)"
               valor={dados.servicoSensivel} estado={estado} maxLength={150} placeholder="Ex.: acompanhamento psicológico"
               ajuda="Complete a frase &quot;o pedido mostra que você procura ...&quot;. Preencha quando o atendimento revela saúde, religião ou algo parecido: a pessoa confirma que está ciente antes de agendar (LGPD). Vazio: não revela." />

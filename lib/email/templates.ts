@@ -1,13 +1,13 @@
 // Templates dos e-mails. Cada template devolve assunto + texto puro + HTML (com os
 // dados escapados). Nome, artigo e despedida vêm do negócio (info.casa.identidade);
-// sem ele, vale a Casa de Vó Sebastiana, o negócio padrão.
+// sem ele, vale a identidade da plataforma (Calmarca).
 
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import type { EmailMontado } from './cliente'
 import type { InfoCasa } from '@/lib/queries/casa'
 import { COR_CALMARCA, normalizarCor } from '@/lib/negocio/cores'
-import { IDENTIDADE_CASA, maiuscula, referencias, type Identidade } from '@/lib/negocio/identidade'
+import { IDENTIDADE_NEUTRA, maiuscula, referencias, type Identidade } from '@/lib/negocio/identidade'
 
 export function escapeHtml(valor: string): string {
   return valor
@@ -39,7 +39,7 @@ interface PartesEmail {
 }
 
 function identidadeDe(casa: InfoCasa | undefined): Identidade {
-  return casa?.identidade ?? IDENTIDADE_CASA
+  return casa?.identidade ?? IDENTIDADE_NEUTRA
 }
 
 /** Endereço, mapa e orientações da Casa (tela /admin/casa); o que estiver vazio fica de fora. */
@@ -428,7 +428,7 @@ export function emailAtribuicaoMedium(info: InfoAtribuicaoMedium): EmailMontado 
       ['Data', dataExtenso(info.dataAgendada, false)],
       ['Horário', `${info.horaInicio} — ${info.horaFim}`],
     ],
-    despedida: identidade.termos.profissional === 'médium' ? 'Que a energia guie seu trabalho!' : 'Bom trabalho!',
+    despedida: identidade.despedidaProfissional ?? 'Bom trabalho!',
     assinatura: r.nome,
   })
 }

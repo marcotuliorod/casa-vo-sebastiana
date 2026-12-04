@@ -1,11 +1,11 @@
-// Portal do médium (link privado): fora dos buscadores.
+// Portal de quem atende (link privado): fora dos buscadores.
 import { negocioAtual } from '@/lib/negocio/atual'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 
 export async function generateMetadata() {
   const { termos } = await getIdentidade()
   return {
-    title: termos.profissional === 'médium' ? 'Portal do médium' : 'Portal de quem atende',
+    title: `Portal do ${termos.profissional}`,
     robots: { index: false, follow: false },
   }
 }

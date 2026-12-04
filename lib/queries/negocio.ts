@@ -20,6 +20,7 @@ export async function getDadosDoNegocio() {
         tituloSite: negocios.tituloSite,
         servicoSensivel: negocios.servicoSensivel,
         despedida: negocios.despedida,
+        despedidaProfissional: negocios.despedidaProfissional,
         logo: negocios.logoHorizontal,
         corPrincipal: negocios.corPrincipal,
         icone: negocios.icone,
