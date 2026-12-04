@@ -17,11 +17,11 @@ interface CalendarioProps {
   datasBlockeadas: string[]    // 'YYYY-MM-DD'
   diasComAtendimento: number[] // dias da semana ativos (BUG-03)
   datasComSlots: string[]      // datas com pelo menos 1 slot livre (BUG-04)
-  /** Início do endereço aberto ao escolher a data, completado com 'YYYY-MM-DD' (padrão: '/agendar/') */
+  /** Endereço aberto ao escolher a data; {data} vira 'YYYY-MM-DD' (padrão: '/agendar/{data}') */
   destino?: string
 }
 
-export function CalendarioAgendamento({ datasBlockeadas, diasComAtendimento, datasComSlots, destino = '/agendar/' }: CalendarioProps) {
+export function CalendarioAgendamento({ datasBlockeadas, diasComAtendimento, datasComSlots, destino = '/agendar/{data}' }: CalendarioProps) {
   const router = useRouter()
   const caminho = useCaminho()
   const [dataSelecionada, setDataSelecionada] = useState<Date | undefined>()
@@ -42,7 +42,7 @@ export function CalendarioAgendamento({ datasBlockeadas, diasComAtendimento, dat
     setDataSelecionada(data)
     if (!data) return
     const dataStr = format(data, 'yyyy-MM-dd')
-    router.push(caminho(`${destino}${dataStr}`))
+    router.push(caminho(destino.replace('{data}', dataStr)))
   }
 
   return (

@@ -1,6 +1,6 @@
 // Queries de disponibilidade — calcula slots disponíveis para uma data
 
-import { and, eq, gte, inArray, isNull } from 'drizzle-orm'
+import { and, eq, gte, inArray, isNull, or } from 'drizzle-orm'
 import { formatInTimeZone } from 'date-fns-tz'
 import { db } from '@/lib/db'
 import { gradeHorarios, datasBloqueadas, agendamentos } from '@/lib/db/schema'
@@ -10,12 +10,40 @@ import { doNegocio } from '@/lib/negocio/contexto'
 
 const FUSO_BR = 'America/Sao_Paulo'
 
+/**
+ * De quem é a agenda: id do profissional (agenda por profissional) ou null/undefined
+ * para a agenda única do negócio (como sempre foi na Casa).
+ */
+export type Profissional = string | null | undefined
+
+/** Horários da grade dessa agenda */
+function daGrade(profissional: Profissional) {
+  return profissional ? eq(gradeHorarios.mediumId, profissional) : isNull(gradeHorarios.mediumId)
+}
+
+/** Bloqueios que valem para essa agenda: os do negócio todo e, se for de profissional, os dele */
+function dosBloqueios(profissional: Profissional) {
+  return profissional
+    ? or(isNull(datasBloqueadas.mediumId), eq(datasBloqueadas.mediumId, profissional))!
+    : isNull(datasBloqueadas.mediumId)
+}
+
+/** Agendamentos que ocupam horário nessa agenda */
+function daAgenda(profissional: Profissional) {
+  return profissional
+    ? and(eq(agendamentos.porProfissional, true), eq(agendamentos.mediumId, profissional))!
+    : eq(agendamentos.porProfissional, false)
+}
+
 interface ResultadoDisponibilidade {
   slots: SlotDisponivel[]
   erro?: string
 }
 
-export async function getSlotsDisponiveis(data: string): Promise<ResultadoDisponibilidade> {
+export async function getSlotsDisponiveis(
+  data: string,
+  profissional?: Profissional
+): Promise<ResultadoDisponibilidade> {
   const diaSemana = diaDaSemana(data)
 
   // 1. Buscar grade de horários do dia da semana
@@ -24,7 +52,14 @@ export async function getSlotsDisponiveis(data: string): Promise<ResultadoDispon
     grade = await db
       .select()
       .from(gradeHorarios)
-      .where(and(doNegocio(gradeHorarios), eq(gradeHorarios.diaSemana, diaSemana), eq(gradeHorarios.ativo, true)))
+      .where(
+        and(
+          doNegocio(gradeHorarios),
+          daGrade(profissional),
+          eq(gradeHorarios.diaSemana, diaSemana),
+          eq(gradeHorarios.ativo, true)
+        )
+      )
       .orderBy(gradeHorarios.horaInicio)
   } catch (erro) {
     return { slots: [], erro: erro instanceof Error ? erro.message : 'Erro desconhecido' }
@@ -35,7 +70,7 @@ export async function getSlotsDisponiveis(data: string): Promise<ResultadoDispon
   const bloqueios = await db
     .select()
     .from(datasBloqueadas)
-    .where(and(doNegocio(datasBloqueadas), eq(datasBloqueadas.dataBloqueada, data)))
+    .where(and(doNegocio(datasBloqueadas), dosBloqueios(profissional), eq(datasBloqueadas.dataBloqueada, data)))
 
   const diaBloqueado = bloqueios.some((b) => b.horaInicio === null)
   if (diaBloqueado) return { slots: [] }
@@ -51,6 +86,7 @@ export async function getSlotsDisponiveis(data: string): Promise<ResultadoDispon
     .where(
       and(
         doNegocio(agendamentos),
+        daAgenda(profissional),
         eq(agendamentos.dataAgendada, data),
         inArray(agendamentos.status, ['pendente', 'confirmado'])
       )
@@ -74,14 +110,21 @@ export async function getSlotsDisponiveis(data: string): Promise<ResultadoDispon
 
 // Retorna as datas com bloqueio de dia inteiro (hora_inicio IS NULL)
 // Usado pelo calendário para desabilitar visualmente as datas bloqueadas
-export async function getDatasBlockeadas(): Promise<string[]> {
+export async function getDatasBlockeadas(profissional?: Profissional): Promise<string[]> {
   const hoje = formatInTimeZone(new Date(), FUSO_BR, 'yyyy-MM-dd') // BUG-B: usa fuso BR, não UTC
 
   try {
     const bloqueios = await db
       .select({ dataBloqueada: datasBloqueadas.dataBloqueada })
       .from(datasBloqueadas)
-      .where(and(doNegocio(datasBloqueadas), isNull(datasBloqueadas.horaInicio), gte(datasBloqueadas.dataBloqueada, hoje)))
+      .where(
+        and(
+          doNegocio(datasBloqueadas),
+          dosBloqueios(profissional),
+          isNull(datasBloqueadas.horaInicio),
+          gte(datasBloqueadas.dataBloqueada, hoje)
+        )
+      )
 
     return bloqueios.map((b) => b.dataBloqueada)
   } catch (erro) {
@@ -92,24 +135,27 @@ export async function getDatasBlockeadas(): Promise<string[]> {
 
 // Retorna os dias da semana com pelo menos 1 slot ativo na grade
 // Usado pelo calendário para mostrar apenas dias configurados (BUG-03)
-export async function getDiasAtivos(): Promise<number[]> {
+export async function getDiasAtivos(profissional?: Profissional): Promise<number[]> {
   const grade = await db
     .select({ diaSemana: gradeHorarios.diaSemana })
     .from(gradeHorarios)
-    .where(and(doNegocio(gradeHorarios), eq(gradeHorarios.ativo, true)))
+    .where(and(doNegocio(gradeHorarios), daGrade(profissional), eq(gradeHorarios.ativo, true)))
 
   return [...new Set(grade.map((g) => g.diaSemana))]
 }
 
 // Retorna quais datas têm pelo menos 1 slot disponível — O(3 queries) (US-11 / BUG-04)
-export async function getDatasComSlotsDisponiveis(datas: string[]): Promise<string[]> {
+export async function getDatasComSlotsDisponiveis(
+  datas: string[],
+  profissional?: Profissional
+): Promise<string[]> {
   if (!datas.length) return []
 
   // 1. Todos os slots ativos por dia da semana
   const gradeData = await db
     .select({ diaSemana: gradeHorarios.diaSemana, horaInicio: gradeHorarios.horaInicio })
     .from(gradeHorarios)
-    .where(and(doNegocio(gradeHorarios), eq(gradeHorarios.ativo, true)))
+    .where(and(doNegocio(gradeHorarios), daGrade(profissional), eq(gradeHorarios.ativo, true)))
 
   const slotsPorDia = new Map<number, Set<string>>()
   for (const g of gradeData) {
@@ -121,7 +167,7 @@ export async function getDatasComSlotsDisponiveis(datas: string[]): Promise<stri
   const bloqueiosData = await db
     .select({ dataBloqueada: datasBloqueadas.dataBloqueada, horaInicio: datasBloqueadas.horaInicio })
     .from(datasBloqueadas)
-    .where(and(doNegocio(datasBloqueadas), inArray(datasBloqueadas.dataBloqueada, datas)))
+    .where(and(doNegocio(datasBloqueadas), dosBloqueios(profissional), inArray(datasBloqueadas.dataBloqueada, datas)))
 
   const bloqueiosPorData = new Map<string, Set<string | null>>()
   for (const b of bloqueiosData) {
@@ -136,6 +182,7 @@ export async function getDatasComSlotsDisponiveis(datas: string[]): Promise<stri
     .where(
       and(
         doNegocio(agendamentos),
+        daAgenda(profissional),
         inArray(agendamentos.dataAgendada, datas),
         inArray(agendamentos.status, ['pendente', 'confirmado'])
       )
@@ -174,7 +221,8 @@ export async function getDatasComSlotsDisponiveis(datas: string[]): Promise<stri
 export async function verificarSlotEspecifico(
   data: string,
   horaInicio: string,
-  horaFim: string
+  horaFim: string,
+  profissional?: Profissional
 ): Promise<boolean> {
   const ocupados = await db
     .select({ id: agendamentos.id })
@@ -182,6 +230,7 @@ export async function verificarSlotEspecifico(
     .where(
       and(
         doNegocio(agendamentos),
+        daAgenda(profissional),
         eq(agendamentos.dataAgendada, data),
         eq(agendamentos.horaInicio, horaInicio),
         eq(agendamentos.horaFim, horaFim),
@@ -220,11 +269,11 @@ export function datasAbertas(): string[] {
 }
 
 /** Tudo o que o calendário público precisa: datas bloqueadas, dias com atendimento e datas com horário livre. */
-export async function getDadosCalendario() {
+export async function getDadosCalendario(profissional?: Profissional) {
   const [datasBlockeadas, diasAtivos, datasComSlots] = await Promise.all([
-    getDatasBlockeadas(),
-    getDiasAtivos(),
-    getDatasComSlotsDisponiveis(datasAbertas()),
+    getDatasBlockeadas(profissional),
+    getDiasAtivos(profissional),
+    getDatasComSlotsDisponiveis(datasAbertas(), profissional),
   ])
   return { datasBlockeadas, diasAtivos, datasComSlots }
 }

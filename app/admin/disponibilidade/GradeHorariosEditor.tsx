@@ -42,9 +42,11 @@ const TODOS_SLOTS = gerarTodosSlots()
 
 interface GradeHorariosEditorProps {
   grade: GradeHorario[]
+  /** Agenda por profissional: de quem é a grade mostrada (vazio = do negócio) */
+  profissionalId?: string
 }
 
-export function GradeHorariosEditor({ grade }: GradeHorariosEditorProps) {
+export function GradeHorariosEditor({ grade, profissionalId }: GradeHorariosEditorProps) {
   const router = useRouter()
   const [turno, setTurno] = useState<Turno>('todos')
   const [erro, setErro] = useState<string | null>(null)
@@ -72,7 +74,9 @@ export function GradeHorariosEditor({ grade }: GradeHorariosEditorProps) {
         const resultado = await toggleHorarioGrade(existente.id, !existente.ativo)
         if (resultado.erro) { setErro(resultado.erro); return }
       } else {
-        const resultado = await ativarNovoSlot(dia, slot.inicio, slot.fim)
+        const resultado = profissionalId
+          ? await ativarNovoSlot(dia, slot.inicio, slot.fim, profissionalId)
+          : await ativarNovoSlot(dia, slot.inicio, slot.fim)
         if (resultado.erro) { setErro(resultado.erro); return }
       }
       router.refresh()

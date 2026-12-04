@@ -21,9 +21,11 @@ function BotaoBloqueio() {
 
 interface BloqueiosListaProps {
   bloqueios: DataBloqueada[]
+  /** Agenda por profissional: quem está aberto na tela (o bloqueio pode valer só para essa pessoa) */
+  profissional?: { id: string; nome: string }
 }
 
-export function BloqueiosLista({ bloqueios }: BloqueiosListaProps) {
+export function BloqueiosLista({ bloqueios, profissional }: BloqueiosListaProps) {
   const router = useRouter()
   const [estado, action] = useActionState(
     async (anterior: { erro?: string } | null, formData: FormData): Promise<{ erro?: string } | null> => {
@@ -91,6 +93,20 @@ export function BloqueiosLista({ bloqueios }: BloqueiosListaProps) {
               className="h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring w-40"
             />
           </div>
+          {profissional && (
+            <div>
+              <label htmlFor="bloqueio-profissional" className="block text-xs text-gray-500 mb-1">Vale para</label>
+              <select
+                id="bloqueio-profissional"
+                name="profissional"
+                defaultValue={profissional.id}
+                className="h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              >
+                <option value={profissional.id}>Só {profissional.nome}</option>
+                <option value="">Todo o espaço</option>
+              </select>
+            </div>
+          )}
           <BotaoBloqueio />
         </div>
         <p className="text-xs text-gray-400 mt-2">
@@ -120,6 +136,9 @@ export function BloqueiosLista({ bloqueios }: BloqueiosListaProps) {
                   )}
                   {!b.hora_inicio && (
                     <span className="ml-2 text-xs text-amber-600 font-normal">dia inteiro</span>
+                  )}
+                  {profissional && !b.medium_id && (
+                    <span className="ml-2 text-xs text-brand font-normal">todo o espaço</span>
                   )}
                 </p>
                 {b.motivo && (

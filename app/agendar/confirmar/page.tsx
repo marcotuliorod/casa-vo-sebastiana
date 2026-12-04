@@ -8,12 +8,14 @@ import { ChevronLeft } from 'lucide-react'
 import { formatarDataExtenso, ehDataPassada } from '@/lib/utils/date'
 import { verificarSlotEspecifico } from '@/lib/queries/availability'
 import { caminhoDoNegocio } from '@/lib/negocio/atual'
+import { agendaPorProfissional, profissionalAtivo, type ProfissionalDaAgenda } from '@/lib/negocio/agenda'
 
 interface Props {
   searchParams: Promise<{
     data?: string
     hora_inicio?: string
     hora_fim?: string
+    profissional?: string
   }>
 }
 
@@ -34,8 +36,16 @@ export default async function ConfirmarPage({ searchParams }: Props) {
   // US-15: redirecionar se data passada (não exibir formulário para datas inválidas)
   if (ehDataPassada(data)) redirect(await caminhoDoNegocio('/agendar'))
 
+  // Agenda por profissional: sem profissional escolhido, volta ao primeiro passo
+  let profissional: ProfissionalDaAgenda | null = null
+  if (await agendaPorProfissional()) {
+    profissional = await profissionalAtivo(params.profissional)
+    if (!profissional) redirect(await caminhoDoNegocio('/agendar'))
+  }
+  const sufixo = profissional ? `?profissional=${profissional.id}` : ''
+
   // US-09: verificar se o slot ainda está disponível (RES-01: 1 query em vez de 3)
-  const slotDisponivel = await verificarSlotEspecifico(data, hora_inicio, hora_fim)
+  const slotDisponivel = await verificarSlotEspecifico(data, hora_inicio, hora_fim, profissional?.id)
 
   if (!slotDisponivel) {
     return (
@@ -50,7 +60,7 @@ export default async function ConfirmarPage({ searchParams }: Props) {
             Por favor, escolha outro horário disponível.
           </p>
           <Button asChild className="mt-4" variant="outline">
-            <Link href={`/agendar/${data}`}>← Voltar ao passo 2</Link>
+            <Link href={`/agendar/${data}${sufixo}`}>← Voltar ao passo 2</Link>
           </Button>
         </div>
       </div>
@@ -64,7 +74,7 @@ export default async function ConfirmarPage({ searchParams }: Props) {
       <div className="rounded-2xl bg-white p-6 shadow-sm border">
         {/* Navegação de volta */}
         <Link
-          href={`/agendar/${data}`}
+          href={`/agendar/${data}${sufixo}`}
           className="inline-flex items-center text-sm text-gray-500 hover:text-brand mb-4"
         >
           <ChevronLeft className="h-4 w-4" />
@@ -82,6 +92,7 @@ export default async function ConfirmarPage({ searchParams }: Props) {
           data={data}
           horaInicio={hora_inicio}
           horaFim={hora_fim}
+          profissional={profissional ? { id: profissional.id, nome: profissional.nome } : undefined}
         />
       </div>
     </div>

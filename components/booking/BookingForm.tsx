@@ -21,10 +21,12 @@ interface BookingFormProps {
   data: string
   horaInicio: string
   horaFim: string
+  /** Agenda por profissional: com quem é o atendimento */
+  profissional?: { id: string; nome: string }
 }
 
 
-function AppointmentSummary({ data, horaInicio, horaFim }: BookingFormProps) {
+function AppointmentSummary({ data, horaInicio, horaFim, profissional }: BookingFormProps) {
   return (
     <div className="rounded-xl bg-brand-areia/40 p-4 text-center border border-brand-muted/30">
       <p className="text-sm text-brand font-medium">Você está agendando para:</p>
@@ -32,6 +34,7 @@ function AppointmentSummary({ data, horaInicio, horaFim }: BookingFormProps) {
       <p className="text-brand">
         {horaInicio} — {horaFim}
       </p>
+      {profissional && <p className="text-sm text-brand mt-1">com {profissional.nome}</p>}
     </div>
   )
 }
@@ -57,7 +60,7 @@ function SubmitButton() {
   )
 }
 
-export function BookingForm({ data, horaInicio, horaFim }: BookingFormProps) {
+export function BookingForm({ data, horaInicio, horaFim, profissional }: BookingFormProps) {
   const identidade = useIdentidade()
   const [estado, action] = useActionState<EstadoFormAgendamento, FormData>(
     criarAgendamento,
@@ -81,9 +84,10 @@ export function BookingForm({ data, horaInicio, horaFim }: BookingFormProps) {
       <input type="hidden" name="data" value={data} />
       <input type="hidden" name="hora_inicio" value={horaInicio} />
       <input type="hidden" name="hora_fim" value={horaFim} />
+      {profissional && <input type="hidden" name="profissional" value={profissional.id} />}
       <CampoIsca />
 
-      <AppointmentSummary data={data} horaInicio={horaInicio} horaFim={horaFim} />
+      <AppointmentSummary data={data} horaInicio={horaInicio} horaFim={horaFim} profissional={profissional} />
 
       {erroGeral && (
         <div role="alert" className="rounded-lg bg-brand-error/10 border border-brand-error/30 p-3 text-sm text-brand-error space-y-2">

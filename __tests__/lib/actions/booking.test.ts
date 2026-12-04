@@ -21,6 +21,11 @@ vi.mock('@/lib/db/clientes', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/db/clientes')>()),
   telefoneDeOutroCadastro: (...args: unknown[]) => telefoneDeOutroCadastro(...(args as [])),
 }))
+// Agenda única do negócio (como na Casa); a agenda por profissional tem testes próprios
+vi.mock('@/lib/negocio/agenda', () => ({
+  agendaPorProfissional: vi.fn(async () => false),
+  profissionalAtivo: vi.fn(async () => null),
+}))
 vi.mock('@/lib/db', () => ({
   db: {
     insert: vi.fn(),
@@ -50,6 +55,7 @@ vi.mock('@/lib/email/templates', () => {
     emailNovoAgendamentoAdmin: mk('novo-admin'),
     emailCancelamentoAdmin: mk('cancelamento-admin'),
     emailConfirmacaoEvento: mk('confirmacao-evento'),
+    emailAtribuicaoMedium: mk('atribuicao-medium'),
   }
 })
 
@@ -61,6 +67,7 @@ import { getSlotsDisponiveis } from '@/lib/queries/availability'
 import { getEvento, contarInscritosOcorrencia } from '@/lib/queries/eventos'
 import type { Evento } from '@/types/database'
 import { cancelarAgendamento, criarAgendamento, inscreverEmEvento } from '@/lib/actions/booking'
+import { agendaPorProfissional, profissionalAtivo } from '@/lib/negocio/agenda'
 import { MENSAGEM_LIMITE, MENSAGEM_LIMITE_EMAIL, zerarLimites } from '@/lib/rate-limit'
 import { MENSAGEM_ISCA } from '@/lib/isca'
 import { MENSAGEM_CONSENTIMENTO, MENSAGEM_TELEFONE_DE_OUTRO_CADASTRO } from '@/lib/consentimento'
@@ -315,6 +322,50 @@ describe('cancelarAgendamento — e-mail', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 // criarAgendamento — e-mail obrigatório e confirmação
 // ─────────────────────────────────────────────────────────────────────────────
+describe('criarAgendamento — agenda por profissional', () => {
+  const PROF = '22222222-2222-4222-8222-222222222222'
+
+  it('sem profissional escolhido, recusa', async () => {
+    vi.mocked(agendaPorProfissional).mockResolvedValueOnce(true)
+    const resultado = await criarAgendamento(null, formAgendamento())
+    expect(resultado).toEqual({ erro: 'Escolha com quem você quer ser atendido(a).' })
+    expect(mockDb.insert).not.toHaveBeenCalled()
+  })
+
+  it('marca na agenda de quem vai atender e avisa essa pessoa', async () => {
+    vi.mocked(agendaPorProfissional).mockResolvedValueOnce(true)
+    vi.mocked(profissionalAtivo).mockResolvedValueOnce({
+      id: PROF,
+      nome: 'Ana',
+      especialidade: null,
+      email: 'ana@exemplo.com',
+    })
+    const inseridos = capturarInserts()
+    mkEnvio()
+
+    await criarAgendamento(null, formAgendamento({ profissional: PROF }))
+
+    expect(profissionalAtivo).toHaveBeenCalledWith(PROF)
+    expect(getSlotsDisponiveis).toHaveBeenCalledWith('2025-04-01', PROF)
+    const [agendamento] = [...inseridos.entries()].find(([, v]) =>
+      (v as Array<Record<string, unknown>>).some((x) => 'horaInicio' in x)
+    )![1] as Array<Record<string, unknown>>
+    expect(agendamento).toMatchObject({ mediumId: PROF, porProfissional: true })
+    expect(mockEnviarEmail.mock.calls.some(([para]) => para.includes('ana@exemplo.com'))).toBe(true)
+  })
+
+  it('agenda única (como na Casa): não marca profissional', async () => {
+    const inseridos = capturarInserts()
+    mkEnvio()
+    await criarAgendamento(null, formAgendamento({ profissional: PROF }))
+    expect(profissionalAtivo).not.toHaveBeenCalled()
+    const [agendamento] = [...inseridos.entries()].find(([, v]) =>
+      (v as Array<Record<string, unknown>>).some((x) => 'horaInicio' in x)
+    )![1] as Array<Record<string, unknown>>
+    expect(agendamento).not.toHaveProperty('porProfissional')
+  })
+})
+
 describe('criarAgendamento — validação no servidor', () => {
   // "Hoje" nos testes é 01/04/2025 às 08:00 (horário de Brasília)
 

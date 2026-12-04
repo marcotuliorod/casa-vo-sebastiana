@@ -16,6 +16,7 @@ import {
   emailNovoAgendamentoAdmin,
   emailCancelamentoAdmin,
   emailConfirmacaoEvento,
+  emailAtribuicaoMedium,
 } from '@/lib/email/templates'
 import { getEvento, contarInscritosOcorrencia } from '@/lib/queries/eventos'
 import { ehOcorrenciaValida } from '@/lib/utils/recorrencia'
@@ -30,6 +31,7 @@ import { getInfoCasa } from '@/lib/queries/casa'
 import { MENSAGEM_CONSENTIMENTO, MENSAGEM_TELEFONE_DE_OUTRO_CADASTRO } from '@/lib/consentimento'
 import { doNegocio, negocioDaConsulta } from '@/lib/negocio/contexto'
 import { caminhoDoNegocio, urlDoNegocio } from '@/lib/negocio/atual'
+import { agendaPorProfissional, profissionalAtivo } from '@/lib/negocio/agenda'
 
 // Campos do consulente, comuns ao agendamento e à inscrição em evento
 const campoNome = z
@@ -64,6 +66,8 @@ const schemaCriarAgendamento = z.object({
   email: campoEmail,
   notas: z.string().max(500).optional(),
   consentimento: campoConsentimento,
+  // Agenda por profissional: com quem é o atendimento
+  profissional: z.string().optional(),
 })
 
 export type EstadoFormAgendamento = {
@@ -90,6 +94,13 @@ export async function criarAgendamento(
 
   const erroData = erroDeDataAgendamento(data, hora_inicio)
   if (erroData) return { erro: erroData }
+
+  // Agenda por profissional: o horário é da agenda de quem vai atender
+  const porProfissional = await agendaPorProfissional()
+  const profissional = porProfissional ? await profissionalAtivo(resultado.data.profissional) : null
+  if (porProfissional && !profissional) {
+    return { erro: 'Escolha com quem você quer ser atendido(a).' }
+  }
 
   // Freia quem tenta lotar a agenda em sequência
   if (!consumirLimite(`agendar:${await ipDaRequisicao()}`, LIMITES.agendarPorIp)) {
@@ -137,7 +148,7 @@ export async function criarAgendamento(
   }
 
   // 0b. Validar que o slot solicitado existe e está disponível (BUG-02)
-  const { slots } = await getSlotsDisponiveis(data)
+  const { slots } = await getSlotsDisponiveis(data, profissional?.id)
   const slotValido = slots.some(
     (s) => s.hora_inicio === hora_inicio && s.hora_fim === hora_fim
   )
@@ -174,6 +185,7 @@ export async function criarAgendamento(
         horaFim: hora_fim,
         status: 'pendente',
         notas: notas || null,
+        ...(profissional ? { mediumId: profissional.id, porProfissional: true } : {}),
       })
       .returning()
   } catch (erro) {
@@ -218,6 +230,24 @@ export async function criarAgendamento(
     evento: null,
     tipo: 'admin',
   })
+
+  // 4b. Agenda por profissional: avisar quem vai atender (se tiver e-mail)
+  if (profissional?.email) {
+    await enviarEmailComFila({
+      agendamentoId: agendamento.id,
+      para: [profissional.email],
+      email: emailAtribuicaoMedium({
+        nomeMedium: profissional.nome,
+        nomeCliente: nome,
+        dataAgendada: data,
+        horaInicio: hora_inicio,
+        horaFim: hora_fim,
+        casa: await getInfoCasa(),
+      }),
+      evento: null,
+      tipo: 'medium',
+    })
+  }
 
   // 5. Redirecionar para a página de confirmação
   redirect(await caminhoDoNegocio(`/agendamento/${agendamento.tokenPublico}`))

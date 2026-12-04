@@ -37,7 +37,7 @@ export async function remarcarAgendamento(
 
   const agendamento = await db.query.agendamentos.findFirst({
     where: and(doNegocio(agendamentos), eq(agendamentos.tokenPublico, token)),
-    with: { cliente: true },
+    with: { cliente: true, medium: { columns: { email: true } } },
   })
   if (!agendamento) return { erro: 'Agendamento não encontrado.' }
 
@@ -60,7 +60,13 @@ export async function remarcarAgendamento(
     return { erro: MENSAGEM_LIMITE }
   }
 
-  const { slots } = await getSlotsDisponiveis(data)
+  // Agenda por profissional: continua com quem ia atender, na agenda dele
+  const profissional = agendamento.porProfissional ? agendamento.mediumId : null
+  if (agendamento.porProfissional && !profissional) {
+    return { erro: 'Não é possível remarcar este agendamento pelo site. Entre em contato para remarcar.' }
+  }
+
+  const { slots } = await getSlotsDisponiveis(data, profissional)
   if (!slots.some((s) => s.hora_inicio === hora_inicio && s.hora_fim === hora_fim)) {
     return { erro: 'Este horário não está mais disponível. Por favor, escolha outro.' }
   }
@@ -116,10 +122,13 @@ export async function remarcarAgendamento(
     tipo: 'alteracao',
   })
 
-  // Aviso ao negócio (sem log: logs_email é o histórico do cliente)
+  // Aviso ao negócio e, na agenda por profissional, a quem vai atender
+  // (sem log: logs_email é o histórico do cliente)
+  const avisar = await emailsDeAviso()
+  if (agendamento.porProfissional && agendamento.medium?.email) avisar.push(agendamento.medium.email)
   await enviarEmailComFila({
     agendamentoId: agendamento.id,
-    para: await emailsDeAviso(),
+    para: [...new Set(avisar)],
     email: emailRemarcacaoAdmin({
       nomeCliente: agendamento.cliente.nome,
       telefoneCliente: agendamento.cliente.telefone,

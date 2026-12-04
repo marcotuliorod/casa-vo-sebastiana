@@ -26,6 +26,7 @@ import {
   index,
   check,
   primaryKey,
+  unique,
 } from "drizzle-orm/pg-core";
 
 // ─── Enums ───────────────────────────────────────────────────
@@ -102,6 +103,11 @@ export const negocios = pgTable(
     termoProfissionais: text("termo_profissionais"),
     termoCliente: text("termo_cliente"),
     termoClientes: text("termo_clientes"),
+    /**
+     * Agenda separada por profissional (plano Espaço): cada profissional tem a própria
+     * grade de horários e o cliente escolhe com quem quer ser atendido.
+     */
+    agendaPorProfissional: boolean("agenda_por_profissional").notNull().default(false),
   },
   (t) => [check("negocios_genero_valido", sql`${t.genero} in ('f', 'm', 'n')`)],
 );
@@ -233,17 +239,17 @@ export const gradeHorarios = pgTable(
       .primaryKey()
       .default(sql`gen_random_uuid()`),
     negocioId: colunaNegocio(),
+    /** Profissional dono do horário (agenda por profissional); vazio = horário do negócio. */
+    mediumId: uuid("medium_id").references(() => mediuns.id, { onDelete: "cascade" }),
     diaSemana: smallint("dia_semana").notNull(),
     horaInicio: time("hora_inicio").notNull(),
     horaFim: time("hora_fim").notNull(),
     ativo: boolean("ativo").notNull().default(true),
   },
   (t) => [
-    uniqueIndex("grade_horarios_unique").on(
-      t.negocioId,
-      t.diaSemana,
-      t.horaInicio,
-    ),
+    unique("grade_horarios_unique")
+      .on(t.negocioId, t.mediumId, t.diaSemana, t.horaInicio)
+      .nullsNotDistinct(),
     check(
       "grade_horarios_dia_semana_check",
       sql`${t.diaSemana} BETWEEN 0 AND 6`,
@@ -260,6 +266,8 @@ export const datasBloqueadas = pgTable(
       .primaryKey()
       .default(sql`gen_random_uuid()`),
     negocioId: colunaNegocio(),
+    /** Bloqueio de um profissional só (agenda por profissional); vazio = vale para o negócio todo. */
+    mediumId: uuid("medium_id").references(() => mediuns.id, { onDelete: "cascade" }),
     dataBloqueada: date("data_bloqueada").notNull(),
     horaInicio: time("hora_inicio"),
     horaFim: time("hora_fim"),
@@ -271,6 +279,7 @@ export const datasBloqueadas = pgTable(
   (t) => [
     uniqueIndex("datas_bloqueadas_unique").on(
       t.negocioId,
+      sql`coalesce(${t.mediumId}, '00000000-0000-0000-0000-000000000000'::uuid)`,
       t.dataBloqueada,
       t.horaInicio,
     ),
@@ -364,6 +373,11 @@ export const agendamentos = pgTable(
     eventoId: uuid("evento_id").references(() => eventos.id, {
       onDelete: "restrict",
     }),
+    /**
+     * Marcado na agenda do profissional (medium_id) e não na do negócio: a regra de
+     * "um atendimento por horário" passa a valer por profissional (ver 0015).
+     */
+    porProfissional: boolean("por_profissional").notNull().default(false),
     tokenPublico: text("token_publico")
       .notNull()
       .unique("agendamentos_token_publico_unique")
