@@ -1,4 +1,5 @@
 import { LIMITES, consumirLimite } from '@/lib/rate-limit'
+import { remetenteComNome } from '@/lib/email/cliente'
 
 // O link do magic link é de uso único. Clientes de e-mail e scanners de segurança
 // abrem links (GET) automaticamente e gastariam o token antes do usuário clicar.
@@ -43,7 +44,8 @@ export async function enviarLinkDeAcesso({ identifier, url, provider }: SendVeri
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: provider.from,
+      // O painel serve a todos os negócios: remetente com nome neutro
+      from: provider.from ? remetenteComNome(provider.from, 'Agenda online') : provider.from,
       to: identifier,
       subject: 'Seu link de acesso ao painel',
       html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px">

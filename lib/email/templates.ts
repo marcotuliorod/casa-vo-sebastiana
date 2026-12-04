@@ -102,7 +102,8 @@ ${p.despedida ? `  <p style="margin:0 0 16px">${escapeHtml(p.despedida)}</p>` : 
   <p style="margin:24px 0 0;color:#6b7280;font-size:13px">${escapeHtml(p.assinatura)}</p>
 </div>`
 
-  return { assunto: p.assunto, texto, html }
+  // A assinatura é sempre o nome do negócio: é também o nome do remetente
+  return { assunto: p.assunto, texto, html, remetenteNome: p.assinatura }
 }
 
 // ─── Consulente ───────────────────────────────────────────────

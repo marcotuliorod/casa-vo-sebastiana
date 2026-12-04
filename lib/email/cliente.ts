@@ -6,6 +6,8 @@ export interface EmailMontado {
   assunto: string
   texto: string
   html: string
+  /** Nome que aparece como remetente (o do negócio); vazio = o nome de EMAIL_FROM. */
+  remetenteNome?: string
 }
 
 export interface ResultadoEnvioEmail {
@@ -17,6 +19,18 @@ export interface ResultadoEnvioEmail {
 /** Remetente: EMAIL_FROM, ou o mesmo do login (AUTH_EMAIL_FROM) se não houver um próprio. */
 function remetente(): string | undefined {
   return process.env.EMAIL_FROM || process.env.AUTH_EMAIL_FROM || undefined
+}
+
+/**
+ * Remetente com o nome do negócio no lugar do nome de EMAIL_FROM, mantendo o
+ * endereço (o domínio verificado no Resend é o mesmo para todos os negócios):
+ * "Casa <contato@site>" + "Estúdio Luz" vira "Estúdio Luz" <contato@site>.
+ */
+export function remetenteComNome(from: string, nome: string | null | undefined): string {
+  const limpo = (nome ?? '').replace(/[\r\n"<>\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80)
+  if (!limpo) return from
+  const endereco = from.match(/<([^>]+)>/)?.[1]?.trim() ?? from.trim()
+  return `"${limpo}" <${endereco}>`
 }
 
 export function emailConfigurado(): boolean {
@@ -59,7 +73,7 @@ export async function enviarEmail(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from,
+      from: remetenteComNome(from, email.remetenteNome),
       to: para,
       subject: email.assunto,
       html: email.html,

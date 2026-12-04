@@ -45,7 +45,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ignorado: decisao.motivo })
     }
 
-    const resultado = await enviarEmail([decisao.destino], montarRepasse(recebido, info.emailContato!), {
+    const repasse = { ...montarRepasse(recebido, info.emailContato!), remetenteNome: info.identidade.nome }
+    const resultado = await enviarEmail([decisao.destino], repasse, {
       responderPara: enderecoDe(recebido.from),
     })
     if (!resultado.sucesso) throw new Error(resultado.erro)

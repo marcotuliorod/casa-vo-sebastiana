@@ -178,6 +178,11 @@ describe('templates de e-mail', () => {
       expect(e.texto + e.html).not.toMatch(/Casa|Orixá/)
     })
 
+    it('o remetente leva o nome do negócio', () => {
+      expect(emailConfirmacao({ ...BASE, casa: estudio }).remetenteNome).toBe('Estúdio Luz')
+      expect(emailConfirmacao(BASE).remetenteNome).toBe(IDENTIDADE_CASA.nome)
+    })
+
     it('nome sem artigo fica natural', () => {
       const e = emailAgendamentoAlterado({ ...BASE, dataAnterior: '2026-05-10', horaAnterior: '10:00', casa: semArtigo })
       expect(e.texto).toContain('Ana Souza Terapias alterou seu agendamento')
