@@ -51,7 +51,7 @@ export default async function ConfirmarPage({ searchParams }: Props) {
   if (!slotDisponivel) {
     return (
       <div>
-        <ProgressSteps passoAtual={3} />
+        <ProgressSteps passoAtual={3} registrar={false} />
         <div className="rounded-2xl bg-white p-8 shadow-sm border text-center">
           <Clock className="mx-auto h-8 w-8 text-gray-300" aria-hidden="true" />
           <p className="mt-2 font-medium text-gray-700">

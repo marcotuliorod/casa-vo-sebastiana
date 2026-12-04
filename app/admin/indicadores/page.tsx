@@ -60,7 +60,7 @@ function CartaoIndicador({ indicador }: { indicador: Indicador }) {
           {formatar(indicador.valor, indicador.formato)}
         </p>
         <p className="text-sm text-gray-600">{indicador.explicacao}.</p>
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-gray-600">
           Meta: {indicador.metaTexto} · Alerta: {indicador.alertaTexto}
         </p>
       </AdminCardBody>
@@ -84,9 +84,10 @@ export default async function IndicadoresPage() {
     <div className="space-y-6 max-w-4xl">
       <div>
         <h1 className="text-2xl font-serif font-bold text-gray-900">Indicadores</h1>
-        <p className="text-sm text-gray-500 mt-1">
+        <p className="text-sm text-gray-600 mt-1">
           Fase atual: <strong className="text-gray-700">{resumo.fase.nome}</strong> ({resumo.fase.periodo}). Os números
-          não contam a Casa nem o Espaço Respiro, que é só demonstração.
+          não incluem a Casa nem o Espaço Respiro, que é só uma demonstração. Agendamentos cancelados depois também contam,
+          porque a marcação pelo link aconteceu.
         </p>
       </div>
 
@@ -95,7 +96,7 @@ export default async function IndicadoresPage() {
         <AdminCardBody className="space-y-4">
           <div>
             <h2 className="font-semibold text-gray-900">Agendamentos feitos pelos clientes</h2>
-            <p className="text-sm text-gray-500">O indicador principal: marcações feitas pelo link dos negócios.</p>
+            <p className="text-sm text-gray-600">O indicador principal: marcações feitas pelo link dos negócios.</p>
           </div>
           <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
             <p>
@@ -110,10 +111,10 @@ export default async function IndicadoresPage() {
           </div>
 
           <figure>
-            <figcaption className="text-xs font-medium text-gray-500 mb-2">
-              Por semana, de segunda a domingo (a última é a semana atual)
+            <figcaption className="text-xs font-medium text-gray-600 mb-2">
+              Por semana, de segunda a domingo. A barra tracejada é a semana atual, ainda em curso.
             </figcaption>
-            <ol className="flex h-36 items-end gap-2" aria-label="Agendamentos por semana">
+            <ol className="flex h-40 items-end gap-2" aria-label="Agendamentos por semana">
               {resumo.semanas.map((s, i) => {
                 const atual = i === resumo.semanas.length - 1
                 return (
@@ -122,13 +123,24 @@ export default async function IndicadoresPage() {
                     className="flex h-full flex-1 flex-col items-center justify-end gap-1"
                     title={`Semana de ${dataCurta(s.inicio)}: ${s.total} agendamento${s.total === 1 ? '' : 's'}`}
                   >
-                    <span className="text-xs tabular-nums text-gray-700">{s.total}</span>
+                    <span className="sr-only">
+                      Semana de {dataCurta(s.inicio)}: {s.total} agendamento{s.total === 1 ? '' : 's'}
+                      {atual ? ' (semana atual, ainda em curso)' : ''}
+                    </span>
+                    <span className="text-xs tabular-nums text-gray-700" aria-hidden="true">
+                      {s.total}
+                    </span>
                     <span
-                      className={cn('w-full max-w-10 rounded-t', atual ? 'bg-brand/60' : 'bg-brand')}
+                      className={cn(
+                        'w-full max-w-10 rounded-t',
+                        atual ? 'border-2 border-b-0 border-dashed border-brand bg-brand/25' : 'bg-brand',
+                      )}
                       style={{ height: `${Math.max(2, (s.total / maiorSemana) * 100)}%` }}
                       aria-hidden="true"
                     />
-                    <span className="text-[11px] tabular-nums text-gray-500">{dataCurta(s.inicio)}</span>
+                    <span className="text-xs tabular-nums text-gray-600" aria-hidden="true">
+                      {dataCurta(s.inicio)}
+                    </span>
                   </li>
                 )
               })}
@@ -141,15 +153,16 @@ export default async function IndicadoresPage() {
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { rotulo: 'Negócios cadastrados', valor: String(resumo.negociosCadastrados) },
-          { rotulo: 'Em uso (já receberam agendamento)', valor: String(resumo.negociosEmUso) },
+          { rotulo: 'Em uso', valor: String(resumo.negociosEmUso) },
           { rotulo: 'Assinaturas pagas', valor: String(resumo.pagantes) },
           { rotulo: 'Receita mensal', valor: reais(resumo.receitaMensalCentavos) },
-          { rotulo: 'Ativos nos últimos 7 dias', valor: String(resumo.negociosAtivos7d) },
+          { rotulo: 'Ativos (7 dias)', valor: String(resumo.negociosAtivos7d) },
           { rotulo: 'Lista de espera', valor: String(resumo.listaEsperaTotal) },
-          { rotulo: 'Entraram na lista em 7 dias', valor: String(resumo.listaEspera7d) },
+          { rotulo: 'Novos na lista (7 dias)', valor: String(resumo.listaEspera7d) },
+          { rotulo: 'Agendamentos (7 dias)', valor: String(resumo.agendamentos7d) },
         ].map((n) => (
-          <div key={n.rotulo} className="rounded-lg border p-3">
-            <dt className="text-xs text-gray-500">{n.rotulo}</dt>
+          <div key={n.rotulo} className="flex flex-col justify-between gap-1 rounded-lg border p-3">
+            <dt className="text-xs text-gray-600">{n.rotulo}</dt>
             <dd className="text-xl font-semibold tabular-nums text-gray-900">{n.valor}</dd>
           </div>
         ))}
@@ -164,8 +177,8 @@ export default async function IndicadoresPage() {
         </div>
       </section>
 
-      <p className="text-xs text-gray-500">
-        Visitas, cliques e onde as pessoas desistem de marcar ficam no PostHog. A captação (abordagens, respostas e
+      <p className="text-xs text-gray-600">
+        Visitas, cliques e as etapas em que as pessoas desistem de marcar ficam no PostHog. A captação (abordagens, respostas e
         conversas) fica no painel do projeto.
       </p>
     </div>

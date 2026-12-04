@@ -48,7 +48,7 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
   return (
     <div className="min-h-screen bg-gradient-to-b from-brand-light via-background to-background">
       <div className="mx-auto max-w-md px-4 py-10">
-        {novo ? <EtapaAgenda etapa="concluido" /> : null}
+        {novo ? <EtapaAgenda etapa="concluido" tipo={novo === 'evento' ? 'evento' : 'horario'} /> : null}
         <div className="text-center mb-8">
           <Logo size="sm" href="/" />
         </div>

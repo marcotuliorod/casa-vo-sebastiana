@@ -5,8 +5,7 @@ import {
   limparEndereco,
   limparEvento,
   opcoesDoPostHog,
-  POSTHOG_HOSTS,
-  regiaoDoPostHog,
+  POSTHOG_HOST,
 } from '@/lib/analise/config'
 
 const PADRAO = '00000000-0000-4000-8000-000000000001'
@@ -23,17 +22,12 @@ describe('areaDaAnalise', () => {
   })
 })
 
-describe('chaveValida e região', () => {
+describe('chaveValida', () => {
   it('aceita só chaves phc_', () => {
     expect(chaveValida(' phc_Abc123 ')).toBe('phc_Abc123')
     expect(chaveValida('phx_segredo')).toBeNull()
     expect(chaveValida('')).toBeNull()
     expect(chaveValida(undefined)).toBeNull()
-  })
-  it('Europa é o padrão', () => {
-    expect(regiaoDoPostHog(undefined)).toBe('eu')
-    expect(regiaoDoPostHog('US')).toBe('us')
-    expect(regiaoDoPostHog('br')).toBe('eu')
   })
 })
 
@@ -75,6 +69,25 @@ describe('limparEvento', () => {
     expect(evento?.$set_once).toEqual({ $initial_current_url: 'https://calmarca.com/' })
     expect(limparEvento(null)).toBeNull()
   })
+  it('descarta eventos das páginas de login', () => {
+    expect(
+      limparEvento({ properties: { $current_url: 'https://calmarca.com/auth/confirmar?token=x&email=a@b.com' } }),
+    ).toBeNull()
+  })
+  it('limpa o endereço do mapa de calor e da gravação', () => {
+    const calor = limparEvento({
+      event: '$$heatmap',
+      properties: { $heatmap_data: { 'https://calmarca.com/admin/agendamentos?busca=Ana': [{ x: 1 }] } },
+    })
+    expect(calor?.properties?.$heatmap_data).toEqual({ 'https://calmarca.com/admin/agendamentos': [{ x: 1 }] })
+    const gravacao = limparEvento({
+      event: '$snapshot',
+      properties: { $snapshot_data: [{ type: 4, data: { href: 'https://calmarca.com/admin?busca=Ana', width: 1 } }] },
+    })
+    expect(gravacao?.properties?.$snapshot_data).toEqual([
+      { type: 4, data: { href: 'https://calmarca.com/admin', width: 1 } },
+    ])
+  })
 })
 
 describe('opcoesDoPostHog', () => {
@@ -85,7 +98,9 @@ describe('opcoesDoPostHog', () => {
     expect(o.autocapture).toBe(false)
     expect(o.capture_pageview).toBe(false)
     expect(o.capture_heatmaps).toBe(false)
-    expect(o.api_host).toBe(POSTHOG_HOSTS.eu)
+    expect(o.api_host).toBe(POSTHOG_HOST)
+    expect(o.capture_performance).toBe(false)
+    expect(o.disable_surveys).toBe(true)
   })
   it('Calmarca sem aceite: só visitas, nada guardado no navegador', () => {
     for (const escolha of [null, 'recusado'] as const) {
@@ -93,11 +108,12 @@ describe('opcoesDoPostHog', () => {
       expect(o.persistence).toBe('memory')
       expect(o.disable_session_recording).toBe(true)
       expect(o.autocapture).toBe(false)
-      expect(o.capture_pageview).toBe(true)
+      expect(o.capture_pageview).toBe('history_change')
+      expect(o.disable_surveys).toBe(true)
     }
   })
   it('Calmarca com aceite: gravação com todo texto e campo cobertos', () => {
-    const o = opcoesDoPostHog('calmarca', 'aceito', 'us')
+    const o = opcoesDoPostHog('calmarca', 'aceito')
     expect(o.persistence).toBe('localStorage+cookie')
     expect(o.disable_session_recording).toBe(false)
     expect(o.autocapture).toBe(true)
@@ -105,6 +121,7 @@ describe('opcoesDoPostHog', () => {
     expect(o.mask_all_element_attributes).toBe(true)
     expect(o.session_recording.maskAllInputs).toBe(true)
     expect(o.session_recording.maskTextSelector).toBe('*')
-    expect(o.api_host).toBe(POSTHOG_HOSTS.us)
+    expect(o.session_recording.blockSelector).toContain('wa.me')
+    expect(o.capture_pageview).toBe('history_change')
   })
 })

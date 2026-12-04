@@ -78,7 +78,7 @@ export default function PrivacidadeCalmarcaPage() {
             ],
             ['Mensagens trocadas com o suporte', 'Atender o pedido', 'Legítimo interesse (inciso IX)', '2 anos'],
             [
-              'Como o site e o painel são usados: páginas visitadas, cliques e, só com o seu aceite no aviso de cookies, gravações da tela com todos os textos e campos cobertos',
+              'Como o site e o painel são usados: páginas visitadas e, só com o seu aceite no aviso de cookies, cliques e gravações da tela com todos os textos e campos cobertos',
               'Entender onde as pessoas têm dificuldade e melhorar a Calmarca',
               'Consentimento (inciso I) para cookies, cliques e gravações; legítimo interesse (inciso IX) para a contagem de visitas sem cookies',
               'Gravações: 30 dias. Estatísticas: até 1 ano',
@@ -139,7 +139,7 @@ export default function PrivacidadeCalmarcaPage() {
             ['Asaas', 'Cobrança da assinatura (Pix, cartão, boleto)', 'Brasil', 'Só assinantes'],
             [
               'PostHog',
-              'Estatísticas de uso do site e do painel, mapa de cliques e gravações de tela com textos cobertos',
+              'Estatísticas de uso do site e do painel, mapas de cliques e gravações de tela com textos cobertos',
               'União Europeia (Alemanha)',
               'Assinantes e visitantes de calmarca.com. Dos clientes dos negócios, só as etapas da marcação, sem nome, e-mail ou telefone',
             ],
@@ -183,25 +183,27 @@ export default function PrivacidadeCalmarcaPage() {
         </p>
         <p>
           Em calmarca.com, no login e no painel, também usamos o PostHog para entender como o site é usado. Antes de
-          qualquer cookie de análise, mostramos um aviso para você aceitar ou recusar:
+          usar qualquer cookie de análise, mostramos um aviso para você aceitar ou recusar:
         </p>
         <Lista>
           <li>
-            <strong>Se você aceitar:</strong> registramos as páginas visitadas e os cliques, montamos mapas de calor e
+            <strong>Se você aceitar:</strong> registramos as páginas visitadas e os cliques, montamos mapas de cliques e
             gravamos a tela para ver onde as pessoas têm dificuldade. Nas gravações, todos os textos e campos aparecem
-            cobertos, então nada do que está escrito ou é digitado na tela fica visível. As gravações são apagadas em 30
-            dias.
+            cobertos, então nada do que está escrito ou é digitado na tela fica visível, e links com telefone ou e-mail
+            não aparecem. As páginas de login não são medidas. As gravações são apagadas depois de 30 dias, e as
+            estatísticas ficam guardadas por até 1 ano.
           </li>
           <li>
-            <strong>Se você recusar:</strong> nada fica guardado no seu navegador. Contamos só as páginas visitadas,
+            <strong>Se você recusar:</strong> nenhum cookie de análise fica guardado no seu navegador (só a sua
+            escolha, para não perguntarmos de novo). Contamos só as páginas visitadas,
             sem identificar você, e tudo continua funcionando normalmente.
           </li>
         </Lista>
         <p>
           Nas páginas de agendamento dos negócios, não há aviso porque não usamos cookies de análise nem gravamos a
-          tela: contamos só quantas pessoas passam por cada etapa da marcação (data, horário, dados e confirmação), sem
-          nome, e-mail, telefone ou o que foi escrito. Os endereços com códigos de acesso são cortados antes do envio, e
-          o endereço IP é descartado. Não usamos cookies de publicidade.
+          tela: contamos só quantas pessoas passam por cada etapa da marcação (data, horário, confirmação e agendamento concluído),
+          sem nome, e-mail, telefone ou o que foi escrito. Quando o endereço da página tem um código de acesso (como o
+          link de um agendamento), ele é enviado sem esse código, e o endereço IP é descartado. Não usamos cookies de publicidade.
         </p>
         <p>
           <MudarEscolhaCookies />

@@ -33,7 +33,7 @@ export default async function HorariosPage({ params, searchParams }: Props) {
   if (ehDataPassada(data)) {
     return (
       <div>
-        <ProgressSteps passoAtual={2} />
+        <ProgressSteps passoAtual={2} registrar={false} />
         <div className="rounded-2xl bg-white p-8 shadow-sm border text-center">
           <AlertTriangle className="mx-auto h-8 w-8 text-amber-500" aria-hidden="true" />
           <p className="mt-2 font-medium text-gray-700">Esta data já passou.</p>

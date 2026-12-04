@@ -415,8 +415,8 @@ export async function inscreverEmEvento(
   await avisarClienteWhatsApp('recebido', agendamento.id)
   await avisarDonoWhatsApp('novo', agendamento.id)
 
-  // ?novo=1 marca a última etapa da marcação nas estatísticas (components/analise/EtapaAgenda)
-  redirect(await caminhoDoNegocio(`/agendamento/${agendamento.tokenPublico}?novo=1`))
+  // ?novo=evento marca a inscrição concluída nas estatísticas (components/analise/EtapaAgenda)
+  redirect(await caminhoDoNegocio(`/agendamento/${agendamento.tokenPublico}?novo=evento`))
 }
 
 // ─── Cancelar agendamento pelo token público ──────────────────

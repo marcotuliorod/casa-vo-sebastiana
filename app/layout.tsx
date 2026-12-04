@@ -9,7 +9,7 @@ import { estiloDaCor } from '@/lib/negocio/cores'
 import { negocioPadraoId } from '@/lib/negocio/contexto'
 import { urlDaCalmarca, urlDoNegocioPadrao } from '@/lib/negocio/dominios'
 import { Analise } from '@/components/analise/Analise'
-import { areaDaAnalise, chaveValida, regiaoDoPostHog } from '@/lib/analise/config'
+import { areaDaAnalise, chaveValida } from '@/lib/analise/config'
 
 // Fontes servidas pelo próprio app (next/font baixa no build) — sem requisição
 // ao Google no navegador, o que também simplifica a CSP.
@@ -73,7 +73,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {chave && area !== 'desligada' ? (
           <Analise
             chave={chave}
-            regiao={regiaoDoPostHog(process.env.POSTHOG_REGIAO)}
             area={area}
             negocio={prefixo ? prefixo.slice(1) : null}
           />

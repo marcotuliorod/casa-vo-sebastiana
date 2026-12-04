@@ -174,14 +174,16 @@ export function calcularMetricas(dados: DadosMetricas, hoje: Date, quantasSemana
   const receita = pagas.reduce((soma, a) => soma + a.valorCentavos, 0)
   const espaco = pagas.filter((a) => a.plano === 'espaco')
 
-  const porAtivo = ativosNaSemana.length === 0 ? null : Math.round((ultimos7.length / ativosNaSemana.length) * 10) / 10
+  const idsAtivos = new Set(ativosNaSemana.map((n) => n.id))
+  const ultimos7DosAtivos = ultimos7.filter((a) => idsAtivos.has(a.negocioId)).length
+  const porAtivo = ativosNaSemana.length === 0 ? null : Math.round((ultimos7DosAtivos / ativosNaSemana.length) * 10) / 10
   const medianaDias = mediana(diasAtePrimeiro)
 
   const comuns = {
     ativacao: {
       id: 'ativacao',
       titulo: 'Ativação em até 7 dias',
-      explicacao: 'Negócios que receberam o 1º agendamento de cliente em até 7 dias depois do cadastro',
+      explicacao: 'Parte dos negócios cadastrados há 7 dias ou mais que receberam o 1º agendamento de cliente em até 7 dias depois do cadastro',
       valor: pct(ativados.length, elegiveisAtivacao.length),
       formato: 'pct',
       sentido: 'min',
@@ -193,7 +195,7 @@ export function calcularMetricas(dados: DadosMetricas, hoje: Date, quantasSemana
     tempo: {
       id: 'tempo-primeiro',
       titulo: 'Tempo até o 1º agendamento',
-      explicacao: 'Metade dos negócios recebe o 1º agendamento de cliente em até esse número de dias',
+      explicacao: 'Metade dos negócios recebeu o 1º agendamento de cliente em até este número de dias',
       valor: medianaDias === null ? null : Math.round(medianaDias * 10) / 10,
       formato: 'dias',
       sentido: 'max',
@@ -205,19 +207,19 @@ export function calcularMetricas(dados: DadosMetricas, hoje: Date, quantasSemana
     porAtivo: {
       id: 'por-ativo',
       titulo: 'Agendamentos por negócio ativo',
-      explicacao: 'Agendamentos de clientes nos últimos 7 dias, divididos pelos negócios que receberam algum',
+      explicacao: 'Agendamentos de clientes nos últimos 7 dias, divididos pelo número de negócios que receberam pelo menos 1',
       valor: porAtivo,
       formato: 'decimal',
       sentido: 'min',
       meta: 5,
       metaTexto: '5 ou mais por semana',
       alerta: 2,
-      alertaTexto: 'menos de 2',
+      alertaTexto: 'menos de 2 por semana',
     },
     ativos: {
       id: 'ativos-semana',
       titulo: 'Negócios ativos na semana',
-      explicacao: 'Negócios ligados que receberam pelo menos 1 agendamento nos últimos 7 dias',
+      explicacao: 'Parte dos negócios ligados que receberam pelo menos 1 agendamento nos últimos 7 dias',
       valor: pct(ativosNaSemana.length, ativos.length),
       formato: 'pct',
       sentido: 'min',
@@ -263,7 +265,7 @@ export function calcularMetricas(dados: DadosMetricas, hoje: Date, quantasSemana
         formato: 'numero',
         sentido: 'min',
         meta: 15,
-        metaTexto: '15 até 19/01',
+        metaTexto: '15 ou mais até 19/01',
         alerta: 8,
         alertaTexto: 'menos de 8 em 10/01',
         alertaAPartirDe: '2027-01-10',
@@ -271,7 +273,7 @@ export function calcularMetricas(dados: DadosMetricas, hoje: Date, quantasSemana
       {
         id: 'com-3',
         titulo: 'Negócios com 3 ou mais agendamentos',
-        explicacao: 'Negócios que já receberam 3 agendamentos de clientes ou mais',
+        explicacao: 'Negócios que já receberam 3 ou mais agendamentos de clientes',
         valor: com3.length,
         formato: 'numero',
         sentido: 'min',
@@ -310,9 +312,9 @@ export function calcularMetricas(dados: DadosMetricas, hoje: Date, quantasSemana
         formato: 'reais',
         sentido: 'min',
         meta: fase1 ? (ateAbril ? 90000 : 190000) : 800000,
-        metaTexto: fase1 ? (ateAbril ? 'R$ 900 em abril' : 'cerca de R$ 1.900 em junho') : 'cerca de R$ 8.000 em dez/2027',
+        metaTexto: fase1 ? (ateAbril ? 'R$ 900 até 30/04' : 'cerca de R$ 1.900 até 30/06') : 'cerca de R$ 8.000 até 31/12/2027',
         alerta: fase1 ? 60000 : 450000,
-        alertaTexto: fase1 ? 'abaixo de R$ 600 em abril' : 'abaixo de R$ 4.500 em set/2027',
+        alertaTexto: fase1 ? 'abaixo de R$ 600 em 30/04' : 'abaixo de R$ 4.500 em 30/09',
         alertaAPartirDe: fase1 ? '2027-04-30' : '2027-09-30',
       },
       comuns.ativos,
@@ -325,7 +327,7 @@ export function calcularMetricas(dados: DadosMetricas, hoje: Date, quantasSemana
             {
               id: 'plano-espaco',
               titulo: 'Plano Espaço entre os pagantes',
-              explicacao: 'Assinaturas em dia no plano Espaço',
+              explicacao: 'Parte das assinaturas em dia que são do plano Espaço',
               valor: pct(espaco.length, pagas.length),
               formato: 'pct',
               sentido: 'min',
