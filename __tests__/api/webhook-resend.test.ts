@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { createHmac } from 'node:crypto'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
@@ -86,5 +87,59 @@ describe('webhook do Resend (repasse do e-mail de contato)', () => {
     enviarEmail.mockResolvedValue({ sucesso: false, erro: 'limite' })
     const res = await POST(aviso())
     expect(res.status).toBe(500)
+  })
+
+  describe('com RESEND_WEBHOOK_SECRET (assinatura do Resend)', () => {
+    const chave = Buffer.from('segredo-de-teste-com-tamanho-bom')
+    const segredo = `whsec_${chave.toString('base64')}`
+
+    function assinado(corpo: string, opcoes: { id?: string; quando?: number; chaveUsada?: Buffer } = {}) {
+      const id = opcoes.id ?? 'msg_1'
+      const quando = String(opcoes.quando ?? Math.floor(Date.now() / 1000))
+      const assinatura = createHmac('sha256', opcoes.chaveUsada ?? chave)
+        .update(`${id}.${quando}.${corpo}`)
+        .digest('base64')
+      return new NextRequest('http://localhost/api/webhooks/resend', {
+        method: 'POST',
+        body: corpo,
+        headers: { 'svix-id': id, 'svix-timestamp': quando, 'svix-signature': `v1,${assinatura}` },
+      })
+    }
+    const corpo = () => JSON.stringify({ type: 'email.received', data: { email_id: `assinado-${++contador}` } })
+
+    beforeEach(() => vi.stubEnv('RESEND_WEBHOOK_SECRET', segredo))
+
+    it('aceita aviso assinado pelo Resend', async () => {
+      const res = await POST(assinado(corpo()))
+      expect(res.status).toBe(200)
+      expect(enviarEmail).toHaveBeenCalledTimes(1)
+    })
+
+    it('recusa aviso sem assinatura', async () => {
+      const res = await POST(aviso())
+      expect(res.status).toBe(401)
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it('recusa assinatura feita com outra chave', async () => {
+      const res = await POST(assinado(corpo(), { chaveUsada: Buffer.from('outra-chave') }))
+      expect(res.status).toBe(401)
+      expect(enviarEmail).not.toHaveBeenCalled()
+    })
+
+    it('recusa aviso com corpo trocado depois de assinado', async () => {
+      const original = assinado(corpo())
+      const trocado = new NextRequest(original.url, {
+        method: 'POST',
+        headers: original.headers,
+        body: JSON.stringify({ type: 'email.received', data: { email_id: 'outro' } }),
+      })
+      expect((await POST(trocado)).status).toBe(401)
+    })
+
+    it('recusa aviso antigo (mais de 5 minutos)', async () => {
+      const res = await POST(assinado(corpo(), { quando: Math.floor(Date.now() / 1000) - 600 }))
+      expect(res.status).toBe(401)
+    })
   })
 })
