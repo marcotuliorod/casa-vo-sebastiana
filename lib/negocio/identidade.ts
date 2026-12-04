@@ -75,10 +75,13 @@ export const IDENTIDADE_CASA: Identidade = {
   termos: TERMOS_CASA,
 }
 
-/** Para endereço de negócio que não existe, ou quando o negócio não pôde ser lido. */
+/**
+ * A plataforma (Calmarca): login, endereço de negócio que não existe, ou quando o
+ * negócio não pôde ser lido. Sem logo em imagem por enquanto: as telas mostram o nome.
+ */
 export const IDENTIDADE_NEUTRA: Identidade = {
-  ...identidadeSimples('Agendamento online'),
-  tituloSite: 'Agendamento online',
+  ...identidadeSimples('Calmarca'),
+  tituloSite: 'Calmarca · Agenda online para quem cuida',
 }
 
 /** Identidade mínima, só com o nome. */

@@ -1,6 +1,7 @@
 import { LIMITES, consumirLimite } from '@/lib/rate-limit'
 import { remetenteComNome } from '@/lib/email/cliente'
 import { COR_CALMARCA } from '@/lib/negocio/cores'
+import { NOME_CALMARCA } from '@/lib/negocio/calmarca'
 
 // O link do magic link é de uso único. Clientes de e-mail e scanners de segurança
 // abrem links (GET) automaticamente e gastariam o token antes do usuário clicar.
@@ -45,17 +46,17 @@ export async function enviarLinkDeAcesso({ identifier, url, provider }: SendVeri
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      // O painel serve a todos os negócios: remetente com nome neutro
-      from: provider.from ? remetenteComNome(provider.from, 'Agenda online') : provider.from,
+      // O painel serve a todos os negócios: remetente com o nome da plataforma
+      from: provider.from ? remetenteComNome(provider.from, NOME_CALMARCA) : provider.from,
       to: identifier,
-      subject: 'Seu link de acesso ao painel',
+      subject: `Seu link de acesso ao painel da ${NOME_CALMARCA}`,
       html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px">
-  <h2 style="margin:0 0 12px">Acesso Administrativo</h2>
+  <h2 style="margin:0 0 12px">${NOME_CALMARCA}</h2>
   <p>Clique no botão abaixo para entrar no painel de agendamentos.</p>
   <p style="margin:24px 0"><a href="${linkHtml}" style="background:${COR_CALMARCA};color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">Continuar</a></p>
   <p style="color:#666;font-size:13px">Se você não pediu este acesso, ignore este e-mail.</p>
 </div>`,
-      text: `Acesso ao painel de agendamentos\n\nAbra o link para continuar:\n${link}\n\nSe você não pediu este acesso, ignore este e-mail.`,
+      text: `${NOME_CALMARCA}: acesso ao painel de agendamentos\n\nAbra o link para continuar:\n${link}\n\nSe você não pediu este acesso, ignore este e-mail.`,
     }),
   })
 
