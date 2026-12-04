@@ -17,7 +17,8 @@ import { abrirNoPainel, alternarNegocioAtivo, removerDono } from '@/lib/actions/
 import { AdminCard, AdminCardBody, AdminCardSub } from '@/components/admin/AdminCard'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { FormAdicionarDono, FormNovoNegocio } from './FormsNegocio'
+import { FormAdicionarDono, FormDemonstracao, FormNovoNegocio } from './FormsNegocio'
+import { SLUG_DEMONSTRACAO } from '@/lib/negocio/demonstracao'
 
 export const metadata = {
   title: 'Negócios',
@@ -57,6 +58,21 @@ export default async function NegociosPage() {
           <FormNovoNegocio baseUrl={base} />
         </AdminCardBody>
       </AdminCard>
+
+      {!lista.some((n) => n.slug === SLUG_DEMONSTRACAO) ? (
+        <AdminCard>
+          <AdminCardBody className="space-y-3">
+            <div>
+              <h2 className="font-semibold text-gray-900">Negócio de demonstração</h2>
+              <p className="text-sm text-gray-500 mt-1">
+                Cria o Espaço Respiro, o espaço fictício das peças de venda, com terapeutas, horários, clientes e
+                agendamentos de exemplo. Você fica como responsável. Nenhum e-mail é enviado aos clientes fictícios.
+              </p>
+            </div>
+            <FormDemonstracao />
+          </AdminCardBody>
+        </AdminCard>
+      ) : null}
 
       <ul className="space-y-4">
         {lista.map((n) => {

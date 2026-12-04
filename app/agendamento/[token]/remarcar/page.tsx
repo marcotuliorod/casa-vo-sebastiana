@@ -12,7 +12,7 @@ import { getAgendamentoPorToken } from '@/lib/queries/appointments'
 import { getDadosCalendario, getSlotsDisponiveis } from '@/lib/queries/availability'
 import { motivoSemRemarcacao } from '@/lib/agendamento/remarcacao'
 import { erroDeDataAgendamento, formatarDataExtensoTitulo } from '@/lib/utils/date'
-import { ChevronLeft } from 'lucide-react'
+import { CalendarDays, ChevronLeft } from 'lucide-react'
 import { BotaoRemarcar } from './BotaoRemarcar'
 
 export const metadata = {
@@ -97,7 +97,10 @@ export default async function RemarcarPage({ params, searchParams }: Props) {
           Voltar
         </Link>
         <h1 className="text-xl font-serif font-semibold text-brand-dark mb-1">Escolha o novo horário</h1>
-        <p className="text-sm text-gray-500 mb-6">📅 {formatarDataExtensoTitulo(data)}</p>
+        <p className="text-sm text-gray-500 mb-6">
+          <CalendarDays className="mr-1 inline-block h-4 w-4 align-[-0.15em]" aria-hidden="true" />
+          {formatarDataExtensoTitulo(data)}
+        </p>
         {erroData || erro ? (
           <p role="alert" className="text-sm text-gray-700">
             {erroData ?? 'Não foi possível carregar os horários agora. Tente de novo em alguns instantes.'}

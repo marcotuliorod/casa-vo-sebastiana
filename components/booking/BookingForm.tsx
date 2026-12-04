@@ -57,7 +57,7 @@ function SubmitButton() {
           Confirmando...
         </>
       ) : (
-        '✨ Confirmar Agendamento'
+        'Pedir agendamento'
       )}
     </Button>
   )

@@ -1,5 +1,5 @@
 import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
-import { CalendarRange, ChevronRight, Users } from 'lucide-react'
+import { CalendarDays, CalendarRange, ChevronRight, Clock, Users } from 'lucide-react'
 import { listarEventosAtivos, getOcorrenciasEvento } from '@/lib/queries/eventos'
 import { removerFormatacao } from '@/lib/utils/texto-formatado'
 import { format, parseISO } from 'date-fns'
@@ -68,12 +68,14 @@ export default async function EventosPublicosPage() {
                     )}
 
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
-                      <span>
-                        🕐 {evento.hora_inicio.slice(0, 5)} — {evento.hora_fim.slice(0, 5)}
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                        {evento.hora_inicio.slice(0, 5)} — {evento.hora_fim.slice(0, 5)}
                       </span>
                       {proximaOcorrencia && (
-                        <span>
-                          📅 Próximo:{' '}
+                        <span className="inline-flex items-center gap-1">
+                          <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                          Próximo:{' '}
                           {format(parseISO(proximaOcorrencia.data), "dd/MM/yyyy", { locale: ptBR })}
                         </span>
                       )}

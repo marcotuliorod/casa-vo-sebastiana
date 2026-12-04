@@ -7,6 +7,7 @@ import { StatusBadge } from './StatusBadge'
 import { AdminCard, AdminCardBody, AdminCardSub } from './AdminCard'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { CampoData, CampoHora } from '@/components/ui/campo-data'
 import { Label } from '@/components/ui/label'
 import {
   atualizarStatusAgendamento,
@@ -18,7 +19,7 @@ import {
 import { formatarData } from '@/lib/utils/date'
 import { formatarTelefone as fmtPhone } from '@/lib/utils/phone'
 import type { AgendamentoComCliente, AppointmentStatus, Medium } from '@/types/database'
-import { Check, X, Loader2, Download, MessageCircle, Clock, Pencil, Trash2 } from 'lucide-react'
+import { Check, X, Loader2, Download, MessageCircle, Clock, Pencil, Trash2, CalendarX } from 'lucide-react'
 import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
 import { maiuscula } from '@/lib/negocio/identidade'
 
@@ -160,7 +161,8 @@ function CardAgendamento({
   return (
     <AdminCard>
       <AdminCardBody>
-        <div className="flex items-start justify-between gap-3">
+        {/* No celular as ações ficam embaixo das informações, para não espremer o nome */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           {/* Informações */}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
@@ -185,7 +187,7 @@ function CardAgendamento({
           </div>
 
           {/* Ações */}
-          <div className="flex items-center gap-1 flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-1 sm:flex-shrink-0 sm:justify-end">
             {atualizando === ag.id ? (
               <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
             ) : (
@@ -253,7 +255,7 @@ function CardAgendamento({
                         value={motivoCancelamento}
                         maxLength={300}
                         onChange={(e) => setMotivoCancelamento(e.target.value)}
-                        className="h-8 w-56 text-sm"
+                        className="h-8 w-full sm:w-56 text-sm"
                       />
                       <Button
                         size="sm"
@@ -339,39 +341,18 @@ function CardAgendamento({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
                 <Label htmlFor={`data-${ag.id}`} className="text-xs">Data</Label>
-                <Input
-                  id={`data-${ag.id}`}
-                  name="data_agendada"
-                  type="date"
-                  defaultValue={ag.data_agendada}
-                  required
-                  className="h-8 text-sm"
-                />
+                <CampoData id={`data-${ag.id}`} name="data_agendada" defaultValue={ag.data_agendada} required className="h-8" />
                 {estadoEditar?.campo === 'data_agendada' && (
                   <p className="text-xs text-red-500">{estadoEditar.erro}</p>
                 )}
               </div>
               <div className="space-y-1">
                 <Label htmlFor={`hi-${ag.id}`} className="text-xs">Hora início</Label>
-                <Input
-                  id={`hi-${ag.id}`}
-                  name="hora_inicio"
-                  type="time"
-                  defaultValue={ag.hora_inicio.slice(0, 5)}
-                  required
-                  className="h-8 text-sm"
-                />
+                <CampoHora id={`hi-${ag.id}`} name="hora_inicio" defaultValue={ag.hora_inicio} required className="h-8" />
               </div>
               <div className="space-y-1">
                 <Label htmlFor={`hf-${ag.id}`} className="text-xs">Hora fim</Label>
-                <Input
-                  id={`hf-${ag.id}`}
-                  name="hora_fim"
-                  type="time"
-                  defaultValue={ag.hora_fim.slice(0, 5)}
-                  required
-                  className="h-8 text-sm"
-                />
+                <CampoHora id={`hf-${ag.id}`} name="hora_fim" defaultValue={ag.hora_fim} required className="h-8" />
                 {estadoEditar?.campo === 'hora_fim' && (
                   <p className="text-xs text-red-500">{estadoEditar.erro}</p>
                 )}
@@ -426,7 +407,7 @@ export function AppointmentTable({ agendamentos, mediuns = [] }: AppointmentTabl
   if (agendamentos.length === 0) {
     return (
       <div className="rounded-xl border-2 border-dashed border-gray-200 py-16 text-center">
-        <p className="text-3xl">🕯️</p>
+        <CalendarX className="mx-auto h-8 w-8 text-gray-300" aria-hidden="true" />
         <p className="mt-2 text-gray-500">Nenhum agendamento encontrado.</p>
       </div>
     )

@@ -4,6 +4,7 @@ import { useActionState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { FormSemReset, useFormPending } from '@/components/shared/FormSemReset'
 import { Button } from '@/components/ui/button'
+import { CampoData, CampoHora } from '@/components/ui/campo-data'
 import { bloquearData, desbloquearData } from '@/lib/actions/admin'
 import { formatarData } from '@/lib/utils/date'
 import type { DataBloqueada } from '@/types/database'
@@ -58,31 +59,16 @@ export function BloqueiosLista({ bloqueios, profissional }: BloqueiosListaProps)
 
         <div className="flex flex-wrap gap-3 items-end">
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Data *</label>
-            <input
-              type="date"
-              name="data"
-              required
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            />
+            <label htmlFor="bloqueio-data" className="block text-xs text-gray-500 mb-1">Data *</label>
+            <CampoData id="bloqueio-data" name="data" required className="h-9 w-40" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Início (opcional)</label>
-            <input
-              type="time"
-              name="hora_inicio"
-              step="1800"
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            />
+            <label htmlFor="bloqueio-inicio" className="block text-xs text-gray-500 mb-1">Início (opcional)</label>
+            <CampoHora id="bloqueio-inicio" name="hora_inicio" className="h-9 w-24" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Fim (opcional)</label>
-            <input
-              type="time"
-              name="hora_fim"
-              step="1800"
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            />
+            <label htmlFor="bloqueio-fim" className="block text-xs text-gray-500 mb-1">Fim (opcional)</label>
+            <CampoHora id="bloqueio-fim" name="hora_fim" className="h-9 w-24" />
           </div>
           <div>
             <label className="block text-xs text-gray-500 mb-1">Motivo</label>

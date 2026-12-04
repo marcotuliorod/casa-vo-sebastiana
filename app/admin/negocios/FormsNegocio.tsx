@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react'
 import { FormSemReset, useFormPending } from '@/components/shared/FormSemReset'
-import { adicionarDono, criarNegocio, type EstadoFormNegocio } from '@/lib/actions/negocios'
+import { adicionarDono, criarNegocio, criarNegocioDemonstracao, type EstadoFormNegocio } from '@/lib/actions/negocios'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -113,6 +113,16 @@ export function FormAdicionarDono({ negocioId }: { negocioId: string }) {
         />
         <BotaoEnviar>Dar acesso</BotaoEnviar>
       </div>
+      <Resultado estado={estado} />
+    </FormSemReset>
+  )
+}
+
+export function FormDemonstracao() {
+  const [estado, enviar] = useActionState(criarNegocioDemonstracao, null)
+  return (
+    <FormSemReset action={enviar} className="space-y-3">
+      <BotaoEnviar>Criar o Espaço Respiro</BotaoEnviar>
       <Resultado estado={estado} />
     </FormSemReset>
   )

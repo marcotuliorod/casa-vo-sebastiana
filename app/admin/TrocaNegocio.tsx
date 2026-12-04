@@ -34,7 +34,7 @@ export function TrocaNegocio({ negocios, abertoId, className }: Props) {
           </option>
         ))}
       </select>
-      <button type="submit" className="text-xs font-medium text-brand hover:underline">
+      <button type="submit" className="shrink-0 text-xs font-medium text-brand hover:underline">
         Abrir
       </button>
     </form>
