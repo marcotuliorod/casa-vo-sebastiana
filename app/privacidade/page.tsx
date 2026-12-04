@@ -8,6 +8,8 @@ import { Logo } from '@/components/shared/Logo'
 import { RodapePublico } from '@/components/shared/RodapePublico'
 import { emailDeContato, getInfoCasa, linkWhatsApp } from '@/lib/queries/casa'
 import { DATA_TEXTOS_LGPD, RETENCAO_CADASTRO_ANOS, VERSAO_TEXTOS_LGPD } from '@/lib/consentimento'
+import { getIdentidade } from '@/lib/negocio/identidade-servidor'
+import { referencias } from '@/lib/negocio/identidade'
 
 export const metadata = {
   title: 'Privacidade',
@@ -30,7 +32,8 @@ function Lista({ children }: { children: React.ReactNode }) {
 }
 
 export default async function PrivacidadePage() {
-  const infoCasa = await getInfoCasa()
+  const [infoCasa, identidade] = await Promise.all([getInfoCasa(), getIdentidade()])
+  const r = referencias(identidade)
   const contato = emailDeContato(infoCasa)
   const responsavel = infoCasa.responsavelDados
 
@@ -53,7 +56,7 @@ export default async function PrivacidadePage() {
         <div className="text-center mb-8">
           <Logo size="sm" href="/" />
           <h1 className="mt-4 text-xl font-serif font-semibold text-brand-dark">Privacidade</h1>
-          <p className="text-sm text-gray-600 mt-1">Como a Casa de Vó Sebastiana cuida dos seus dados</p>
+          <p className="text-sm text-gray-600 mt-1">Como {r.oNome} cuida dos seus dados</p>
         </div>
 
         <div className="space-y-8 rounded-xl border bg-white p-6">
@@ -62,11 +65,11 @@ export default async function PrivacidadePage() {
               {responsavel ? (
                 <>
                   Os dados deste site são de responsabilidade de{' '}
-                  <strong className="font-semibold text-gray-900">{responsavel}</strong>, pela Casa de
-                  Vó Sebastiana, que decide como eles são usados.
+                  <strong className="font-semibold text-gray-900">{responsavel}</strong>, {r.pelaNome},
+                  que decide como eles são usados.
                 </>
               ) : (
-                <>Os dados deste site são de responsabilidade da direção da Casa de Vó Sebastiana, que decide como eles são usados.</>
+                <>Os dados deste site são de responsabilidade da direção {r.daNome}, que decide como eles são usados.</>
               )}
             </p>
             <p>
@@ -77,7 +80,7 @@ export default async function PrivacidadePage() {
               ) : linkWhats ? (
                 <>Pedidos e dúvidas sobre seus dados: pelo WhatsApp {linkWhats}.</>
               ) : (
-                <>Pedidos e dúvidas sobre seus dados podem ser feitos pessoalmente na Casa.</>
+                <>Pedidos e dúvidas sobre seus dados podem ser feitos pessoalmente {r.naCurto}.</>
               )}
             </p>
           </Secao>
@@ -85,10 +88,12 @@ export default async function PrivacidadePage() {
           <Secao titulo="Com que autorização">
             <p>
               Usamos seus dados com a sua autorização, dada ao marcar a caixa no formulário de
-              agendamento ou de inscrição. Como o pedido mostra que você procura atendimento
-              espiritual na Umbanda, a lei trata essa informação como dado sensível. Por isso a
-              autorização vale <strong>somente</strong> para organizar o seu atendimento ou inscrição:
-              registrar o pedido, avisar a Casa, enviar a confirmação, o lembrete e os avisos de
+              agendamento ou de inscrição.{' '}
+              {identidade.servicoSensivel
+                ? `Como o pedido mostra que você procura ${identidade.servicoSensivel}, a lei trata essa informação como dado sensível. Por isso a autorização`
+                : 'A autorização'}{' '}
+              vale <strong>somente</strong> para organizar o seu atendimento ou inscrição:
+              registrar o pedido, avisar {r.oCurto}, enviar a confirmação, o lembrete e os avisos de
               mudança, e mostrar seu histórico em &quot;Meus Agendamentos&quot;. Não usamos seus dados
               para nenhuma outra coisa.
             </p>
@@ -117,9 +122,9 @@ export default async function PrivacidadePage() {
 
           <Secao titulo="Quem tem acesso">
             <Lista>
-              <li>as pessoas da Casa responsáveis pela agenda, com acesso protegido por login;</li>
+              <li>as pessoas {r.daCurto} responsáveis pela agenda, com acesso protegido por login;</li>
               <li>
-                os médiuns da Casa veem a data, o horário e o seu primeiro nome nos atendimentos que
+                os médiuns {r.daCurto} veem a data, o horário e o seu primeiro nome nos atendimentos que
                 ainda não têm médium; o médium que for atender você vê também seu nome completo,
                 telefone e as observações que você escreveu;
               </li>
@@ -128,7 +133,7 @@ export default async function PrivacidadePage() {
                 o serviço de envio de e-mails (Resend), que recebe seu endereço e o texto de cada
                 mensagem, só para entregá-la;
               </li>
-              <li>o Google Drive da Casa, onde ficam as cópias de segurança.</li>
+              <li>o Google Drive, onde ficam as cópias de segurança.</li>
             </Lista>
           </Secao>
 
@@ -137,7 +142,7 @@ export default async function PrivacidadePage() {
               Alguns serviços que usamos ficam em outros países: o servidor do site (Hostinger, com
               servidor nos Estados Unidos), o envio de e-mails (Resend, nos Estados Unidos) e as
               cópias de segurança (Google Drive, nos Estados Unidos). Esses serviços só guardam ou
-              entregam os dados para a Casa e não podem usá-los para outros fins. Escolhemos empresas
+              entregam os dados para {r.oCurto} e não podem usá-los para outros fins. Escolhemos empresas
               que se comprometem, em contrato, a proteger dados pessoais. Ao autorizar o uso dos seus
               dados, você também concorda com esse envio.
             </p>
@@ -187,7 +192,7 @@ export default async function PrivacidadePage() {
             <p>
               O site não usa cookies de rastreamento. Usamos apenas cookies necessários: um que
               mantém aberto o seu histórico depois que você clica no link do e-mail (vale por 1 hora
-              e some ao clicar em &quot;Sair&quot;) e o de login da equipe da Casa.
+              e some ao clicar em &quot;Sair&quot;) e o de login da equipe {r.daCurto}.
             </p>
           </Secao>
 
@@ -215,7 +220,7 @@ export default async function PrivacidadePage() {
               ) : linkWhats ? (
                 <>Para fazer o pedido, mande mensagem pelo WhatsApp {linkWhats}.</>
               ) : (
-                <>Para fazer o pedido, fale com a Casa pessoalmente.</>
+                <>Para fazer o pedido, fale com {r.oCurto} pessoalmente.</>
               )}{' '}
               Respondemos em até 15 dias. Se não ficar satisfeito, você pode reclamar à Autoridade
               Nacional de Proteção de Dados (ANPD), em{' '}

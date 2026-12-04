@@ -6,6 +6,8 @@ import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { configuracoesCasa } from '@/lib/db/schema'
 import { negocioAtual } from '@/lib/negocio/atual'
+import { identidadeDoNegocio } from '@/lib/negocio/identidade-servidor'
+import { IDENTIDADE_CASA, type Identidade } from '@/lib/negocio/identidade'
 
 export interface InfoCasa {
   endereco: string | null
@@ -17,6 +19,8 @@ export interface InfoCasa {
   responsavelDados: string | null
   /** Só para o painel e o repasse: nunca aparece no site. */
   emailRepasse: string | null
+  /** Nome, artigo, logo e textos do negócio (lib/negocio/identidade). */
+  identidade: Identidade
 }
 
 export const INFO_CASA_VAZIA: InfoCasa = {
@@ -28,6 +32,7 @@ export const INFO_CASA_VAZIA: InfoCasa = {
   politicaCancelamento: null,
   responsavelDados: null,
   emailRepasse: null,
+  identidade: IDENTIDADE_CASA,
 }
 
 /**
@@ -35,10 +40,12 @@ export const INFO_CASA_VAZIA: InfoCasa = {
  * banco falhar, segue sem as informações (o site não cai).
  */
 export async function getInfoCasa(): Promise<InfoCasa> {
-  return infoDoNegocio(await negocioAtual())
+  const negocioId = await negocioAtual()
+  const [info, identidade] = await Promise.all([infoDoNegocio(negocioId), identidadeDoNegocio(negocioId)])
+  return { ...info, identidade }
 }
 
-const infoDoNegocio = cache(async (negocioId: string): Promise<InfoCasa> => {
+const infoDoNegocio = cache(async (negocioId: string): Promise<Omit<InfoCasa, 'identidade'>> => {
   try {
     const [linha] = await db
       .select()

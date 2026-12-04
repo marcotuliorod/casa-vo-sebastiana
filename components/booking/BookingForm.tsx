@@ -14,6 +14,8 @@ import { formatarDataExtensoTitulo } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
 import { Loader2 } from 'lucide-react'
 import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
+import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
+import { referencias } from '@/lib/negocio/identidade'
 
 interface BookingFormProps {
   data: string
@@ -56,6 +58,7 @@ function SubmitButton() {
 }
 
 export function BookingForm({ data, horaInicio, horaFim }: BookingFormProps) {
+  const identidade = useIdentidade()
   const [estado, action] = useActionState<EstadoFormAgendamento, FormData>(
     criarAgendamento,
     null
@@ -182,7 +185,7 @@ export function BookingForm({ data, horaInicio, horaFim }: BookingFormProps) {
         <Textarea
           id="notas"
           name="notas"
-          placeholder="Algo que a Casa precise saber antes do atendimento"
+          placeholder={`Algo que ${referencias(identidade).oCurto} precise saber antes do atendimento`}
           rows={3}
           maxLength={NOTAS_MAX}
           value={notas}

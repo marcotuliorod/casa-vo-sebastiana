@@ -353,6 +353,7 @@ export async function atribuirMedium(
             dataAgendada: ag.dataAgendada,
             horaInicio: ag.horaInicio.slice(0, 5),
             horaFim: ag.horaFim.slice(0, 5),
+            casa: await getInfoCasa(),
           }),
           evento: null,
           tipo: 'medium',

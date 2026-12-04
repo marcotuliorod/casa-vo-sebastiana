@@ -9,8 +9,8 @@
 //
 // RLS não foi recriada — autorização é só na camada de aplicação (ver Contexto do plano).
 
-import { randomUUID } from 'crypto'
-import { sql, relations } from 'drizzle-orm'
+import { randomUUID } from "crypto";
+import { sql, relations } from "drizzle-orm";
 import {
   pgTable,
   pgEnum,
@@ -26,192 +26,276 @@ import {
   index,
   check,
   primaryKey,
-} from 'drizzle-orm/pg-core'
+} from "drizzle-orm/pg-core";
 
 // ─── Enums ───────────────────────────────────────────────────
 
-export const appointmentStatusEnum = pgEnum('appointment_status', [
-  'pendente',
-  'confirmado',
-  'cancelado',
-  'realizado',
-  'nao_compareceu',
-])
+export const appointmentStatusEnum = pgEnum("appointment_status", [
+  "pendente",
+  "confirmado",
+  "cancelado",
+  "realizado",
+  "nao_compareceu",
+]);
 
-export const emailEventoEnum = pgEnum('email_evento', [
-  'confirmacao_agendamento',
-  'lembrete_24h',
-  'cancelamento',
-  'confirmacao_casa',
-  'alteracao',
-])
+export const emailEventoEnum = pgEnum("email_evento", [
+  "confirmacao_agendamento",
+  "lembrete_24h",
+  "cancelamento",
+  "confirmacao_casa",
+  "alteracao",
+]);
 
-export const emailStatusEnum = pgEnum('email_status', ['enviado', 'falhou'])
+export const emailStatusEnum = pgEnum("email_status", ["enviado", "falhou"]);
 
-export const recorrenciaTipoEnum = pgEnum('recorrencia_tipo', [
-  'nenhuma',
-  'semanal',
-  'quinzenal',
-  'mensal',
-])
+export const recorrenciaTipoEnum = pgEnum("recorrencia_tipo", [
+  "nenhuma",
+  "semanal",
+  "quinzenal",
+  "mensal",
+]);
 
 // ─── negocios ────────────────────────────────────────────────
 // Cada negócio que usa o sistema (SaaS). Todas as tabelas de dados têm
 // negocio_id: as consultas sempre filtram por ele (lib/negocio). A Casa de Vó
 // Sebastiana é o negócio nº 1 (NEGOCIO_CASA_ID), criado na migração 0008.
 
-export const negocios = pgTable('negocios', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  slug: text('slug').notNull().unique('negocios_slug_unique'),
-  nome: text('nome').notNull(),
-  ativo: boolean('ativo').notNull().default(true),
-  criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
-})
+export const negocios = pgTable(
+  "negocios",
+  {
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    slug: text("slug").notNull().unique("negocios_slug_unique"),
+    nome: text("nome").notNull(),
+    ativo: boolean("ativo").notNull().default(true),
+    criadoEm: timestamp("criado_em", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    // Identidade nas páginas e nos e-mails (lib/negocio/identidade.ts)
+    /** Forma curta usada no meio das frases ("confirmado pela Casa"); vazio = o nome. */
+    apelido: text("apelido"),
+    /** Artigo do nome: 'f' (a/na/da/pela), 'm' (o/no/do/pelo) ou 'n' (sem artigo). */
+    genero: text("genero").notNull().default("n"),
+    /** Frase de apresentação: página inicial e descrição para buscadores. */
+    descricao: text("descricao"),
+    /** Segmento mostrado no rodapé (ex.: "Umbanda"). */
+    segmento: text("segmento"),
+    /** Título da aba do navegador; vazio = "<nome> — Agendamento online". */
+    tituloSite: text("titulo_site"),
+    /**
+     * O que o agendamento revela quando é dado sensível pela LGPD, completando "o pedido
+     * mostra que você procura ..." (ex.: "atendimento espiritual na Umbanda"). Vazio = não revela.
+     */
+    servicoSensivel: text("servico_sensivel"),
+    /** Despedida dos e-mails de agendamento (ex.: "Que a energia do Orixá abençoe você!"); vazio = nenhuma. */
+  despedida: text('despedida'),
+  /** Imagens do logo (caminhos no site); sem elas, as páginas mostram o nome. */
+    logoHorizontal: text("logo_horizontal"),
+    logoVertical: text("logo_vertical"),
+  },
+  (t) => [check("negocios_genero_valido", sql`${t.genero} in ('f', 'm', 'n')`)],
+);
 
 const colunaNegocio = () =>
-  uuid('negocio_id')
+  uuid("negocio_id")
     .notNull()
-    .references(() => negocios.id, { onDelete: 'restrict' })
+    .references(() => negocios.id, { onDelete: "restrict" });
 
 // ─── clientes ────────────────────────────────────────────────
 
-export const clientes = pgTable('clientes', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  negocioId: colunaNegocio(),
-  nome: text('nome').notNull(),
-  telefone: text('telefone').notNull(),
-  email: text('email'),
-  notas: text('notas'),
-  criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
-  atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).notNull().defaultNow(),
-  // Quando a pessoa marcou a autorização de uso dos dados no formulário público (LGPD)
-  consentimentoEm: timestamp('consentimento_em', { withTimezone: true }),
-  // Versão do texto aceito (lib/consentimento.ts → VERSAO_TEXTOS_LGPD)
-  consentimentoVersao: text('consentimento_versao'),
-}, (t) => [uniqueIndex('clientes_negocio_telefone_unique').on(t.negocioId, t.telefone)])
+export const clientes = pgTable(
+  "clientes",
+  {
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    negocioId: colunaNegocio(),
+    nome: text("nome").notNull(),
+    telefone: text("telefone").notNull(),
+    email: text("email"),
+    notas: text("notas"),
+    criadoEm: timestamp("criado_em", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    atualizadoEm: timestamp("atualizado_em", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    // Quando a pessoa marcou a autorização de uso dos dados no formulário público (LGPD)
+    consentimentoEm: timestamp("consentimento_em", { withTimezone: true }),
+    // Versão do texto aceito (lib/consentimento.ts → VERSAO_TEXTOS_LGPD)
+    consentimentoVersao: text("consentimento_versao"),
+  },
+  (t) => [
+    uniqueIndex("clientes_negocio_telefone_unique").on(t.negocioId, t.telefone),
+  ],
+);
 
 // ─── grade_horarios ──────────────────────────────────────────
 
 export const gradeHorarios = pgTable(
-  'grade_horarios',
+  "grade_horarios",
   {
-    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     negocioId: colunaNegocio(),
-    diaSemana: smallint('dia_semana').notNull(),
-    horaInicio: time('hora_inicio').notNull(),
-    horaFim: time('hora_fim').notNull(),
-    ativo: boolean('ativo').notNull().default(true),
+    diaSemana: smallint("dia_semana").notNull(),
+    horaInicio: time("hora_inicio").notNull(),
+    horaFim: time("hora_fim").notNull(),
+    ativo: boolean("ativo").notNull().default(true),
   },
   (t) => [
-    uniqueIndex('grade_horarios_unique').on(t.negocioId, t.diaSemana, t.horaInicio),
-    check('grade_horarios_dia_semana_check', sql`${t.diaSemana} BETWEEN 0 AND 6`),
-  ]
-)
+    uniqueIndex("grade_horarios_unique").on(
+      t.negocioId,
+      t.diaSemana,
+      t.horaInicio,
+    ),
+    check(
+      "grade_horarios_dia_semana_check",
+      sql`${t.diaSemana} BETWEEN 0 AND 6`,
+    ),
+  ],
+);
 
 // ─── datas_bloqueadas ────────────────────────────────────────
 
 export const datasBloqueadas = pgTable(
-  'datas_bloqueadas',
+  "datas_bloqueadas",
   {
-    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     negocioId: colunaNegocio(),
-    dataBloqueada: date('data_bloqueada').notNull(),
-    horaInicio: time('hora_inicio'),
-    horaFim: time('hora_fim'),
-    motivo: text('motivo'),
-    criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
+    dataBloqueada: date("data_bloqueada").notNull(),
+    horaInicio: time("hora_inicio"),
+    horaFim: time("hora_fim"),
+    motivo: text("motivo"),
+    criadoEm: timestamp("criado_em", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
-  (t) => [uniqueIndex('datas_bloqueadas_unique').on(t.negocioId, t.dataBloqueada, t.horaInicio)]
-)
+  (t) => [
+    uniqueIndex("datas_bloqueadas_unique").on(
+      t.negocioId,
+      t.dataBloqueada,
+      t.horaInicio,
+    ),
+  ],
+);
 
 // ─── mediuns ─────────────────────────────────────────────────
 
-export const mediuns = pgTable('mediuns', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+export const mediuns = pgTable("mediuns", {
+  id: uuid("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   negocioId: colunaNegocio(),
-  nome: text('nome').notNull(),
-  especialidade: text('especialidade'),
-  telefone: text('telefone'),
-  email: text('email'),
-  tokenAcesso: text('token_acesso')
+  nome: text("nome").notNull(),
+  especialidade: text("especialidade"),
+  telefone: text("telefone"),
+  email: text("email"),
+  tokenAcesso: text("token_acesso")
     .notNull()
-    .unique('mediuns_token_acesso_unique')
+    .unique("mediuns_token_acesso_unique")
     .default(sql`encode(gen_random_bytes(24), 'hex')`),
-  ativo: boolean('ativo').notNull().default(true),
-  criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
-})
+  ativo: boolean("ativo").notNull().default(true),
+  criadoEm: timestamp("criado_em", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
 
 // ─── eventos ─────────────────────────────────────────────────
 
 export const eventos = pgTable(
-  'eventos',
+  "eventos",
   {
-    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     negocioId: colunaNegocio(),
-    titulo: text('titulo').notNull(),
-    descricao: text('descricao'),
-    dataInicio: date('data_inicio').notNull(),
-    horaInicio: time('hora_inicio').notNull(),
-    horaFim: time('hora_fim').notNull(),
-    capacidade: integer('capacidade').notNull().default(10),
-    recorrencia: recorrenciaTipoEnum('recorrencia').notNull().default('nenhuma'),
-    dataFimRecorrencia: date('data_fim_recorrencia'),
-    lembreteHoras: integer('lembrete_horas').notNull().default(24),
-    ativo: boolean('ativo').notNull().default(true),
-    criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
-    atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).notNull().defaultNow(),
+    titulo: text("titulo").notNull(),
+    descricao: text("descricao"),
+    dataInicio: date("data_inicio").notNull(),
+    horaInicio: time("hora_inicio").notNull(),
+    horaFim: time("hora_fim").notNull(),
+    capacidade: integer("capacidade").notNull().default(10),
+    recorrencia: recorrenciaTipoEnum("recorrencia")
+      .notNull()
+      .default("nenhuma"),
+    dataFimRecorrencia: date("data_fim_recorrencia"),
+    lembreteHoras: integer("lembrete_horas").notNull().default(24),
+    ativo: boolean("ativo").notNull().default(true),
+    criadoEm: timestamp("criado_em", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    atualizadoEm: timestamp("atualizado_em", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (t) => [
-    index('idx_eventos_ativo_data').on(t.ativo, t.dataInicio),
-    check('eventos_capacidade_check', sql`${t.capacidade} > 0`),
-    check('eventos_lembrete_horas_check', sql`${t.lembreteHoras} > 0`),
-    check('eventos_hora_valida', sql`${t.horaFim} > ${t.horaInicio}`),
+    index("idx_eventos_ativo_data").on(t.ativo, t.dataInicio),
+    check("eventos_capacidade_check", sql`${t.capacidade} > 0`),
+    check("eventos_lembrete_horas_check", sql`${t.lembreteHoras} > 0`),
+    check("eventos_hora_valida", sql`${t.horaFim} > ${t.horaInicio}`),
     check(
-      'eventos_recorrencia_valida',
-      sql`${t.dataFimRecorrencia} IS NULL OR ${t.dataFimRecorrencia} >= ${t.dataInicio}`
+      "eventos_recorrencia_valida",
+      sql`${t.dataFimRecorrencia} IS NULL OR ${t.dataFimRecorrencia} >= ${t.dataInicio}`,
     ),
-  ]
-)
+  ],
+);
 
 // ─── agendamentos ────────────────────────────────────────────
 // A constraint EXCLUDE USING GIST (agendamentos_sem_sobreposicao) não é
 // expressável aqui — está em drizzle/<gerado>_extra.sql.
 
 export const agendamentos = pgTable(
-  'agendamentos',
+  "agendamentos",
   {
-    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     negocioId: colunaNegocio(),
-    clienteId: uuid('cliente_id')
+    clienteId: uuid("cliente_id")
       .notNull()
-      .references(() => clientes.id, { onDelete: 'restrict' }),
-    dataAgendada: date('data_agendada').notNull(),
-    horaInicio: time('hora_inicio').notNull(),
-    horaFim: time('hora_fim').notNull(),
-    status: appointmentStatusEnum('status').notNull().default('pendente'),
-    notas: text('notas'),
-    motivoCancelamento: text('motivo_cancelamento'),
-    mediumId: uuid('medium_id').references(() => mediuns.id, { onDelete: 'set null' }),
-    eventoId: uuid('evento_id').references(() => eventos.id, { onDelete: 'restrict' }),
-    tokenPublico: text('token_publico')
+      .references(() => clientes.id, { onDelete: "restrict" }),
+    dataAgendada: date("data_agendada").notNull(),
+    horaInicio: time("hora_inicio").notNull(),
+    horaFim: time("hora_fim").notNull(),
+    status: appointmentStatusEnum("status").notNull().default("pendente"),
+    notas: text("notas"),
+    motivoCancelamento: text("motivo_cancelamento"),
+    mediumId: uuid("medium_id").references(() => mediuns.id, {
+      onDelete: "set null",
+    }),
+    eventoId: uuid("evento_id").references(() => eventos.id, {
+      onDelete: "restrict",
+    }),
+    tokenPublico: text("token_publico")
       .notNull()
-      .unique('agendamentos_token_publico_unique')
+      .unique("agendamentos_token_publico_unique")
       .default(sql`encode(gen_random_bytes(24), 'hex')`),
-    lembreteEnviado: boolean('lembrete_enviado').notNull().default(false),
-    criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
-    atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).notNull().defaultNow(),
+    lembreteEnviado: boolean("lembrete_enviado").notNull().default(false),
+    criadoEm: timestamp("criado_em", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    atualizadoEm: timestamp("atualizado_em", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (t) => [
-    index('agendamentos_data_idx').on(t.negocioId, t.dataAgendada),
-    index('agendamentos_status_idx').on(t.status),
-    index('agendamentos_token_idx').on(t.tokenPublico),
-    index('idx_agendamentos_medium').on(t.mediumId),
-    index('idx_agendamentos_evento').on(t.eventoId, t.dataAgendada).where(sql`${t.eventoId} IS NOT NULL`),
-    index('agendamentos_lembrete_idx')
+    index("agendamentos_data_idx").on(t.negocioId, t.dataAgendada),
+    index("agendamentos_status_idx").on(t.status),
+    index("agendamentos_token_idx").on(t.tokenPublico),
+    index("idx_agendamentos_medium").on(t.mediumId),
+    index("idx_agendamentos_evento")
+      .on(t.eventoId, t.dataAgendada)
+      .where(sql`${t.eventoId} IS NOT NULL`),
+    index("agendamentos_lembrete_idx")
       .on(t.dataAgendada, t.lembreteEnviado)
       .where(sql`${t.status} = 'confirmado' AND ${t.lembreteEnviado} = FALSE`),
-  ]
-)
+  ],
+);
 
 export const agendamentosRelations = relations(agendamentos, ({ one }) => ({
   cliente: one(clientes, {
@@ -226,153 +310,180 @@ export const agendamentosRelations = relations(agendamentos, ({ one }) => ({
     fields: [agendamentos.eventoId],
     references: [eventos.id],
   }),
-}))
+}));
 
 // ─── logs_email ──────────────────────────────────────────────
 // Histórico dos e-mails enviados ao consulente (avisos à Casa e aos médiuns não entram).
 
 export const logsEmail = pgTable(
-  'logs_email',
+  "logs_email",
   {
-    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     negocioId: colunaNegocio(),
-    agendamentoId: uuid('agendamento_id')
+    agendamentoId: uuid("agendamento_id")
       .notNull()
-      .references(() => agendamentos.id, { onDelete: 'cascade' }),
-    evento: emailEventoEnum('evento').notNull(),
-    paraEmail: text('para_email').notNull(),
-    assunto: text('assunto').notNull(),
-    idMensagemProvedor: text('id_mensagem_provedor'),
-    status: emailStatusEnum('status').notNull(),
-    mensagemErro: text('mensagem_erro'),
-    criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
+      .references(() => agendamentos.id, { onDelete: "cascade" }),
+    evento: emailEventoEnum("evento").notNull(),
+    paraEmail: text("para_email").notNull(),
+    assunto: text("assunto").notNull(),
+    idMensagemProvedor: text("id_mensagem_provedor"),
+    status: emailStatusEnum("status").notNull(),
+    mensagemErro: text("mensagem_erro"),
+    criadoEm: timestamp("criado_em", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
-  (t) => [index('logs_email_agendamento_idx').on(t.agendamentoId)]
-)
+  (t) => [index("logs_email_agendamento_idx").on(t.agendamentoId)],
+);
 
 // ─── email_queue ─────────────────────────────────────────────
 // E-mails que falharam, reenviados pelo cron (app/api/cron/lembretes).
 
 export const emailQueue = pgTable(
-  'email_queue',
+  "email_queue",
   {
-    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     negocioId: colunaNegocio(),
-    agendamentoId: uuid('agendamento_id').references(() => agendamentos.id, { onDelete: 'set null' }),
-    destinatarios: text('destinatarios').notNull(), // separados por vírgula
-    assunto: text('assunto').notNull(),
-    texto: text('texto').notNull(),
-    html: text('html').notNull(),
-    tipo: text('tipo').notNull(),
-    tentativas: integer('tentativas').notNull().default(0),
-    maxTentativas: integer('max_tentativas').notNull().default(3),
-    status: text('status').notNull().default('pendente'),
-    criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
-    proximoRetry: timestamp('proximo_retry', { withTimezone: true }).notNull().defaultNow(),
+    agendamentoId: uuid("agendamento_id").references(() => agendamentos.id, {
+      onDelete: "set null",
+    }),
+    destinatarios: text("destinatarios").notNull(), // separados por vírgula
+    assunto: text("assunto").notNull(),
+    texto: text("texto").notNull(),
+    html: text("html").notNull(),
+    tipo: text("tipo").notNull(),
+    tentativas: integer("tentativas").notNull().default(0),
+    maxTentativas: integer("max_tentativas").notNull().default(3),
+    status: text("status").notNull().default("pendente"),
+    criadoEm: timestamp("criado_em", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    proximoRetry: timestamp("proximo_retry", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (t) => [
-    index('email_queue_pendentes').on(t.status, t.proximoRetry).where(sql`${t.status} = 'pendente'`),
+    index("email_queue_pendentes")
+      .on(t.status, t.proximoRetry)
+      .where(sql`${t.status} = 'pendente'`),
     check(
-      'email_queue_tipo_check',
-      sql`${t.tipo} IN ('confirmacao', 'lembrete_24h', 'cancelamento', 'admin', 'medium', 'confirmacao_casa', 'alteracao')`
+      "email_queue_tipo_check",
+      sql`${t.tipo} IN ('confirmacao', 'lembrete_24h', 'cancelamento', 'admin', 'medium', 'confirmacao_casa', 'alteracao')`,
     ),
-    check('email_queue_status_check', sql`${t.status} IN ('pendente', 'enviado', 'falhou')`),
-  ]
-)
+    check(
+      "email_queue_status_check",
+      sql`${t.status} IN ('pendente', 'enviado', 'falhou')`,
+    ),
+  ],
+);
 
 // ─── configuracoes_casa ──────────────────────────────────────
 // Uma linha por negócio: dados editados no painel e usados no site e nos e-mails.
 
-export const configuracoesCasa = pgTable(
-  'configuracoes_casa',
-  {
-    negocioId: colunaNegocio().primaryKey(),
-    endereco: text('endereco'),
-    linkMapa: text('link_mapa'),
-    emailContato: text('email_contato'),
-    telefoneContato: text('telefone_contato'),
-    orientacoes: text('orientacoes'),
-    politicaCancelamento: text('politica_cancelamento'),
-    responsavelDados: text('responsavel_dados'),
-    // Para onde o site repassa o que chega no e-mail de contato (recebido pelo Resend)
-    emailRepasse: text('email_repasse'),
-    atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).notNull().defaultNow(),
-  }
-)
+export const configuracoesCasa = pgTable("configuracoes_casa", {
+  negocioId: colunaNegocio().primaryKey(),
+  endereco: text("endereco"),
+  linkMapa: text("link_mapa"),
+  emailContato: text("email_contato"),
+  telefoneContato: text("telefone_contato"),
+  orientacoes: text("orientacoes"),
+  politicaCancelamento: text("politica_cancelamento"),
+  responsavelDados: text("responsavel_dados"),
+  // Para onde o site repassa o que chega no e-mail de contato (recebido pelo Resend)
+  emailRepasse: text("email_repasse"),
+  atualizadoEm: timestamp("atualizado_em", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
 
 // ─── recados ─────────────────────────────────────────────────
 
 export const recados = pgTable(
-  'recados',
+  "recados",
   {
-    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     negocioId: colunaNegocio(),
-    titulo: text('titulo').notNull(),
-    conteudo: text('conteudo').notNull(),
-    prioridade: text('prioridade').notNull().default('normal'),
-    fixado: boolean('fixado').notNull().default(false),
-    ativo: boolean('ativo').notNull().default(true),
-    criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
-    atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).notNull().defaultNow(),
+    titulo: text("titulo").notNull(),
+    conteudo: text("conteudo").notNull(),
+    prioridade: text("prioridade").notNull().default("normal"),
+    fixado: boolean("fixado").notNull().default(false),
+    ativo: boolean("ativo").notNull().default(true),
+    criadoEm: timestamp("criado_em", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    atualizadoEm: timestamp("atualizado_em", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (t) => [
-    index('idx_recados_ativo').on(t.fixado.desc(), t.criadoEm.desc()).where(sql`${t.ativo} = true`),
-    check('recados_prioridade_check', sql`${t.prioridade} IN ('normal', 'importante', 'urgente')`),
-  ]
-)
+    index("idx_recados_ativo")
+      .on(t.fixado.desc(), t.criadoEm.desc())
+      .where(sql`${t.ativo} = true`),
+    check(
+      "recados_prioridade_check",
+      sql`${t.prioridade} IN ('normal', 'importante', 'urgente')`,
+    ),
+  ],
+);
 
 // ─── Auth.js (schema padrão do @auth/drizzle-adapter) ────────
 // Sessão é JWT (ver Contexto do plano) — accounts/sessions ficam sem uso em
 // runtime (sem OAuth, sem DB sessions), mas são mantidas para seguir o
 // contrato padrão do adapter em vez de um subconjunto customizado.
 
-export const authUsers = pgTable('auth_users', {
-  id: text('id')
+export const authUsers = pgTable("auth_users", {
+  id: text("id")
     .primaryKey()
     .$defaultFn(() => randomUUID()),
-  name: text('name'),
-  email: text('email').notNull().unique('auth_users_email_unique'),
-  emailVerified: timestamp('email_verified', { withTimezone: true }),
-  image: text('image'),
-})
+  name: text("name"),
+  email: text("email").notNull().unique("auth_users_email_unique"),
+  emailVerified: timestamp("email_verified", { withTimezone: true }),
+  image: text("image"),
+});
 
 // Nomes de propriedade JS em snake_case aqui (refresh_token, access_token, ...)
 // são exigidos pelo shape estrutural DefaultPostgresAccountsTable do
 // @auth/drizzle-adapter — ver node_modules/@auth/drizzle-adapter/lib/pg.d.ts.
 export const authAccounts = pgTable(
-  'auth_accounts',
+  "auth_accounts",
   {
-    userId: text('user_id')
+    userId: text("user_id")
       .notNull()
-      .references(() => authUsers.id, { onDelete: 'cascade' }),
-    type: text('type').notNull(),
-    provider: text('provider').notNull(),
-    providerAccountId: text('provider_account_id').notNull(),
-    refresh_token: text('refresh_token'),
-    access_token: text('access_token'),
-    expires_at: integer('expires_at'),
-    token_type: text('token_type'),
-    scope: text('scope'),
-    id_token: text('id_token'),
-    session_state: text('session_state'),
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    provider: text("provider").notNull(),
+    providerAccountId: text("provider_account_id").notNull(),
+    refresh_token: text("refresh_token"),
+    access_token: text("access_token"),
+    expires_at: integer("expires_at"),
+    token_type: text("token_type"),
+    scope: text("scope"),
+    id_token: text("id_token"),
+    session_state: text("session_state"),
   },
-  (t) => [primaryKey({ columns: [t.provider, t.providerAccountId] })]
-)
+  (t) => [primaryKey({ columns: [t.provider, t.providerAccountId] })],
+);
 
-export const authSessions = pgTable('auth_sessions', {
-  sessionToken: text('session_token').primaryKey(),
-  userId: text('user_id')
+export const authSessions = pgTable("auth_sessions", {
+  sessionToken: text("session_token").primaryKey(),
+  userId: text("user_id")
     .notNull()
-    .references(() => authUsers.id, { onDelete: 'cascade' }),
-  expires: timestamp('expires', { withTimezone: true }).notNull(),
-})
+    .references(() => authUsers.id, { onDelete: "cascade" }),
+  expires: timestamp("expires", { withTimezone: true }).notNull(),
+});
 
 export const authVerificationTokens = pgTable(
-  'auth_verification_tokens',
+  "auth_verification_tokens",
   {
-    identifier: text('identifier').notNull(),
-    token: text('token').notNull(),
-    expires: timestamp('expires', { withTimezone: true }).notNull(),
+    identifier: text("identifier").notNull(),
+    token: text("token").notNull(),
+    expires: timestamp("expires", { withTimezone: true }).notNull(),
   },
-  (t) => [primaryKey({ columns: [t.identifier, t.token] })]
-)
+  (t) => [primaryKey({ columns: [t.identifier, t.token] })],
+);

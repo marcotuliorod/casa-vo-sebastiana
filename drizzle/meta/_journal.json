@@ -71,6 +71,13 @@
       "when": 1796339062759,
       "tag": "0009_isolamento_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796341883738,
+      "tag": "0010_identidade_negocio",
+      "breakpoints": true
     }
   ]
 }

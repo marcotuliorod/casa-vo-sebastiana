@@ -11,7 +11,7 @@ export default function ErroGlobal({ reset }: { error: Error & { digest?: string
           style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
         >
           <div style={{ maxWidth: 360, textAlign: 'center' }}>
-            <h1 style={{ fontSize: 20, color: '#1A4A7C' }}>Casa de Vó Sebastiana</h1>
+            <h1 style={{ fontSize: 20, color: '#1A4A7C' }}>Algo deu errado</h1>
             <p style={{ fontSize: 15, lineHeight: 1.5 }}>
               O site está com uma instabilidade. Tente de novo em alguns instantes.
             </p>

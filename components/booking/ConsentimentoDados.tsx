@@ -2,15 +2,20 @@
 
 import { useState } from 'react'
 import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
+import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
+import { referencias } from '@/lib/negocio/identidade'
 import { cn } from '@/lib/utils/cn'
 
 /**
- * Autorização de uso dos dados (LGPD, arts. 8º, 9º §3º, 11 I, 14 e 33 VIII): o pedido revela que a pessoa
- * procura atendimento espiritual na Umbanda, informação sensível. Obrigatória,
- * conferida de novo no servidor e registrada com data no cadastro.
+ * Autorização de uso dos dados (LGPD, arts. 8º, 9º §3º, 11 I, 14 e 33 VIII). Quando o
+ * pedido revela dado sensível (na Casa, que a pessoa procura atendimento espiritual na
+ * Umbanda: Identidade.servicoSensivel), o texto diz isso. Obrigatória, conferida de novo
+ * no servidor e registrada com data no cadastro.
  */
 export function ConsentimentoDados({ erro }: { erro?: string }) {
   const [marcado, setMarcado] = useState(false)
+  const identidade = useIdentidade()
+  const r = referencias(identidade)
   return (
     <div className="space-y-1.5">
       <div
@@ -36,13 +41,14 @@ export function ConsentimentoDados({ erro }: { erro?: string }) {
           <Link href="/privacidade" target="_blank" className="font-medium text-brand-dark underline">
             Política de Privacidade
           </Link>{' '}
-          e autorizo a Casa de Vó Sebastiana a guardar e usar meus dados (nome, telefone, e-mail e o
+          e autorizo {r.oNome} a guardar e usar meus dados (nome, telefone, e-mail e o
           que eu escrever nas observações) <strong>somente para organizar meu atendimento ou minha
-          inscrição</strong>, incluindo os e-mails de confirmação e lembrete. Sei que isso mostra que
-          procuro atendimento espiritual na Umbanda, uma informação que a lei protege de forma
-          especial, e que alguns serviços usados pela Casa (servidor, e-mail e cópias de segurança)
-          ficam fora do Brasil. Declaro ter 18 anos ou mais, ou ser o responsável legal pela pessoa
-          atendida.
+          inscrição</strong>, incluindo os e-mails de confirmação e lembrete.{' '}
+          {identidade.servicoSensivel
+            ? `Sei que isso mostra que procuro ${identidade.servicoSensivel}, uma informação que a lei protege de forma especial, e que alguns serviços usados ${r.pelaCurto}`
+            : `Sei que alguns serviços usados ${r.pelaCurto}`}{' '}
+          (servidor, e-mail e cópias de segurança) ficam fora do Brasil. Declaro ter 18 anos ou mais,
+          ou ser o responsável legal pela pessoa atendida.
         </label>
       </div>
       <p id="consentimento-ajuda" className="text-xs text-gray-600">

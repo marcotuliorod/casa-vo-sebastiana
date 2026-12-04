@@ -10,7 +10,7 @@ import { headers } from 'next/headers'
 export const MENSAGEM_LIMITE = 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.'
 
 export const MENSAGEM_LIMITE_EMAIL =
-  'Este e-mail já fez vários pedidos hoje. Aguarde a resposta da Casa ou tente novamente amanhã.'
+  'Este e-mail já fez vários pedidos hoje. Aguarde a resposta ou tente novamente amanhã.'
 
 
 /** Limites usados pelas actions: máximo de tentativas por janela. */

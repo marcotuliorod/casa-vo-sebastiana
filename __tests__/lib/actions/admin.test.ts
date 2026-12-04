@@ -651,6 +651,7 @@ describe('atribuirMedium', () => {
       dataAgendada: '2025-04-01',
       horaInicio: '09:00',
       horaFim: '10:00',
+      casa: expect.anything(),
     })
     expect(mockEnviarEmail).toHaveBeenCalledWith(['joao@exemplo.com'], expect.objectContaining({ assunto: 'assunto-medium' }))
     // Aviso ao médium não entra no histórico do consulente

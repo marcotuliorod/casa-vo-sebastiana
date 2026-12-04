@@ -1,4 +1,7 @@
+'use client'
+
 import Image from 'next/image'
+import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
 import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { cn } from '@/lib/utils/cn'
 
@@ -19,21 +22,29 @@ export function Logo({ className, size = 'md', href }: LogoProps) {
     lg: 'h-28',   // 112px
   }[size]
 
+  // Logo do negócio aberto; sem imagem cadastrada, o nome em texto
+  const identidade = useIdentidade()
+  const arquivo = isHorizontal ? identidade.logoHorizontal : identidade.logoVertical
+
   // Arquivos com 640 px de largura; `sizes` = largura exibida, para o navegador
   // baixar só o tamanho necessário (1x/2x/3x) em vez da imagem inteira.
-  const imgProps = isHorizontal
-    ? { src: '/logo-horizontal.png', width: 640, height: 357 }
-    : { src: '/logo-vertical.png', width: 640, height: 349 }
+  const imgProps = isHorizontal ? { width: 640, height: 357 } : { width: 640, height: 349 }
   const larguraExibida = { sm: 86, md: 147, lg: 205 }[size]
+  const tamanhoTexto = { sm: 'text-lg', md: 'text-2xl', lg: 'text-3xl' }[size]
 
-  const content = (
+  const content = arquivo ? (
     <Image
       {...imgProps}
-      alt="Casa de Vó Sebastiana"
+      src={arquivo}
+      alt={identidade.nome}
       preload
       sizes={`${larguraExibida}px`}
       className={cn('w-auto object-contain', heightClass)}
     />
+  ) : (
+    <span className={cn('font-serif font-semibold text-brand-dark leading-tight', tamanhoTexto)}>
+      {identidade.nome}
+    </span>
   )
 
   if (href) {

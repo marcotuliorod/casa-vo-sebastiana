@@ -12,6 +12,7 @@ import { getNomeClientePorEmail } from '@/lib/queries/appointments'
 import { COOKIE_HISTORICO, gerarTokenHistorico } from '@/lib/historico/token'
 import { enviarEmail } from '@/lib/email/cliente'
 import { emailLinkHistorico } from '@/lib/email/templates'
+import { getInfoCasa } from '@/lib/queries/casa'
 import { LIMITES, MENSAGEM_LIMITE, consumirLimite, ipDaRequisicao } from '@/lib/rate-limit'
 import { comNegocio } from '@/lib/negocio/contexto'
 import { caminhoDoNegocio, negocioAtual, urlDoNegocio } from '@/lib/negocio/atual'
@@ -60,7 +61,7 @@ export async function solicitarLinkHistorico(
       if (!nome) return
 
       const url = `${baseUrl}/historico/acesso?t=${encodeURIComponent(gerarTokenHistorico(email))}`
-      const envio = await enviarEmail([email], emailLinkHistorico({ nomeCliente: nome, url }))
+      const envio = await enviarEmail([email], emailLinkHistorico({ nomeCliente: nome, url, casa: await getInfoCasa() }))
       if (!envio.sucesso) console.error('[Histórico] Resend recusou o link:', envio.erro)
     } catch (err) {
       console.error('[Histórico] Falha ao enviar o link:', err)

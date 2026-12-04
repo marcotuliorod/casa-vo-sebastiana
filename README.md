@@ -225,6 +225,11 @@ e os dados que já existiam passaram a ser dela.
   (`app.negocio_id`); `doNegocio()` e `negocioDaConsulta()` leem esse mesmo valor no banco.
 - **Links:** nas telas, `LinkNegocio` e `useCaminho()` (`components/negocio/`) mantêm o `/<slug>`;
   no servidor, `caminhoDoNegocio()`; nos e-mails, `urlDoNegocio()`.
+- **Identidade:** nome, forma curta e artigo ("pela Casa", "no Estúdio Luz"), descrição, segmento,
+  título, despedida dos e-mails, dado sensível revelado pelo agendamento e logo ficam na tabela
+  `negocios` (migração 0010) e chegam às telas por `useIdentidade()` e aos e-mails por
+  `InfoCasa.identidade`. As frases usam `referencias()` (`lib/negocio/identidade.ts`). Sem logo, as
+  páginas mostram o nome. A Casa recebeu os textos que já estavam fixos no site.
 - **Cron:** passa por cada negócio ativo com `comNegocio(id, ...)`, usando os dados e as
   informações (endereço, contato) de cada um nos e-mails.
 - **Unicidades valem dentro do negócio:** telefone do consulente, grade de horários, bloqueios e a

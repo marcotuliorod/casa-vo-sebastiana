@@ -4,12 +4,13 @@ import { Calendar, CalendarRange, Clock } from 'lucide-react'
 import { Logo } from '@/components/shared/Logo'
 import { InfoCasaBloco } from '@/components/shared/InfoCasaBloco'
 import { getInfoCasa } from '@/lib/queries/casa'
+import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 
-// Lê as informações da Casa a cada visita (editáveis no painel)
+// Lê as informações do negócio a cada visita (editáveis no painel)
 export const dynamic = 'force-dynamic'
 
 export default async function Home() {
-  const infoCasa = await getInfoCasa()
+  const [infoCasa, identidade] = await Promise.all([getInfoCasa(), getIdentidade()])
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#A4D3EE]/20 via-white to-white flex flex-col">
@@ -18,9 +19,9 @@ export default async function Home() {
         {/* Identidade visual */}
         <div className="text-center space-y-3">
           <Logo size="lg" className="mx-auto" />
-          <p className="text-base text-gray-600 leading-relaxed mt-4">
-            Um espaço de acolhimento espiritual, fé e cura<br className="hidden sm:block" /> pela tradição da Umbanda.
-          </p>
+          {identidade.descricao && (
+            <p className="text-base text-gray-600 leading-relaxed mt-4">{identidade.descricao}</p>
+          )}
         </div>
 
         {/* Ações principais */}

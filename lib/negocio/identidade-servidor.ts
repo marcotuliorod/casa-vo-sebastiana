@@ -1,0 +1,56 @@
+// Leitura da identidade do negócio atual (ver lib/negocio/identidade.ts).
+
+import { cache } from 'react'
+import { eq } from 'drizzle-orm'
+import { db } from '@/lib/db'
+import { negocios } from '@/lib/db/schema'
+import { NEGOCIO_CASA_ID, comoOperacaoGeral, negocioDoTrechoId, negocioPadraoId } from './contexto'
+import { idDoNegocioPorSlug, negocioAtual, slugDaRequisicao } from './atual'
+import { IDENTIDADE_CASA, IDENTIDADE_NEUTRA, type Genero, type Identidade } from './identidade'
+
+/** Identidade do negócio pelo id. Se o banco falhar, segue com o mínimo (o site não cai). */
+export const identidadeDoNegocio = cache(async (negocioId: string): Promise<Identidade> => {
+  try {
+    const [linha] = await comoOperacaoGeral(() =>
+      db.select().from(negocios).where(eq(negocios.id, negocioId)).limit(1)
+    )
+    if (linha) {
+      return {
+        nome: linha.nome,
+        apelido: linha.apelido,
+        genero: (['f', 'm', 'n'].includes(linha.genero) ? linha.genero : 'n') as Genero,
+        descricao: linha.descricao,
+        segmento: linha.segmento,
+        tituloSite: linha.tituloSite,
+        servicoSensivel: linha.servicoSensivel,
+        despedida: linha.despedida,
+        logoHorizontal: linha.logoHorizontal,
+        logoVertical: linha.logoVertical,
+      }
+    }
+  } catch (erro) {
+    console.error('[Negócio] Falha ao ler a identidade:', erro instanceof Error ? erro.message : erro)
+  }
+  return negocioId === NEGOCIO_CASA_ID ? IDENTIDADE_CASA : IDENTIDADE_NEUTRA
+})
+
+/** Identidade do negócio atual (endereço desconhecido: página não encontrada). */
+export async function getIdentidade(): Promise<Identidade> {
+  return identidadeDoNegocio(await negocioAtual())
+}
+
+/**
+ * Endereço e identidade para o layout geral, que envolve também a página "não
+ * encontrada": nunca interrompe a página. Endereço de negócio desconhecido fica
+ * com identidade neutra e links sem o slug (que levariam de novo ao 404).
+ */
+export async function negocioParaOLayout(): Promise<{ prefixo: string; identidade: Identidade }> {
+  const doTrecho = negocioDoTrechoId()
+  if (doTrecho) return { prefixo: '', identidade: await identidadeDoNegocio(doTrecho) }
+  const slug = await slugDaRequisicao()
+  if (!slug) return { prefixo: '', identidade: await identidadeDoNegocio(negocioPadraoId()) }
+  const id = await idDoNegocioPorSlug(slug)
+  return id
+    ? { prefixo: `/${slug}`, identidade: await identidadeDoNegocio(id) }
+    : { prefixo: '', identidade: IDENTIDADE_NEUTRA }
+}
