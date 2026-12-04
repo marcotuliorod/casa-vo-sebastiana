@@ -30,7 +30,7 @@ export default async function AdminDashboard() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-serif font-bold text-gray-900">Dashboard</h1>
-        <p className="text-sm text-gray-500 mt-1">Visão geral do terreiro</p>
+        <p className="text-sm text-gray-500 mt-1">Visão geral</p>
       </div>
 
       {/* Cards de estatísticas — clicáveis, filtram agendamentos */}

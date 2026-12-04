@@ -9,6 +9,7 @@ import { db } from '@/lib/db'
 import { authUsers, authAccounts, authSessions, authVerificationTokens } from '@/lib/db/schema'
 import { authConfig } from './config.edge'
 import { emailAutorizado } from './emails'
+import { negociosDoMembro } from '@/lib/negocio/membros'
 import { enviarLinkDeAcesso } from './link-email'
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -28,9 +29,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   callbacks: {
     ...authConfig.callbacks,
-    // Mesma allowlist que o middleware re-checa a cada request (lib/auth/emails.ts)
+    // Entra quem é da plataforma (allowlist, lib/auth/emails.ts) ou quem foi
+    // convidado para administrar um negócio ativo (lib/negocio/membros.ts)
     async signIn({ user }) {
-      return emailAutorizado(user.email)
+      if (emailAutorizado(user.email)) return true
+      return (await negociosDoMembro(user.email)).length > 0
+    },
+    // Marca no token, uma vez no login, se a pessoa é dona de algum negócio: o
+    // proxy.ts não consulta o banco e usa essa marca para deixar passar no /admin
+    async jwt({ token, user }) {
+      if (user) token.membro = !emailAutorizado(user.email) && (await negociosDoMembro(user.email)).length > 0
+      return token
     },
   },
 })

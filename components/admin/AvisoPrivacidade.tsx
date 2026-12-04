@@ -1,5 +1,5 @@
 // Aviso no painel enquanto faltar o responsável pelos dados ou o e-mail de contato
-// (tela "Informações da Casa"). Sem eles, a página de Privacidade fica com o texto genérico.
+// (tela "Informações do negócio"). Sem eles, a página de Privacidade fica com o texto genérico.
 import Link from 'next/link'
 import { AlertTriangle } from 'lucide-react'
 import type { InfoCasa } from '@/lib/queries/casa'
@@ -31,7 +31,7 @@ export function AvisoPrivacidade({ info }: { info: InfoCasa }) {
       <p>
         A página de Privacidade está incompleta: falta preencher {faltam}.{' '}
         <Link href={`/admin/casa#${pendencias[0].campo}`} className="font-medium underline underline-offset-2">
-          Preencher em Informações da Casa
+          Preencher em Informações do negócio
         </Link>
       </p>
     </div>

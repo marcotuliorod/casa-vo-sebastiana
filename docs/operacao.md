@@ -236,3 +236,16 @@ Configuração única no Resend (resend.com):
 
 Para trocar o destino, basta mudar o campo no painel. Anexos não são repassados (o repasse avisa
 quantos havia).
+
+## Cadastrar um novo negócio (entrada por convite)
+
+1. Entre no painel com um e-mail de `ADMIN_EMAILS` (a plataforma).
+2. Abra **Negócios** no menu, preencha nome, endereço (ex.: `estudio-luz`), o artigo
+   do nome e o e-mail de quem vai administrar, e clique em **Cadastrar negócio**.
+3. Avise a pessoa: ela entra em `/auth/login` com esse e-mail, recebe o link de
+   acesso e vê só o painel do negócio dela. A página pública fica em
+   `<endereço do site>/<endereço do negócio>`.
+
+Na mesma tela dá para dar acesso a mais alguém, tirar acesso (vale na hora) e
+desligar um negócio (a página pública some e o dono não entra mais). Os avisos de
+novo agendamento e de cancelamento vão para os e-mails cadastrados no negócio.

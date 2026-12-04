@@ -1,5 +1,6 @@
 // Proxy (antigo middleware.ts no Next ≤15):
-//   - /admin/* requer sessão Auth.js válida e email autorizado;
+//   - /admin/* requer sessão Auth.js válida, de quem é da plataforma ou dono de um
+//     negócio; essas requisições levam CABECALHO_PAINEL (negócio do painel);
 //   - /<slug-do-negócio>/... abre as páginas públicas daquele negócio
 //     (ver lib/negocio/rotas.ts): o slug sai do caminho e segue no cabeçalho
 //     CABECALHO_NEGOCIO. Esse cabeçalho só vale vindo daqui; o que chegar de fora
@@ -15,14 +16,16 @@ import NextAuth from 'next-auth'
 import { NextResponse } from 'next/server'
 import { authConfig } from '@/lib/auth/config.edge'
 import { emailAutorizado } from '@/lib/auth/emails'
-import { CABECALHO_NEGOCIO, separarNegocio } from '@/lib/negocio/rotas'
+import { CABECALHO_NEGOCIO, CABECALHO_PAINEL, separarNegocio } from '@/lib/negocio/rotas'
 
 const { auth } = NextAuth(authConfig)
 
 export default auth((req) => {
+  const cabecalhos = new Headers(req.headers)
+  cabecalhos.delete(CABECALHO_NEGOCIO)
+  cabecalhos.delete(CABECALHO_PAINEL)
+
   if (!req.nextUrl.pathname.startsWith('/admin')) {
-    const cabecalhos = new Headers(req.headers)
-    cabecalhos.delete(CABECALHO_NEGOCIO)
     const rota = separarNegocio(req.nextUrl.pathname)
     if (!rota) return NextResponse.next({ request: { headers: cabecalhos } })
 
@@ -34,12 +37,15 @@ export default auth((req) => {
 
   const user = req.auth?.user
 
-  if (!user || !emailAutorizado(user.email)) {
+  // Plataforma (allowlist) ou dono de algum negócio (marcado no login). O painel
+  // confere de novo no banco qual negócio essa pessoa pode abrir (lib/negocio/painel.ts).
+  if (!user || !(emailAutorizado(user.email) || user.membro === true)) {
     const loginUrl = new URL('/auth/login', req.url)
     return NextResponse.redirect(loginUrl)
   }
 
-  return NextResponse.next()
+  cabecalhos.set(CABECALHO_PAINEL, '1')
+  return NextResponse.next({ request: { headers: cabecalhos } })
 })
 
 export const config = {

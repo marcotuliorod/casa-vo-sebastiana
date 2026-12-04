@@ -26,7 +26,10 @@ export const authConfig: NextAuthConfig = {
   },
   callbacks: {
     session({ session, token }) {
-      if (session.user) session.user.id = token.sub ?? ''
+      if (session.user) {
+        session.user.id = token.sub ?? ''
+        session.user.membro = token.membro === true
+      }
       return session
     },
   },

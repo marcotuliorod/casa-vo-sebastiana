@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { negocios } from '@/lib/db/schema'
 import { comoOperacaoGeral, emOperacaoGeral, negocioDoTrechoId, negocioPadraoId } from './contexto'
-import { CABECALHO_NEGOCIO } from './rotas'
+import { CABECALHO_NEGOCIO, CABECALHO_PAINEL } from './rotas'
 
 const VALIDADE_MS = 60_000
 const idPorSlugGuardado = new Map<string, { valor: string | null; ate: number }>()
@@ -22,6 +22,12 @@ async function lembrado(
   const valor = await buscar()
   mapa.set(chave, { valor, ate: Date.now() + VALIDADE_MS })
   return valor
+}
+
+/** Esquece o que foi guardado dos endereços (depois de criar ou ativar/desativar um negócio). */
+export function esquecerEnderecos(): void {
+  idPorSlugGuardado.clear()
+  slugPorIdGuardado.clear()
 }
 
 /** Id do negócio ativo com esse slug, ou null. */
@@ -47,10 +53,9 @@ function slugDoNegocio(negocioId: string): Promise<string | null> {
   )
 }
 
-/** Slug do endereço da requisição em andamento; null fora de requisição ou sem slug. */
-export async function slugDaRequisicao(): Promise<string | null> {
+async function cabecalhoDaRequisicao(nome: string): Promise<string | null> {
   try {
-    return (await headers()).get(CABECALHO_NEGOCIO)
+    return (await headers()).get(nome) ?? null
   } catch (erro) {
     // Sinais internos do Next (página dinâmica, notFound, redirect) seguem adiante
     unstable_rethrow(erro)
@@ -58,13 +63,28 @@ export async function slugDaRequisicao(): Promise<string | null> {
   }
 }
 
+/** Slug do endereço da requisição em andamento; null fora de requisição ou sem slug. */
+export function slugDaRequisicao(): Promise<string | null> {
+  return cabecalhoDaRequisicao(CABECALHO_NEGOCIO)
+}
+
+/** true quando a requisição é do painel (/admin); o proxy.ts marca. */
+export async function requisicaoDoPainel(): Promise<boolean> {
+  return (await cabecalhoDaRequisicao(CABECALHO_PAINEL)) === '1'
+}
+
 /**
- * Negócio atual: o do trecho comNegocio(), o do endereço da requisição ou o padrão.
- * Endereço de negócio que não existe (ou desativado) vira "página não encontrada".
+ * Negócio atual: o do trecho comNegocio(), o aberto no painel, o do endereço da
+ * requisição ou o padrão. Endereço de negócio que não existe (ou desativado) vira
+ * "página não encontrada".
  */
 export async function negocioAtual(): Promise<string> {
   const doTrecho = negocioDoTrechoId()
   if (doTrecho) return doTrecho
+  if (await requisicaoDoPainel()) {
+    const { negocioDoPainel } = await import('./painel')
+    return negocioDoPainel()
+  }
   const slug = await slugDaRequisicao()
   if (!slug) return negocioPadraoId()
   const id = await idDoNegocioPorSlug(slug)
