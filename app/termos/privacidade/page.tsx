@@ -5,6 +5,7 @@
 import { PRAZO_EXCLUSAO_DIAS } from '@/lib/negocio/encerramento'
 import { EMAIL_CALMARCA, EMAIL_LGPD } from '@/lib/termos/versao'
 import { LinkEmail, Lista, Secao, Tabela, Titulo, Versao } from '../_partes'
+import { MudarEscolhaCookies } from '@/components/analise/MudarEscolhaCookies'
 
 export const metadata = {
   title: 'Política de privacidade',
@@ -77,6 +78,12 @@ export default function PrivacidadeCalmarcaPage() {
             ],
             ['Mensagens trocadas com o suporte', 'Atender o pedido', 'Legítimo interesse (inciso IX)', '2 anos'],
             [
+              'Como o site e o painel são usados: páginas visitadas, cliques e, só com o seu aceite no aviso de cookies, gravações da tela com todos os textos e campos cobertos',
+              'Entender onde as pessoas têm dificuldade e melhorar a Calmarca',
+              'Consentimento (inciso I) para cookies, cliques e gravações; legítimo interesse (inciso IX) para a contagem de visitas sem cookies',
+              'Gravações: 30 dias. Estatísticas: até 1 ano',
+            ],
+            [
               'Nome, e-mail, WhatsApp, atividade e cidade de quem entra na lista de espera, e a data em que autorizou receber novidades',
               'Enviar o convite e, só para quem marcou a caixa de novidades, mandar novidades da Calmarca por e-mail',
               'Consentimento (inciso I)',
@@ -131,6 +138,12 @@ export default function PrivacidadeCalmarcaPage() {
             ['Google Drive', 'Cópias de segurança criptografadas', 'Estados Unidos', 'Assinantes e clientes'],
             ['Asaas', 'Cobrança da assinatura (Pix, cartão, boleto)', 'Brasil', 'Só assinantes'],
             [
+              'PostHog',
+              'Estatísticas de uso do site e do painel, mapa de cliques e gravações de tela com textos cobertos',
+              'União Europeia (Alemanha)',
+              'Assinantes e visitantes de calmarca.com. Dos clientes dos negócios, só as etapas da marcação, sem nome, e-mail ou telefone',
+            ],
+            [
               'Meta (WhatsApp)',
               'Avisos de agendamento por WhatsApp, só quando o negócio ativa essa opção',
               'Estados Unidos',
@@ -163,11 +176,35 @@ export default function PrivacidadeCalmarcaPage() {
         </p>
       </Secao>
 
-      <Secao titulo="7. Cookies">
+      <Secao titulo="7. Cookies e estatísticas de uso" id="cookies">
         <p>
-          Só usamos cookies necessários: o de login no painel, o que lembra qual negócio você está vendo e o que
-          deixa o cliente ver o próprio histórico de agendamentos por 1 hora sem precisar entrar de novo. Não usamos cookies de rastreamento nem de publicidade. Se
-          isso mudar (por exemplo, com uma ferramenta de estatísticas), esta política será atualizada antes.
+          Usamos cookies necessários: o de login no painel, o que lembra qual negócio você está vendo e o que deixa o
+          cliente ver o próprio histórico de agendamentos por 1 hora sem precisar entrar de novo.
+        </p>
+        <p>
+          Em calmarca.com, no login e no painel, também usamos o PostHog para entender como o site é usado. Antes de
+          qualquer cookie de análise, mostramos um aviso para você aceitar ou recusar:
+        </p>
+        <Lista>
+          <li>
+            <strong>Se você aceitar:</strong> registramos as páginas visitadas e os cliques, montamos mapas de calor e
+            gravamos a tela para ver onde as pessoas têm dificuldade. Nas gravações, todos os textos e campos aparecem
+            cobertos, então nada do que está escrito ou é digitado na tela fica visível. As gravações são apagadas em 30
+            dias.
+          </li>
+          <li>
+            <strong>Se você recusar:</strong> nada fica guardado no seu navegador. Contamos só as páginas visitadas,
+            sem identificar você, e tudo continua funcionando normalmente.
+          </li>
+        </Lista>
+        <p>
+          Nas páginas de agendamento dos negócios, não há aviso porque não usamos cookies de análise nem gravamos a
+          tela: contamos só quantas pessoas passam por cada etapa da marcação (data, horário, dados e confirmação), sem
+          nome, e-mail, telefone ou o que foi escrito. Os endereços com códigos de acesso são cortados antes do envio, e
+          o endereço IP é descartado. Não usamos cookies de publicidade.
+        </p>
+        <p>
+          <MudarEscolhaCookies />
         </p>
       </Secao>
 

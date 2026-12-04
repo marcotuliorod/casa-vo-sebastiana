@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils/cn'
 import { Check } from 'lucide-react'
+import { EtapaAgenda } from '@/components/analise/EtapaAgenda'
 
 interface ProgressStepsProps {
   passoAtual: 1 | 2 | 3
@@ -14,6 +15,7 @@ const passos = [
 export function ProgressSteps({ passoAtual }: ProgressStepsProps) {
   return (
     <nav aria-label="Passos do agendamento" className="mb-8">
+      <EtapaAgenda etapa={passoAtual === 1 ? 'data' : passoAtual === 2 ? 'horario' : 'confirmar'} />
       {/* items-start: os círculos ficam na mesma linha mesmo quando um rótulo quebra em duas */}
       <ol className="flex items-start justify-center gap-0">
         {passos.map((passo, idx) => {

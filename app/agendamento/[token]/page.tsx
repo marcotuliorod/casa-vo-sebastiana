@@ -16,15 +16,16 @@ import { Calendar, Clock, User, Phone, CheckCircle2, Sparkles } from 'lucide-rea
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import { referencias } from '@/lib/negocio/identidade'
 import { motivoSemRemarcacao } from '@/lib/agendamento/remarcacao'
+import { EtapaAgenda } from '@/components/analise/EtapaAgenda'
 
 interface Props {
   params: Promise<{ token: string }>
-  searchParams: Promise<{ from?: string; remarcado?: string }>
+  searchParams: Promise<{ from?: string; remarcado?: string; novo?: string }>
 }
 
 export default async function AgendamentoPage({ params, searchParams }: Props) {
   const { token } = await params
-  const { from, remarcado } = await searchParams
+  const { from, remarcado, novo } = await searchParams
   const [agendamento, identidade] = await Promise.all([getAgendamentoPorToken(token), getIdentidade()])
 
   if (!agendamento) notFound()
@@ -47,6 +48,7 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
   return (
     <div className="min-h-screen bg-gradient-to-b from-brand-light via-background to-background">
       <div className="mx-auto max-w-md px-4 py-10">
+        {novo ? <EtapaAgenda etapa="concluido" /> : null}
         <div className="text-center mb-8">
           <Logo size="sm" href="/" />
         </div>
