@@ -5,6 +5,7 @@
 // convite e a plataforma recebe um aviso por e-mail.
 
 import { after } from 'next/server'
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { listaEspera } from '@/lib/db/schema'
@@ -29,10 +30,14 @@ const schemaListaEspera = z.object({
   cidade: opcional(80),
   formato: z.enum(['sozinho', 'espaco'], { error: 'Escolha se atende sozinho ou num espaço' }),
   consentimento: z.literal('sim', { error: 'Marque a autorização para entrarmos em contato' }),
+  /** Caixa opcional: novidades da Calmarca por e-mail (LGPD: consentimento à parte, nunca obrigatório) */
+  novidades: z.string().transform((v) => v === 'sim'),
 })
 
 /** O que a pessoa digitou volta junto com o erro, para o formulário não chegar vazio. */
-export type ValoresListaEspera = Partial<Record<'nome' | 'email' | 'whatsapp' | 'atividade' | 'cidade' | 'formato', string>>
+export type ValoresListaEspera = Partial<
+  Record<'nome' | 'email' | 'whatsapp' | 'atividade' | 'cidade' | 'formato' | 'consentimento' | 'novidades', string>
+>
 
 export type EstadoListaEspera = { erro: string; valores: ValoresListaEspera; recarregar?: boolean } | { ok: true; nome: string } | null
 
@@ -55,29 +60,45 @@ export async function entrarNaListaDeEspera(
     atividade: texto(formData, 'atividade'),
     cidade: texto(formData, 'cidade'),
     formato: texto(formData, 'formato'),
+    consentimento: texto(formData, 'consentimento'),
+    novidades: texto(formData, 'novidades'),
   }
-  const resultado = schemaListaEspera.safeParse({ ...valores, consentimento: texto(formData, 'consentimento') })
+  const resultado = schemaListaEspera.safeParse(valores)
   if (!resultado.success) return { erro: resultado.error.issues[0].message, valores }
 
   if (!consumirLimite(`lista-espera-ip:${await ipDaRequisicao()}`, LIMITES.listaEsperaPorIp)) {
     return { erro: MENSAGEM_LIMITE, valores }
   }
 
-  const { consentimento: _consentimento, ...dados } = resultado.data
+  const { consentimento: _consentimento, novidades, ...dados } = resultado.data
+  const autorizacao = novidades ? { aceitaNovidades: true, novidadesAutorizadasEm: new Date() } : {}
   let novo: boolean
   try {
     // A lista é da plataforma, não de um negócio: grava sem a barreira por negócio
-    const linhas = await comoOperacaoGeral(() =>
-      db.insert(listaEspera).values(dados).onConflictDoNothing().returning({ id: listaEspera.id })
-    )
-    novo = linhas.length > 0
+    novo = await comoOperacaoGeral(async () => {
+      const linhas = await db
+        .insert(listaEspera)
+        .values({ ...dados, ...autorizacao })
+        .onConflictDoNothing()
+        .returning({ id: listaEspera.id })
+      // Já estava na lista e agora marcou as novidades: guarda a autorização.
+      // Desmarcar não apaga uma autorização dada antes. Para sair, a pessoa usa o link de
+      // descadastro que o Resend põe no rodapé de cada campanha (Broadcasts).
+      if (linhas.length === 0 && novidades) {
+        await db
+          .update(listaEspera)
+          .set(autorizacao)
+          .where(and(eq(listaEspera.email, dados.email), eq(listaEspera.aceitaNovidades, false)))
+      }
+      return linhas.length > 0
+    })
   } catch (erro) {
     console.error('[Lista de espera] Falha ao gravar:', mensagemErro(erro))
     return { erro: 'Não conseguimos registrar agora. Tente de novo em alguns minutos.', valores }
   }
 
   // Mesmo e-mail de novo: a resposta é igual e não dispara outro aviso
-  if (novo) after(() => avisarPlataforma(dados))
+  if (novo) after(() => avisarPlataforma({ ...dados, novidades }))
   return { ok: true, nome: dados.nome.split(/\s+/)[0] }
 }
 
@@ -91,6 +112,7 @@ async function avisarPlataforma(dados: Omit<z.infer<typeof schemaListaEspera>, '
     ['O que faz', dados.atividade],
     ['Cidade', dados.cidade],
     ['Formato', dados.formato === 'espaco' ? 'Espaço com mais de uma pessoa' : 'Atende sozinho(a)'],
+    ['Novidades por e-mail', dados.novidades ? 'Autorizou' : 'Não autorizou'],
   ]
   const preenchidas = linhas.filter((l): l is [string, string] => Boolean(l[1]))
   try {

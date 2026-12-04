@@ -4,7 +4,7 @@
 // (lib/termos/aceite.ts). Ao mudar qualquer um dos textos, mude a versão e a data:
 // todo mundo volta a ver a tela de aceite no próximo acesso.
 
-export const VERSAO_TERMOS = '0.2'
+export const VERSAO_TERMOS = '0.3'
 export const DATA_TERMOS = '2026-12-04'
 
 /** Versão provisória: o texto ainda passa pela revisão de um advogado. */

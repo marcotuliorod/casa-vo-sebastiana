@@ -55,6 +55,24 @@ describe.skipIf(!DATABASE_URL)('lista de espera — integração com Postgres re
     const linhas = await dono.select().from(schema.listaEspera).where(eq(schema.listaEspera.email, email))
     expect(linhas).toHaveLength(1)
     expect(linhas[0]).toMatchObject({ nome: 'Ana Ribeiro', formato: 'espaco', whatsapp: null, cidade: null })
+    expect(linhas[0]).toMatchObject({ aceitaNovidades: false, novidadesAutorizadasEm: null })
+  })
+
+  it('quem já está na lista e depois marca as novidades fica com a autorização guardada', async () => {
+    const outro = `espera-${marca}-novidades@teste.com`
+    await entrarNaListaDeEspera(null, form(outro))
+    const fd = form(outro)
+    fd.set('novidades', 'sim')
+    expect(await entrarNaListaDeEspera(null, fd)).toEqual({ ok: true, nome: 'Ana' })
+
+    const [linha] = await dono.select().from(schema.listaEspera).where(eq(schema.listaEspera.email, outro))
+    expect(linha.aceitaNovidades).toBe(true)
+    expect(linha.novidadesAutorizadasEm).toBeInstanceOf(Date)
+
+    // Marcar de novo não troca a data da primeira autorização
+    await entrarNaListaDeEspera(null, fd)
+    const [depois] = await dono.select().from(schema.listaEspera).where(eq(schema.listaEspera.email, outro))
+    expect(depois.novidadesAutorizadasEm).toEqual(linha.novidadesAutorizadasEm)
   })
 
   it('um negócio não lê nem grava na lista', async () => {

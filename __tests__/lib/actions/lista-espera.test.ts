@@ -6,6 +6,7 @@ vi.mock('next/server', () => ({ after: (fn: () => Promise<void>) => pendentes.pu
 vi.mock('next/headers', () => ({ headers: vi.fn(async () => new Headers()) }))
 
 const gravados: Record<string, unknown>[] = []
+const atualizados: Record<string, unknown>[] = []
 let duplicado = false
 let falhar = false
 vi.mock('@/lib/db', () => ({
@@ -20,6 +21,13 @@ vi.mock('@/lib/db', () => ({
             return [{ id: 'novo' }]
           },
         }),
+      }),
+    }),
+    update: () => ({
+      set: (v: Record<string, unknown>) => ({
+        where: async () => {
+          atualizados.push(v)
+        },
       }),
     }),
   },
@@ -61,6 +69,7 @@ describe('entrarNaListaDeEspera', () => {
     zerarLimites()
     pendentes.length = 0
     gravados.length = 0
+    atualizados.length = 0
     duplicado = false
     falhar = false
     process.env.ADMIN_EMAILS = 'plataforma@exemplo.com'
@@ -90,6 +99,32 @@ describe('entrarNaListaDeEspera', () => {
     expect(email.assunto).toContain('Ana Ribeiro')
     expect(email.texto).toContain('ana@exemplo.com')
     expect(opcoes).toEqual({ responderPara: 'ana@exemplo.com' })
+  })
+
+  it('sem a caixa de novidades marcada, não grava autorização', async () => {
+    await entrarNaListaDeEspera(null, form())
+    expect(gravados[0]).not.toHaveProperty('aceitaNovidades')
+    await rodarPendentes()
+    expect(mockEnviar.mock.calls[0][1].texto).toContain('Novidades por e-mail: Não autorizou')
+  })
+
+  it('com a caixa de novidades marcada, grava a autorização com a data', async () => {
+    await entrarNaListaDeEspera(null, form({ novidades: 'sim' }))
+    expect(gravados[0]).toMatchObject({ aceitaNovidades: true, novidadesAutorizadasEm: expect.any(Date) })
+    await rodarPendentes()
+    expect(mockEnviar.mock.calls[0][1].texto).toContain('Novidades por e-mail: Autorizou')
+  })
+
+  it('já inscrito que agora marca as novidades: guarda a autorização', async () => {
+    duplicado = true
+    expect(await entrarNaListaDeEspera(null, form({ novidades: 'sim' }))).toEqual({ ok: true, nome: 'Ana' })
+    expect(atualizados).toEqual([{ aceitaNovidades: true, novidadesAutorizadasEm: expect.any(Date) }])
+  })
+
+  it('já inscrito sem marcar as novidades: não mexe na autorização', async () => {
+    duplicado = true
+    await entrarNaListaDeEspera(null, form())
+    expect(atualizados).toHaveLength(0)
   })
 
   it('campos opcionais vazios viram nulos', async () => {

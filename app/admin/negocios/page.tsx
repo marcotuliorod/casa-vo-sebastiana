@@ -193,7 +193,8 @@ export default async function NegociosPage() {
               <a href={paginaCalmarca} target="_blank" rel="noreferrer" className="text-brand underline">
                 {paginaCalmarca.replace(/^https?:\/\//, '')}
               </a>
-              . Para convidar, cadastre o negócio acima com o e-mail da pessoa.
+              . Para convidar, cadastre o negócio acima com o e-mail da pessoa. Mande novidades por e-mail só para quem
+              tem o selo “aceita novidades”, sempre pelas campanhas do Resend (elas trazem o link para sair).
             </p>
           </div>
           {espera.length === 0 ? (
@@ -208,6 +209,11 @@ export default async function NegociosPage() {
                       · {p.atividade}
                       {p.cidade ? ` · ${p.cidade}` : ''} · {p.formato === 'espaco' ? 'espaço' : 'sozinho(a)'}
                     </span>
+                    {p.aceitaNovidades ? (
+                      <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                        aceita novidades
+                      </span>
+                    ) : null}
                   </p>
                   <p className="text-gray-600 break-all">
                     <a href={`mailto:${p.email}`} className="text-brand underline">{p.email}</a>

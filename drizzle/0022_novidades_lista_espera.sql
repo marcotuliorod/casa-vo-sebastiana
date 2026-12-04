@@ -1,0 +1,2 @@
+ALTER TABLE "lista_espera" ADD COLUMN "aceita_novidades" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "lista_espera" ADD COLUMN "novidades_autorizadas_em" timestamp with time zone;

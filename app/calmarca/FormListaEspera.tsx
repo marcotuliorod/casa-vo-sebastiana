@@ -10,7 +10,7 @@ const campo =
 const rotulo = 'block text-sm font-medium text-[#1E3833] mb-1.5'
 
 /** Campos que voltam preenchidos quando o envio falha. */
-const CAMPOS = ['nome', 'email', 'whatsapp', 'atividade', 'cidade', 'formato'] as const
+const CAMPOS = ['nome', 'email', 'whatsapp', 'atividade', 'cidade', 'formato', 'consentimento', 'novidades'] as const
 
 export const MENSAGEM_PAGINA_DESATUALIZADA =
   'O site foi atualizado enquanto esta página estava aberta. Recarregue a página e envie de novo.'
@@ -123,11 +123,25 @@ export function FormListaEspera() {
       </fieldset>
 
       <label className="flex items-start gap-3 text-sm text-[#4A6660]">
-        <input type="checkbox" name="consentimento" value="sim" required className="mt-0.5 accent-[#2F5D55]" />
+        <input type="checkbox" name="consentimento" value="sim" defaultChecked={v.consentimento === 'sim'} required className="mt-0.5 accent-[#2F5D55]" />
         <span>
           Autorizo a Calmarca a guardar estes dados e entrar em contato comigo sobre o convite. Para pedir a exclusão,
           é só escrever para{' '}
           <a href={`mailto:${EMAIL_LGPD}`} className="underline underline-offset-2">{EMAIL_LGPD}</a>.
+        </span>
+      </label>
+
+      <label className="flex items-start gap-3 text-sm text-[#4A6660]">
+        <input
+          type="checkbox"
+          name="novidades"
+          value="sim"
+          defaultChecked={v.novidades === 'sim'}
+          className="mt-0.5 accent-[#2F5D55]"
+        />
+        <span>
+          Quero receber novidades da Calmarca por e-mail <span className="text-[#8AA39A]">(opcional)</span>. Posso
+          deixar de receber quando quiser, pelo link no rodapé de cada mensagem.
         </span>
       </label>
 
