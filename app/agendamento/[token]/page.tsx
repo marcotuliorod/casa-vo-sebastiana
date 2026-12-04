@@ -56,7 +56,7 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
             <p className="font-semibold text-gray-800">Agendamento remarcado!</p>
             <p className="text-sm text-gray-600">
               Enviamos a nova data e o novo horário para o seu e-mail.
-              {agendamento.status === 'pendente' ? ` Aguardando confirmação ${referencias(identidade).daCurto}.` : ''}
+              {agendamento.status === 'pendente' ? ` Agora é só aguardar a confirmação ${referencias(identidade).daCurto}.` : ''}
             </p>
           </div>
         )}
