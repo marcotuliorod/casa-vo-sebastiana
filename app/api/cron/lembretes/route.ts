@@ -336,7 +336,12 @@ async function processarNegocio({
     const para = listaDeEmails(item.destinatarios)
     let resultado
     try {
-      resultado = await enviarEmail(para, { assunto: item.assunto, texto: item.texto, html: item.html })
+      resultado = await enviarEmail(para, {
+        assunto: item.assunto,
+        texto: item.texto,
+        html: item.html,
+        remetenteNome: infoCasa.identidade.nome,
+      })
     } catch (err) {
       resultado = { sucesso: false, erro: err instanceof Error ? err.message : String(err) }
     }

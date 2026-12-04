@@ -69,13 +69,21 @@ export async function getIdentidade(): Promise<Identidade> {
  * encontrada": nunca interrompe a página. Endereço de negócio desconhecido fica
  * com identidade neutra e links sem o slug (que levariam de novo ao 404).
  */
-export async function negocioParaOLayout(): Promise<{ prefixo: string; identidade: Identidade }> {
+export async function negocioParaOLayout(): Promise<{
+  prefixo: string
+  identidade: Identidade
+  /** null para endereço de negócio desconhecido */
+  negocioId: string | null
+}> {
   const doTrecho = negocioDoTrechoId()
-  if (doTrecho) return { prefixo: '', identidade: await identidadeDoNegocio(doTrecho) }
+  if (doTrecho) return { prefixo: '', identidade: await identidadeDoNegocio(doTrecho), negocioId: doTrecho }
   const slug = await slugDaRequisicao()
-  if (!slug) return { prefixo: '', identidade: await identidadeDoNegocio(negocioPadraoId()) }
+  if (!slug) {
+    const padrao = negocioPadraoId()
+    return { prefixo: '', identidade: await identidadeDoNegocio(padrao), negocioId: padrao }
+  }
   const id = await idDoNegocioPorSlug(slug)
   return id
-    ? { prefixo: `/${slug}`, identidade: await identidadeDoNegocio(id) }
-    : { prefixo: '', identidade: IDENTIDADE_NEUTRA }
+    ? { prefixo: `/${slug}`, identidade: await identidadeDoNegocio(id), negocioId: id }
+    : { prefixo: '', identidade: IDENTIDADE_NEUTRA, negocioId: null }
 }

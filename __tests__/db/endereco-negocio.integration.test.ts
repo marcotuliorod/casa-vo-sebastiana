@@ -129,6 +129,6 @@ describe.skipIf(!DATABASE_URL)('endereço do negócio — integração com Postg
 
   it('endereço desconhecido: o layout mostra identidade neutra e links sem o slug', async () => {
     abrirComo(`${marcador}-nao-existe`)
-    expect(await negocioParaOLayout()).toEqual({ prefixo: '', identidade: IDENTIDADE_NEUTRA })
+    expect(await negocioParaOLayout()).toEqual({ prefixo: '', identidade: IDENTIDADE_NEUTRA, negocioId: null })
   })
 })

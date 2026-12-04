@@ -4,6 +4,7 @@ import './globals.css'
 import { PrefixoNegocio } from '@/components/negocio/PrefixoNegocio'
 import { negocioParaOLayout } from '@/lib/negocio/identidade-servidor'
 import { IDENTIDADE_NEUTRA, referencias, tituloDoSite } from '@/lib/negocio/identidade'
+import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
 
 // Fontes servidas pelo próprio app (next/font baixa no build) — sem requisição
 // ao Google no navegador, o que também simplifica a CSP.
@@ -11,10 +12,28 @@ const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], 
 const playfair = Playfair_Display({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-playfair', display: 'swap' })
 
 // Título, descrição e nome no compartilhamento vêm do negócio aberto (lib/negocio/identidade).
-// Ícones e imagem de compartilhamento vêm dos arquivos app/icon.png, app/apple-icon.png
-// e app/opengraph-image.jpg (convenção do Next).
+// Ícones vêm de app/icon.png e app/apple-icon.png (convenção do Next). A imagem de
+// compartilhamento (WhatsApp, redes) é a ilustração da Casa para a Casa e, para os
+// demais negócios, uma imagem gerada com o logo e o nome (app/api/compartilhar).
 export async function generateMetadata(): Promise<Metadata> {
-  const { identidade } = await negocioParaOLayout()
+  const { identidade, negocioId } = await negocioParaOLayout()
+  const imagem =
+    negocioId === null
+      ? undefined
+      : negocioId === NEGOCIO_CASA_ID
+        ? {
+            url: '/compartilhar-casa.jpg',
+            width: 1200,
+            height: 630,
+            alt: 'Casa de Vó Sebastiana: ilustração de uma senhora segurando uma vela acesa, com o nome da Casa.',
+          }
+        : {
+            // A versão do logo no endereço faz as redes buscarem a imagem nova depois de uma troca
+            url: `/api/compartilhar/${negocioId}${identidade.logoHorizontal?.match(/\?v=\d+/)?.[0] ?? ''}`,
+            width: 1200,
+            height: 630,
+            alt: identidade.nome,
+          }
   const descricao =
     identidade.descricao ??
     (identidade === IDENTIDADE_NEUTRA ? undefined : `Agende seu horário com ${referencias(identidade).oNome}.`)
@@ -33,6 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: 'pt_BR',
       siteName: identidade.nome,
       url: '/',
+      images: imagem ? [imagem] : undefined,
     },
     twitter: { card: 'summary_large_image' },
   }

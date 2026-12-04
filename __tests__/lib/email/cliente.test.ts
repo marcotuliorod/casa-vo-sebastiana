@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { emailConfigurado, enviarEmail, listaDeEmails } from '@/lib/email/cliente'
+import { emailConfigurado, enviarEmail, listaDeEmails, remetenteComNome } from '@/lib/email/cliente'
 
 const EMAIL = { assunto: 'Assunto', texto: 'texto', html: '<p>html</p>' }
 
@@ -101,5 +101,28 @@ describe('enviarEmail', () => {
 
     await expect(enviarEmail(['a@x.com'], EMAIL)).rejects.toThrow(/RESEND_API_KEY/)
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('remetente com o nome do negócio', () => {
+  it('troca o nome e mantém o endereço', () => {
+    expect(remetenteComNome('Casa <contato@exemplo.com>', 'Estúdio Luz')).toBe('"Estúdio Luz" <contato@exemplo.com>')
+    expect(remetenteComNome('contato@exemplo.com', 'Estúdio Luz')).toBe('"Estúdio Luz" <contato@exemplo.com>')
+  })
+
+  it('sem nome, fica o remetente do servidor', () => {
+    expect(remetenteComNome('Casa <contato@exemplo.com>', '')).toBe('Casa <contato@exemplo.com>')
+    expect(remetenteComNome('Casa <contato@exemplo.com>', undefined)).toBe('Casa <contato@exemplo.com>')
+  })
+
+  it('limpa aspas, sinais de endereço e quebras de linha do nome', () => {
+    expect(remetenteComNome('x@exemplo.com', 'A "B" <c@d>\r\nBcc: e@f')).toBe('"A B c@d Bcc: e@f" <x@exemplo.com>')
+  })
+
+  it('o envio usa o nome que veio no e-mail', async () => {
+    const fetch = mockFetch(200, { id: 'm1' })
+    await enviarEmail(['a@b.com'], { ...EMAIL, remetenteNome: 'Estúdio Luz' })
+    const corpo = JSON.parse((fetch.mock.calls[0] as unknown as [string, { body: string }])[1].body)
+    expect(corpo.from).toBe('"Estúdio Luz" <contato@exemplo.com>')
   })
 })

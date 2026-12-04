@@ -19,6 +19,7 @@ import { enviarLogo, removerLogo, salvarIdentidade } from '@/lib/actions/identid
 import { identidadeDoNegocio } from '@/lib/negocio/identidade-servidor'
 import { TERMOS_CASA, TERMOS_PADRAO } from '@/lib/negocio/identidade'
 import { GET as logoGET } from '@/app/api/logo/[negocioId]/route'
+import { GET as compartilharGET } from '@/app/api/compartilhar/[negocioId]/route'
 
 const DATABASE_URL = process.env.DATABASE_URL
 
@@ -119,6 +120,21 @@ describe.skipIf(!DATABASE_URL)('identidade do negócio — integração com Post
     expect((await identidadeDoNegocio(negocioId)).logoHorizontal).toBeNull()
     const depois = await logoGET(new Request('http://x'), { params: Promise.resolve({ negocioId }) })
     expect(depois.status).toBe(404)
+  })
+
+  it('imagem de compartilhamento: gerada com o nome (e o logo), só para negócio ativo', async () => {
+    const f = new FormData()
+    f.set('logo', new File([PNG], 'logo.png', { type: 'image/png' }))
+    await comNegocio(negocioId, () => enviarLogo(null, f))
+    const resposta = await compartilharGET(new Request('http://x'), { params: Promise.resolve({ negocioId }) })
+    expect(resposta.status).toBe(200)
+    expect(resposta.headers.get('content-type')).toBe('image/png')
+    expect((await resposta.arrayBuffer()).byteLength).toBeGreaterThan(1000)
+
+    await dono.update(schema.negocios).set({ ativo: false }).where(eq(schema.negocios.id, negocioId))
+    const desligado = await compartilharGET(new Request('http://x'), { params: Promise.resolve({ negocioId }) })
+    expect(desligado.status).toBe(404)
+    await dono.update(schema.negocios).set({ ativo: true }).where(eq(schema.negocios.id, negocioId))
   })
 
   it('logo: recusa arquivo que não é imagem, mesmo com nome .png', async () => {
