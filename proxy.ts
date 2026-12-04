@@ -16,7 +16,7 @@ import NextAuth from 'next-auth'
 import { NextResponse } from 'next/server'
 import { authConfig } from '@/lib/auth/config.edge'
 import { emailAutorizado } from '@/lib/auth/emails'
-import { CABECALHO_NEGOCIO, CABECALHO_PAINEL, separarNegocio } from '@/lib/negocio/rotas'
+import { CABECALHO_CAMINHO_PAINEL, CABECALHO_NEGOCIO, CABECALHO_PAINEL, separarNegocio } from '@/lib/negocio/rotas'
 
 const { auth } = NextAuth(authConfig)
 
@@ -24,6 +24,7 @@ export default auth((req) => {
   const cabecalhos = new Headers(req.headers)
   cabecalhos.delete(CABECALHO_NEGOCIO)
   cabecalhos.delete(CABECALHO_PAINEL)
+  cabecalhos.delete(CABECALHO_CAMINHO_PAINEL)
 
   if (!req.nextUrl.pathname.startsWith('/admin')) {
     const rota = separarNegocio(req.nextUrl.pathname)
@@ -45,6 +46,7 @@ export default auth((req) => {
   }
 
   cabecalhos.set(CABECALHO_PAINEL, '1')
+  cabecalhos.set(CABECALHO_CAMINHO_PAINEL, req.nextUrl.pathname)
   return NextResponse.next({ request: { headers: cabecalhos } })
 })
 

@@ -128,7 +128,11 @@ export function CancelarAssinatura() {
   }
   return (
     <FormSemReset action={() => action()} className="space-y-2 rounded-lg border border-red-200 bg-red-50 p-3">
-      <p className="text-sm text-red-800">Cancelar a assinatura? As cobranças em aberto são apagadas no Asaas.</p>
+      <p className="text-sm text-red-800">
+        Cancelar a assinatura? As cobranças em aberto são apagadas no Asaas. O sistema continua funcionando até o fim
+        do período pago; depois disso, a página de agendamento sai do ar e você tem 30 dias para baixar os dados em
+        Exportar dados.
+      </p>
       {estado?.erro ? (
         <p role="alert" className="text-sm text-red-600">
           {estado.erro}

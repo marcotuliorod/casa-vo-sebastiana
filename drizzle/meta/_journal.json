@@ -141,6 +141,13 @@
       "when": 1796392548061,
       "tag": "0019_whatsapp",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796393022365,
+      "tag": "0020_fim_da_conta",
+      "breakpoints": true
     }
   ]
 }

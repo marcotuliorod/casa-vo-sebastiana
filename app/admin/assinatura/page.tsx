@@ -5,7 +5,7 @@ import { negocioPadraoId } from '@/lib/negocio/contexto'
 import { assinaturaDoNegocio } from '@/lib/cobranca/assinatura'
 import { cobrancaConfigurada, cobrancaDeTeste } from '@/lib/cobranca/asaas'
 import { PLANOS, reais, type Plano } from '@/lib/cobranca/planos'
-import { formatarData } from '@/lib/utils/date'
+import { formatarData, hojeBr } from '@/lib/utils/date'
 import { AdminCard, AdminCardBody } from '@/components/admin/AdminCard'
 import { Badge } from '@/components/ui/badge'
 import { CancelarAssinatura, FormContratar } from './FormsAssinatura'
@@ -27,6 +27,11 @@ export default async function AssinaturaPage() {
   const assinatura = principal ? null : await assinaturaDoNegocio(negocioId)
   const vigente = assinatura && assinatura.situacao !== 'cancelada' ? assinatura : null
   const situacao = vigente ? SITUACAO[vigente.situacao] : null
+  // Cancelada com período pago pela frente: o sistema segue até lá (lib/cobranca/assinatura.ts)
+  const terminaEm =
+    assinatura?.situacao === 'cancelada' && !assinatura.encerradaEm && assinatura.pagoAte && assinatura.pagoAte > hojeBr()
+      ? assinatura.pagoAte
+      : null
 
   return (
     <div className="space-y-5 max-w-2xl">
@@ -88,14 +93,23 @@ export default async function AssinaturaPage() {
           </AdminCardBody>
         </AdminCard>
       ) : (
-        <FormContratar
-          planos={Object.entries(PLANOS).map(([id, p]) => ({
-            id,
-            nome: p.nome,
-            descricao: p.descricao,
-            valor: reais(p.valorCentavos),
-          }))}
-        />
+        <>
+          {terminaEm ? (
+            <p role="status" className="text-sm rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
+              Assinatura cancelada. O sistema continua funcionando até {formatarData(terminaEm)}. Depois disso, a página
+              de agendamento sai do ar e você tem 30 dias para baixar os dados em Exportar dados. Para continuar, é só
+              assinar de novo abaixo.
+            </p>
+          ) : null}
+          <FormContratar
+            planos={Object.entries(PLANOS).map(([id, p]) => ({
+              id,
+              nome: p.nome,
+              descricao: p.descricao,
+              valor: reais(p.valorCentavos),
+            }))}
+          />
+        </>
       )}
     </div>
   )

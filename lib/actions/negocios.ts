@@ -126,7 +126,10 @@ export async function removerDono(formData: FormData): Promise<void> {
   revalidatePath('/admin/negocios')
 }
 
-/** Liga ou desliga o negócio: desligado, o endereço dele some e o dono não entra mais. */
+/**
+ * Liga ou desliga o negócio: desligado, o endereço dele some e o dono só entra para
+ * baixar os dados, por 30 dias (lib/negocio/encerramento.ts).
+ */
 export async function alternarNegocioAtivo(formData: FormData): Promise<void> {
   if (!(await getUsuarioPlataforma())) return
   const id = z.uuid().safeParse(String(formData.get('negocio_id') ?? ''))
@@ -136,7 +139,10 @@ export async function alternarNegocioAtivo(formData: FormData): Promise<void> {
   await comoOperacaoGeral(async () => {
     const [atual] = await db.select({ ativo: negocios.ativo }).from(negocios).where(eq(negocios.id, id.data)).limit(1)
     if (!atual) return
-    await db.update(negocios).set({ ativo: !atual.ativo }).where(eq(negocios.id, id.data))
+    await db
+      .update(negocios)
+      .set({ ativo: !atual.ativo, desligadoEm: atual.ativo ? new Date() : null })
+      .where(eq(negocios.id, id.data))
   })
   esquecerEnderecos()
   revalidatePath('/admin/negocios')

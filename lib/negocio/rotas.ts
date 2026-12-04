@@ -10,6 +10,9 @@
 /** Marca as requisições do painel (/admin), onde o negócio vem de lib/negocio/painel.ts. */
 export const CABECALHO_PAINEL = 'x-negocio-painel'
 
+/** Caminho pedido no painel: o layout manda quem só pode exportar para /admin/exportar. */
+export const CABECALHO_CAMINHO_PAINEL = 'x-painel-caminho'
+
 export const CABECALHO_NEGOCIO = 'x-negocio-slug'
 
 /** Páginas públicas que existem dentro do endereço de cada negócio. */

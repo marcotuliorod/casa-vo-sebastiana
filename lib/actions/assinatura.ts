@@ -3,6 +3,7 @@
 // Assinatura do sistema do negócio aberto no painel (tela /admin/assinatura).
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { getAdminUser } from '@/lib/auth/admin'
 import { negocioAtual } from '@/lib/negocio/atual'
@@ -74,11 +75,17 @@ export async function cancelarPlano(_estado: EstadoAssinatura): Promise<EstadoAs
   if (!(await getAdminUser())) return { erro: 'Não autorizado.' }
   const negocio = await negocioQuePaga()
   if (typeof negocio !== 'string') return negocio
+  let desligado = false
   try {
-    await cancelar(negocio)
+    ;({ desligado } = await cancelar(negocio))
   } catch (erro) {
     if (erro instanceof ErroAsaas) return { erro: erro.message }
     return { erro: 'Não foi possível falar com o Asaas agora. Tente de novo em alguns minutos.' }
+  }
+  if (desligado) {
+    // O período pago já tinha acabado: o negócio foi desligado e só resta a exportação
+    revalidatePath('/admin', 'layout')
+    redirect('/admin/exportar')
   }
   revalidatePath('/admin/assinatura')
   return { ok: 'Assinatura cancelada. Nenhuma nova cobrança será feita.' }

@@ -13,7 +13,7 @@ vi.mock('@/lib/auth/config', () => ({
 
 import { auth } from '@/lib/auth/config'
 import { emailAutorizado } from '@/lib/auth/emails'
-import { getAdminUser, getUsuarioPlataforma, verificarAdmin } from '@/lib/auth/admin'
+import { getAdminUser, getUsuarioDoPainel, getUsuarioPlataforma, verificarAdmin } from '@/lib/auth/admin'
 import { negociosDoMembro } from '@/lib/negocio/membros'
 
 const mockAuth = auth as ReturnType<typeof vi.fn>
@@ -97,11 +97,35 @@ describe('getAdminUser / verificarAdmin', () => {
   it('aceita quem administra um negócio, sem ser da plataforma', async () => {
     process.env.ADMIN_EMAILS = 'admin@test.com'
     vi.mocked(negociosDoMembro).mockResolvedValueOnce([
-      { id: '22222222-2222-4222-8222-222222222222', nome: 'Estúdio', slug: 'estudio', ativo: true },
+      { id: '22222222-2222-4222-8222-222222222222', nome: 'Estúdio', slug: 'estudio', ativo: true, exportarAte: null },
     ])
     mockAuth.mockResolvedValue(mkSession({ email: 'Dona@Test.com', id: 'uid-2' }))
     expect(await getAdminUser()).toEqual({ email: 'Dona@Test.com', id: 'uid-2', plataforma: false })
     expect(await getUsuarioPlataforma()).toBeNull()
+  })
+
+  it('dono de negócio desligado há menos de 30 dias entra só para exportar', async () => {
+    process.env.ADMIN_EMAILS = 'admin@test.com'
+    vi.mocked(negociosDoMembro).mockResolvedValue([
+      {
+        id: '22222222-2222-4222-8222-222222222222',
+        nome: 'Estúdio',
+        slug: 'estudio',
+        ativo: false,
+        exportarAte: new Date('2099-01-01T00:00:00Z'),
+      },
+    ])
+    mockAuth.mockResolvedValue(mkSession({ email: 'dona@test.com', id: 'uid-2' }))
+    expect(await getUsuarioDoPainel()).toEqual({ email: 'dona@test.com', id: 'uid-2', plataforma: false, soExportacao: true })
+    // Todas as telas e ações (menos a exportação) passam por getAdminUser/verificarAdmin
+    expect(await getAdminUser()).toBeNull()
+    expect(await verificarAdmin()).toBe('Não autorizado.')
+  })
+
+  it('a plataforma nunca fica só com a exportação', async () => {
+    process.env.ADMIN_EMAILS = 'admin@test.com'
+    mockAuth.mockResolvedValue(mkSession({ email: 'admin@test.com', id: 'uid-1' }))
+    expect(await getUsuarioDoPainel()).toMatchObject({ plataforma: true, soExportacao: false })
   })
 
   it('recusa quem perdeu o acesso ao negócio, mesmo com sessão válida', async () => {

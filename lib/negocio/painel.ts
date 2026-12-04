@@ -5,6 +5,8 @@
 // que administra (lib/negocio/membros.ts); sem escolha, abre o primeiro deles.
 // A escolha fica no cookie COOKIE_PAINEL e é sempre conferida contra o acesso de
 // quem está entrando, então editar o cookie não abre o negócio de outra pessoa.
+// Negócio desligado há menos de 30 dias também abre, mas só na exportação
+// (lib/negocio/encerramento.ts; quem barra o resto é lib/auth/admin.ts).
 
 import { cache } from 'react'
 import { cookies } from 'next/headers'
@@ -30,11 +32,14 @@ export async function acessoDoUsuario(email: string | null | undefined): Promise
   return { plataforma: false, negocios: await negociosDoMembro(email) }
 }
 
-/** Escolhe o negócio do painel a partir do acesso e da escolha guardada; null = nenhum. */
+/**
+ * Escolhe o negócio do painel a partir do acesso e da escolha guardada; null = nenhum.
+ * Sem escolha, prefere um negócio em uso a um desligado (só exportação).
+ */
 export function escolherNegocio(acesso: AcessoAoPainel, escolhido: string | undefined): string | null {
   if (escolhido && acesso.negocios.some((n) => n.id === escolhido)) return escolhido
   if (acesso.plataforma) return negocioPadraoId()
-  return acesso.negocios[0]?.id ?? null
+  return (acesso.negocios.find((n) => !n.exportarAte) ?? acesso.negocios[0])?.id ?? null
 }
 
 /** Acesso de quem está logado agora (uma vez por requisição). */
