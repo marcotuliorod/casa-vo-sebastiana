@@ -7,7 +7,7 @@ import { listaEspera, membrosNegocio } from '@/lib/db/schema'
 import { getUsuarioPlataforma } from '@/lib/auth/admin'
 import { comoOperacaoGeral, negocioPadraoId } from '@/lib/negocio/contexto'
 import { todosOsNegocios } from '@/lib/negocio/membros'
-import { situacaoDoNegocio } from '@/lib/negocio/encerramento'
+import { apagarEm, situacaoDoNegocio } from '@/lib/negocio/encerramento'
 import { formatInTimeZone } from 'date-fns-tz'
 import { FUSO_HORARIO_BR } from '@/lib/utils/date'
 import { todasAsAssinaturas } from '@/lib/cobranca/assinatura'
@@ -78,7 +78,12 @@ export default async function NegociosPage() {
                         Desligado · dono baixa os dados até {formatInTimeZone(situacao.ate, FUSO_HORARIO_BR, 'dd/MM/yyyy')}
                       </Badge>
                     ) : situacao.tipo === 'encerrado' ? (
-                      <Badge variant="destructive">Desligado · sem acesso do dono</Badge>
+                      <Badge variant="destructive">
+                        Desligado · sem acesso do dono
+                        {n.desligadoEm
+                          ? ` · dados apagados em ${formatInTimeZone(apagarEm(n.desligadoEm), FUSO_HORARIO_BR, 'dd/MM/yyyy')}`
+                          : ''}
+                      </Badge>
                     ) : null}
                     {assinatura ? (
                       <Badge

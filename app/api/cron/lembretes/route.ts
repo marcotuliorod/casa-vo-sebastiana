@@ -1,6 +1,6 @@
 // Cron job (de hora em hora): lembretes de horário (a partir das 09:00 BRT),
-// lembretes de eventos, reenvio da fila email_queue e desligamento dos negócios
-// cuja assinatura cancelada chegou ao fim.
+// lembretes de eventos, reenvio da fila email_queue, desligamento dos negócios
+// cuja assinatura cancelada chegou ao fim e exclusão dos desligados há 90 dias.
 // Disparado pelo container `cron` do Docker Compose (ver docker/cron/)
 
 import { NextRequest, NextResponse } from 'next/server'
@@ -16,6 +16,7 @@ import { getInfoCasa } from '@/lib/queries/casa'
 import { apagarClienteComHistorico, idsCadastrosVencidos } from '@/lib/db/clientes'
 import { listarIdsNegociosAtivos } from '@/lib/queries/negocios'
 import { encerrarAssinaturasVencidas } from '@/lib/cobranca/assinatura'
+import { apagarNegociosEncerrados } from '@/lib/negocio/exclusao'
 import { comNegocio, comoOperacaoGeral, doNegocio, negocioDaConsulta } from '@/lib/negocio/contexto'
 import { urlDoNegocio } from '@/lib/negocio/atual'
 import { timingSafeEqual } from 'node:crypto'
@@ -113,6 +114,15 @@ export async function GET(request: NextRequest) {
     console.error('[Cron lembretes] Falha ao encerrar assinaturas vencidas:', erro instanceof Error ? erro.message : erro)
   }
 
+  // Exclusão definitiva (termos de uso): negócio desligado há mais de 90 dias é apagado com todos os dados
+  let negociosApagados = 0
+  try {
+    negociosApagados = await apagarNegociosEncerrados()
+    if (negociosApagados > 0) console.warn(`[Cron lembretes] ${negociosApagados} negócio(s) apagado(s) após 90 dias`)
+  } catch (erro) {
+    console.error('[Cron lembretes] Falha ao apagar negócios encerrados:', erro instanceof Error ? erro.message : erro)
+  }
+
   // Cada negócio é processado com os próprios dados e as próprias informações
   // (endereço, contato) nos e-mails. A limpeza de registros antigos é geral.
   const total = contagemVazia()
@@ -165,6 +175,7 @@ export async function GET(request: NextRequest) {
     },
     email_disponivel: emailDisponivel,
     negocios_desligados: negociosDesligados,
+    negocios_apagados: negociosApagados,
   })
 }
 

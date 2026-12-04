@@ -36,7 +36,7 @@ export default async function ExportarPage() {
           <p className="font-semibold">Este negócio foi desligado.</p>
           <p className="mt-1">
             A página de agendamento já não está no ar. Você pode baixar os dados aqui até{' '}
-            <strong>{formatInTimeZone(exportarAte, FUSO_HORARIO_BR, 'dd/MM/yyyy')}</strong>. Depois dessa data, o acesso ao painel termina.
+            <strong>{formatInTimeZone(exportarAte, FUSO_HORARIO_BR, 'dd/MM/yyyy')}</strong>. Depois dessa data, o acesso ao painel termina e, 90 dias depois do desligamento, os dados são apagados de vez.
           </p>
         </div>
       ) : null}

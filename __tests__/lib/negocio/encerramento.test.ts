@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   PRAZO_EXPORTACAO_DIAS,
+  apagarEm,
+  limiteDeExclusao,
   assinaturaTerminou,
   exportarAte,
   situacaoDoNegocio,
@@ -54,5 +56,13 @@ describe('assinaturaTerminou', () => {
 
   it('cancelada antes de pagar nada não desliga (fica como quem nunca assinou)', () => {
     expect(assinaturaTerminou({ ...cancelada, pagoAte: null }, '2027-05-01')).toBe(false)
+  })
+})
+
+describe('exclusão definitiva', () => {
+  it('os dados são apagados 90 dias depois do desligamento', () => {
+    const desligadoEm = new Date('2027-03-10T15:00:00Z')
+    expect(apagarEm(desligadoEm).toISOString()).toBe('2027-06-08T15:00:00.000Z')
+    expect(limiteDeExclusao(apagarEm(desligadoEm)).getTime()).toBe(desligadoEm.getTime())
   })
 })

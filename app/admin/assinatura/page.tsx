@@ -97,8 +97,8 @@ export default async function AssinaturaPage() {
           {terminaEm ? (
             <p role="status" className="text-sm rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
               Assinatura cancelada. O sistema continua funcionando até {formatarData(terminaEm)}. Depois disso, a página
-              de agendamento sai do ar e você tem 30 dias para baixar os dados em Exportar dados. Para continuar, é só
-              assinar de novo abaixo.
+              de agendamento sai do ar, você tem 30 dias para baixar os dados em Exportar dados e, 90 dias depois, os
+              dados são apagados. Para continuar, é só assinar de novo abaixo.
             </p>
           ) : null}
           <FormContratar
