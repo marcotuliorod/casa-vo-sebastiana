@@ -18,9 +18,9 @@ export async function EscolhaProfissional() {
     <div>
       <ProgressSteps passoAtual={1} />
       <div className="rounded-2xl bg-white p-4 sm:p-6 shadow-sm border">
-        <h2 className="text-xl font-serif font-semibold text-brand-dark mb-1">
+        <h1 className="text-xl font-serif font-semibold text-brand-dark mb-1">
           Com quem você quer ser atendido(a)?
-        </h2>
+        </h1>
         <p className="text-sm text-gray-500 mb-6">
           Escolha {termos.profissional === 'profissional' ? 'o profissional' : `o(a) ${termos.profissional}`} para ver os
           horários livres.

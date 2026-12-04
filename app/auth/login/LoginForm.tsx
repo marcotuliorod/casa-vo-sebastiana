@@ -59,10 +59,10 @@ export function LoginForm() {
               <form onSubmit={handleEnviarLink} className="space-y-5">
                 <div className="text-center mb-2">
                   <h2 className="text-xl font-serif font-semibold text-brand-dark">
-                    Acesso Administrativo
+                    Entrar no painel
                   </h2>
                   <p className="text-sm text-gray-500 mt-1">
-                    Insira seu email para receber o link de acesso.
+                    Digite seu e-mail para receber o link de acesso.
                   </p>
                 </div>
 
@@ -76,7 +76,7 @@ export function LoginForm() {
                 )}
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email">E-mail</Label>
                   <Input
                     id="email"
                     type="email"

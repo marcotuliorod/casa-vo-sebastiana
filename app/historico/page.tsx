@@ -48,7 +48,7 @@ export default async function HistoricoPage({ searchParams }: Props) {
         <div className="text-center mb-8">
           <Logo size="sm" href="/" />
           <h1 className="mt-4 text-xl font-serif font-semibold text-brand-dark">
-            Meus Agendamentos
+            Meus agendamentos
           </h1>
           <p className="text-sm text-gray-500 mt-1">
             {acesso

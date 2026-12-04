@@ -7,7 +7,7 @@
 import type { Metadata } from 'next'
 import {
   BellRing,
-  CalendarCheck2,
+  Check,
   CalendarRange,
   Clock,
   Link2,
@@ -178,8 +178,8 @@ export default function CalmarcaPage() {
         {/* Abertura */}
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-8 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-14">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#5E8A7E]">
-              Para terapeutas e espaços de bem-estar
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#3F6B60]">
+              Para terapeutas e espaços de bem‑estar
             </p>
             <h1 className="mt-4 font-serif text-4xl leading-[1.1] text-[#1E3833] sm:text-5xl lg:text-6xl">
               Agenda online para quem cuida
@@ -202,7 +202,7 @@ export default function CalmarcaPage() {
                 Ver como funciona
               </a>
             </div>
-            <p className="mt-4 text-sm text-[#6B857D]">
+            <p className="mt-4 text-sm text-[#4F6B64]">
               Lançamento em março de 2027. Até lá, a entrada é por convite.
             </p>
           </div>
@@ -213,7 +213,7 @@ export default function CalmarcaPage() {
         {/* Para quem */}
         <section className="border-y border-[#E3E9E4] bg-white/60">
           <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-            <p className="text-center text-sm font-medium text-[#6B857D]">Feita para quem atende com hora marcada</p>
+            <p className="text-center text-sm font-medium text-[#4F6B64]">Feita para quem atende com hora marcada</p>
             <ul className="mt-5 flex flex-wrap justify-center gap-2">
               {PUBLICO.map((item) => (
                 <li key={item} className="rounded-full bg-[#EEF4F1] px-4 py-2 text-sm text-[#2F5D55]">
@@ -306,9 +306,9 @@ export default function CalmarcaPage() {
                 nós chamamos você para conhecer a Calmarca e montar sua agenda junto.
               </p>
               <ul className="mt-6 space-y-3 text-[#2F5D55]">
-                <li className="flex gap-3"><CalendarCheck2 className="h-5 w-5 shrink-0" aria-hidden /> Ajuda para montar a primeira agenda</li>
-                <li className="flex gap-3"><CalendarCheck2 className="h-5 w-5 shrink-0" aria-hidden /> Prioridade no preço de fundador</li>
-                <li className="flex gap-3"><CalendarCheck2 className="h-5 w-5 shrink-0" aria-hidden /> Sua opinião entra no que vem a seguir</li>
+                <li className="flex gap-3"><Check className="h-5 w-5 shrink-0" aria-hidden /> Ajuda para montar a primeira agenda</li>
+                <li className="flex gap-3"><Check className="h-5 w-5 shrink-0" aria-hidden /> Prioridade no preço de fundador</li>
+                <li className="flex gap-3"><Check className="h-5 w-5 shrink-0" aria-hidden /> Sua opinião entra no que vem a seguir</li>
               </ul>
             </div>
             <FormListaEspera />
@@ -323,7 +323,7 @@ export default function CalmarcaPage() {
               <details key={q.p} className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
                   {q.p}
-                  <span className="text-xl text-[#5E8A7E] transition-transform group-open:rotate-45" aria-hidden>+</span>
+                  <span className="text-xl text-[#3F6B60] transition-transform group-open:rotate-45" aria-hidden>+</span>
                 </summary>
                 <p className="mt-3 leading-relaxed text-[#4A6660]">{q.r}</p>
               </details>
@@ -389,15 +389,15 @@ function Plano({
       className={`rounded-2xl bg-white p-7 shadow-sm ${destaque ? 'ring-2 ring-[#2F5D55]' : 'ring-1 ring-[#E3E9E4]'}`}
     >
       <h3 className="text-lg font-semibold">{nome}</h3>
-      <p className="mt-1 text-sm text-[#6B857D]">{para}</p>
+      <p className="mt-1 text-sm text-[#4F6B64]">{para}</p>
       <p className="mt-5">
         <span className="font-serif text-4xl">{valor}</span>
-        <span className="text-[#6B857D]"> por mês</span>
+        <span className="text-[#4F6B64]"> por mês</span>
       </p>
       <ul className="mt-6 space-y-2.5 text-[#4A6660]">
         {itens.map((item) => (
           <li key={item} className="flex gap-2.5">
-            <CalendarCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2F5D55]" aria-hidden />
+            <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2F5D55]" aria-hidden />
             {item}
           </li>
         ))}
@@ -433,7 +433,7 @@ function ExemploAgenda() {
           </div>
           <div>
             <p className="font-semibold">Ana Ribeiro</p>
-            <p className="text-sm text-[#6B857D]">Psicóloga · sessão de 50 min</p>
+            <p className="text-sm text-[#4F6B64]">Psicóloga · sessão de 50 min</p>
           </div>
         </div>
 
@@ -460,7 +460,7 @@ function ExemploAgenda() {
                   ? 'bg-[#2F5D55] font-semibold text-white'
                   : h.livre
                     ? 'ring-1 ring-[#C9D8D1] text-[#1E3833]'
-                    : 'text-[#B5C4BE] line-through'
+                    : 'text-[#7D918A] line-through'
               }`}
             >
               {h.h}

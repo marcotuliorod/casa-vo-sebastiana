@@ -12,7 +12,10 @@ import { getInfoCasa } from '@/lib/queries/casa'
 import { InfoCasaBloco } from '@/components/shared/InfoCasaBloco'
 import { formatarDataExtensoTitulo } from '@/lib/utils/date'
 import { formatarTelefone } from '@/lib/utils/phone'
-import { Calendar, Clock, User, Phone, CheckCircle2, Sparkles } from 'lucide-react'
+import { Clock, Phone, CheckCircle2, CalendarPlus, Download } from 'lucide-react'
+import { linkGoogleAgenda } from '@/lib/agendamento/calendario'
+import { compromissoDoAgendamento } from '@/lib/agendamento/compromisso'
+import { caminhoDoNegocio } from '@/lib/negocio/atual'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import { referencias } from '@/lib/negocio/identidade'
 import { motivoSemRemarcacao } from '@/lib/agendamento/remarcacao'
@@ -44,6 +47,9 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
   })
   const infoCasa = await getInfoCasa()
   const mostrarRemarcado = Boolean(remarcado) && podeCancel
+  const compromisso =
+    agendamento.status === 'confirmado' ? await compromissoDoAgendamento(agendamento, infoCasa) : null
+  const linkIcs = await caminhoDoNegocio(`/agendamento/${token}/agenda`)
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-brand-light via-background to-background">
@@ -79,7 +85,7 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
         {/* Card de sucesso para agendamentos confirmados */}
         {agendamento.status === 'confirmado' && (
           <div className="mb-6 rounded-xl bg-brand-green/20 border border-brand-green p-4 text-center">
-            <CheckCircle2 className="h-8 w-8 text-brand-success mx-auto mb-2" />
+            <CheckCircle2 className="h-8 w-8 text-brand-success mx-auto mb-2" aria-hidden="true" />
             <p className="font-semibold text-gray-800">Agendamento confirmado!</p>
             <p className="text-sm text-gray-600">
               Você receberá um lembrete por e-mail na véspera.
@@ -89,47 +95,35 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
 
         <Card>
           <CardContent className="p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h1 className="text-lg font-serif font-semibold text-brand-dark">
-                Seu Agendamento
-              </h1>
+            <div className="flex items-center justify-between gap-3">
+              <h1 className="text-sm font-semibold text-brand-dark">Seu agendamento</h1>
               <StatusBadge status={agendamento.status} />
             </div>
 
-            <div className="space-y-3 text-sm">
-              <div className="flex items-center gap-3 text-gray-600">
-                <User className="h-4 w-4 text-brand-muted flex-shrink-0" />
-                <span>{agendamento.clientes.nome}</span>
-              </div>
-
-              <div className="flex items-center gap-3 text-gray-600">
-                <Phone className="h-4 w-4 text-brand-muted flex-shrink-0" />
-                <span>{formatarTelefone(agendamento.clientes.telefone)}</span>
-              </div>
-
-              <div className="flex items-center gap-3 text-gray-600">
-                <Calendar className="h-4 w-4 text-brand-muted flex-shrink-0" />
-                <span>{formatarDataExtensoTitulo(agendamento.data_agendada)}</span>
-              </div>
-
-              <div className="flex items-center gap-3 text-gray-600">
-                <Clock className="h-4 w-4 text-brand-muted flex-shrink-0" />
-                <span>
-                  {agendamento.hora_inicio.slice(0, 5)} — {agendamento.hora_fim.slice(0, 5)}
-                </span>
-              </div>
-
-              {mediumNome && (
-                <div className="flex items-center gap-3 text-gray-600">
-                  <Sparkles className="h-4 w-4 text-brand-dark flex-shrink-0" />
-                  <span>Atendimento com: {mediumNome}</span>
-                </div>
-              )}
+            {/* Data e horário em destaque: é o que a pessoa vem conferir */}
+            <div>
+              <p className="font-serif text-2xl text-brand-dark text-balance">
+                {formatarDataExtensoTitulo(agendamento.data_agendada).replace(/ de \d{4}$/, '')}
+              </p>
+              <p className="mt-1 text-lg font-semibold text-gray-900">
+                {agendamento.hora_inicio.slice(0, 5)} às {agendamento.hora_fim.slice(0, 5)}
+              </p>
+              <p className="mt-1 text-sm text-gray-600">
+                {mediumNome ? `com ${mediumNome} · ` : ''}para {agendamento.clientes.nome}
+              </p>
             </div>
 
+            <p className="flex items-center gap-2 text-sm text-gray-600">
+              <Phone className="h-4 w-4 text-brand flex-shrink-0" aria-hidden="true" />
+              <span>
+                <span className="sr-only">Telefone: </span>
+                {formatarTelefone(agendamento.clientes.telefone)}
+              </span>
+            </p>
+
             {agendamento.notas && (
-              <div className="rounded-lg bg-brand-suave/40 p-3 text-sm text-gray-600">
-                <p className="font-medium text-gray-700 mb-1">Observações:</p>
+              <div className="rounded-lg bg-brand-suave/40 p-3 text-sm text-gray-700">
+                <p className="font-medium text-gray-800 mb-1">Observações:</p>
                 <p>{agendamento.notas}</p>
               </div>
             )}
@@ -143,27 +137,55 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
           </CardContent>
         </Card>
 
+        {/* Adicionar à agenda do celular: só depois de confirmado */}
+        {compromisso && (
+          <section aria-labelledby="minha-agenda" className="mt-4">
+            <h2 id="minha-agenda" className="mb-2 text-sm font-semibold text-gray-800">
+              Adicionar à minha agenda
+            </h2>
+            <div className="grid grid-cols-2 gap-2">
+              <Button asChild className="w-full h-12 bg-brand hover:bg-brand-hover">
+                <a href={linkGoogleAgenda(compromisso)} target="_blank" rel="noopener noreferrer">
+                  <CalendarPlus className="h-4 w-4 mr-1.5" aria-hidden="true" />
+                  Google Agenda
+                </a>
+              </Button>
+              <Button asChild variant="outline" className="w-full h-12 border-brand text-brand hover:bg-brand-light">
+                <a href={linkIcs} download="agendamento.ics">
+                  <Download className="h-4 w-4 mr-1.5" aria-hidden="true" />
+                  iPhone e outras
+                </a>
+              </Button>
+            </div>
+          </section>
+        )}
+
         {podeCancel && <InfoCasaBloco info={infoCasa} comOrientacoes className="mt-4" />}
 
         {/* Ações */}
         <div className="mt-4 space-y-3">
-          {podeRemarcar && (
-            <Button asChild variant="outline" className="w-full">
-              <Link href={`/agendamento/${token}/remarcar`}>Remarcar data ou horário</Link>
-            </Button>
-          )}
-
-          {podeCancel && (
-            <Button asChild variant="outline" className="w-full text-brand-error border-brand-error/30 hover:bg-brand-error/10">
-              <Link href={`/agendamento/${token}/cancelar`}>
-                Cancelar agendamento
-              </Link>
-            </Button>
+          {(podeRemarcar || podeCancel) && (
+            <div className="grid grid-cols-1 gap-2">
+              {podeRemarcar && (
+                <Button asChild variant="outline" className={`w-full h-12 `}>
+                  <Link href={`/agendamento/${token}/remarcar`}>Remarcar</Link>
+                </Button>
+              )}
+              {podeCancel && (
+                <Button
+                  asChild
+                  variant="outline"
+                  className={`w-full h-12 text-brand-error border-brand-error/40 hover:bg-brand-error/10 `}
+                >
+                  <Link href={`/agendamento/${token}/cancelar`}>Cancelar agendamento</Link>
+                </Button>
+              )}
+            </div>
           )}
 
           {agendamento.status === 'confirmado' && (
             <Button asChild variant="outline" className="w-full">
-              <Link href="/agendar">Fazer outro agendamento →</Link>
+              <Link href="/agendar">Fazer outro agendamento</Link>
             </Button>
           )}
 

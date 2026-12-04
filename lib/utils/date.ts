@@ -37,6 +37,27 @@ export function formatarData(data: string | Date): string {
   return format(d, "dd/MM/yyyy", { locale: ptBR })
 }
 
+const DIAS_CURTOS = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.']
+const MESES_CURTOS = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.']
+
+/** Dia curto com a semana, para listas: "sex., 04/12" (com o ano quando não é o atual). */
+export function formatarDiaCurto(data: string | Date, hoje: string | Date = new Date()): string {
+  const d = typeof data === 'string' ? parseISO(data) : data
+  // hoje como 'YYYY-MM-DD' (já no fuso de Brasília) evita diferença entre servidor e navegador
+  const anoHoje = typeof hoje === 'string' ? Number(hoje.slice(0, 4)) : toZonedTime(hoje, FUSO_HORARIO_BR).getFullYear()
+  const mesmoAno = d.getFullYear() === anoHoje
+  return `${DIAS_CURTOS[d.getDay()]}, ${format(d, mesmoAno ? 'dd/MM' : 'dd/MM/yyyy')}`
+}
+
+/** Título de um dia na lista do painel: "Hoje · sex., 4 de dez.", "Amanhã · …" ou "Seg., 7 de dez.". */
+export function tituloDoDia(data: string, hoje: string = hojeBr()): string {
+  const d = parseISO(data)
+  const curto = `${DIAS_CURTOS[d.getDay()]}, ${d.getDate()} de ${MESES_CURTOS[d.getMonth()]}`
+  if (data === hoje) return `Hoje · ${curto}`
+  if (data === format(addDays(parseISO(hoje), 1), 'yyyy-MM-dd')) return `Amanhã · ${curto}`
+  return primeiraMaiuscula(curto)
+}
+
 // Formata data por extenso
 export function formatarDataExtenso(data: string | Date): string {
   const d = typeof data === 'string' ? parseISO(data) : data

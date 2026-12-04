@@ -34,7 +34,7 @@ export function MediumActions({ agendamentoId, mediumToken, tipo }: MediumAction
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="flex flex-col items-stretch gap-1 sm:items-end">
       <Button
         size="sm"
         variant={tipo === 'assumir' ? 'default' : 'outline'}
@@ -42,8 +42,8 @@ export function MediumActions({ agendamentoId, mediumToken, tipo }: MediumAction
         disabled={isPending}
         className={
           tipo === 'assumir'
-            ? 'bg-purple-700 hover:bg-purple-800 text-white'
-            : 'text-gray-500 border-gray-200 hover:bg-gray-50'
+            ? 'bg-brand hover:bg-brand-hover text-white'
+            : 'text-gray-700 border-gray-300 hover:bg-gray-50'
         }
       >
         {isPending ? (
@@ -51,10 +51,10 @@ export function MediumActions({ agendamentoId, mediumToken, tipo }: MediumAction
         ) : tipo === 'assumir' ? (
           'Assumir atendimento'
         ) : (
-          'Liberar'
+          'Devolver para a equipe'
         )}
       </Button>
-      {erro && <p className="text-xs text-red-500">{erro}</p>}
+      {erro && <p role="alert" className="text-xs text-red-700">{erro}</p>}
     </div>
   )
 }

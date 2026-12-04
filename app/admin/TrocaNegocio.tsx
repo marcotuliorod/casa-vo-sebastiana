@@ -39,7 +39,7 @@ export function TrocaNegocio({ negocios, abertoId, className, empilhado = false 
         name="negocio_id"
         key={abertoId}
         defaultValue={abertoId}
-        className={`${empilhado ? 'w-full' : 'min-w-0 flex-1'} h-9 truncate rounded-md border border-input bg-white px-2 text-sm font-medium text-[#1E3833]`}
+        className={`${empilhado ? 'w-full' : 'min-w-0 flex-1'} h-11 md:h-9 truncate rounded-md border border-input bg-white px-2 text-sm font-medium text-[#1E3833]`}
       >
         {negocios.map((n) => (
           <option key={n.id} value={n.id}>
@@ -48,8 +48,8 @@ export function TrocaNegocio({ negocios, abertoId, className, empilhado = false 
           </option>
         ))}
       </select>
-      <button type="submit" className="shrink-0 py-1 text-xs font-medium text-brand hover:underline">
-        {empilhado ? 'Abrir este negócio' : 'Abrir'}
+      <button type="submit" className="shrink-0 min-h-11 px-2 text-sm font-medium text-brand hover:underline md:min-h-0 md:py-1 md:text-xs">
+        {empilhado ? 'Abrir este negócio' : 'Trocar'}
       </button>
     </form>
   )

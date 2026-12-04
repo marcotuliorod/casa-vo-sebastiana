@@ -33,9 +33,9 @@ export default async function EventoPage({ params }: PageProps) {
         <div className="flex items-start gap-3 mb-1">
           <CalendarRange className="h-6 w-6 text-brand flex-shrink-0 mt-0.5" />
           <div>
-            <h2 className="text-xl font-serif font-semibold text-brand-dark">
+            <h1 className="text-xl font-serif font-semibold text-brand-dark">
               {evento.titulo}
-            </h2>
+            </h1>
             {evento.descricao && (
               <TextoFormatado texto={evento.descricao} className="text-sm text-gray-500 mt-2 leading-relaxed" />
             )}

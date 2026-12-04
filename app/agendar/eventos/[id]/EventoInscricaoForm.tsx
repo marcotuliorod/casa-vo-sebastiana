@@ -130,7 +130,7 @@ export function EventoInscricaoForm({
             onClick={() => setTodasAsDatas(true)}
             className="w-full py-3 text-sm font-medium text-brand-dark underline underline-offset-2"
           >
-            Mostrar mais {ocorrencias.length - DATAS_VISIVEIS} datas
+            Mostrar mais {ocorrencias.length - DATAS_VISIVEIS} {ocorrencias.length - DATAS_VISIVEIS === 1 ? 'data' : 'datas'}
           </button>
         )}
         {erroDo('data') && (

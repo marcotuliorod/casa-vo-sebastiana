@@ -39,7 +39,7 @@ describe('templates de e-mail', () => {
   it('confirmado: assunto, horário e link do agendamento', () => {
     const e = emailAgendamentoConfirmado({ ...BASE, horaFim: '09:30' })
     expect(e.assunto).toBe('Agendamento confirmado — Casa de Vó Sebastiana')
-    expect(e.texto).toContain('Seu atendimento na Casa de Vó Sebastiana está confirmado.')
+    expect(e.texto).toContain('Seu agendamento na Casa de Vó Sebastiana está confirmado.')
     expect(e.texto).toContain('09:00 às 09:30')
     expect(e.texto).toContain('https://agenda.exemplo.com/agendamento/tok-1')
   })

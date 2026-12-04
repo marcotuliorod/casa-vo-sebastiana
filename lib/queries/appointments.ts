@@ -2,7 +2,7 @@
 
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz'
 import { addDays, endOfMonth, format, parseISO } from 'date-fns'
-import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, lte, ne, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, lt, lte, ne, or, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { agendamentos, clientes } from '@/lib/db/schema'
 import { mapAgendamentoComCliente } from '@/lib/db/mappers'
@@ -22,15 +22,20 @@ export async function getAgendamentoPorToken(token: string) {
 }
 
 // Listar agendamentos para o painel admin com filtros opcionais
+/** Períodos da lista de agendamentos; "proximos" (de hoje em diante) é o padrão da tela. */
+export type PeriodoAgendamentos = 'proximos' | 'anteriores' | 'hoje' | '7dias' | 'semana' | 'mes'
+
 export async function listarAgendamentos(filtros?: {
   data?: string
-  periodo?: 'hoje' | '7dias' | 'semana' | 'mes'
+  periodo?: PeriodoAgendamentos
   status?: AppointmentStatus
   busca?: string
   medium_id?: string
   tipo?: 'evento' | 'horario'
 }) {
   const condicoes = [doNegocio(agendamentos)]
+  // Os anteriores vêm do mais recente para o mais antigo; o resto, em ordem de data
+  const maisRecentesPrimeiro = filtros?.periodo === 'anteriores'
 
   if (filtros?.data) {
     condicoes.push(eq(agendamentos.dataAgendada, filtros.data))
@@ -40,6 +45,12 @@ export async function listarAgendamentos(filtros?: {
     const agora = new Date()
     const hoje = formatInTimeZone(agora, TZ, 'yyyy-MM-dd')
     switch (filtros.periodo) {
+      case 'proximos':
+        condicoes.push(gte(agendamentos.dataAgendada, hoje))
+        break
+      case 'anteriores':
+        condicoes.push(lt(agendamentos.dataAgendada, hoje))
+        break
       case 'hoje':
         condicoes.push(eq(agendamentos.dataAgendada, hoje))
         break
@@ -101,7 +112,9 @@ export async function listarAgendamentos(filtros?: {
   const linhas = await db.query.agendamentos.findMany({
     where: and(...condicoes),
     with: { cliente: true },
-    orderBy: [asc(agendamentos.dataAgendada), asc(agendamentos.horaInicio)],
+    orderBy: maisRecentesPrimeiro
+      ? [desc(agendamentos.dataAgendada), desc(agendamentos.horaInicio)]
+      : [asc(agendamentos.dataAgendada), asc(agendamentos.horaInicio)],
   })
 
   return linhas.map(mapAgendamentoComCliente)

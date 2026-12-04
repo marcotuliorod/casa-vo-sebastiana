@@ -6,7 +6,7 @@ import { entrarNaListaDeEspera, type EstadoListaEspera } from '@/lib/actions/lis
 import { EMAIL_LGPD } from '@/lib/termos/versao'
 
 const campo =
-  'w-full rounded-lg border border-[#C9D8D1] bg-white px-3.5 py-2.5 text-[15px] text-[#1E3833] placeholder:text-[#8AA39A] focus:border-[#2F5D55] focus:outline-none focus:ring-2 focus:ring-[#2F5D55]/20'
+  'w-full rounded-lg border border-[#C9D8D1] bg-white px-3.5 py-2.5 text-[15px] text-[#1E3833] placeholder:text-[#6B857D] focus:border-[#2F5D55] focus:outline-none focus:ring-2 focus:ring-[#2F5D55]/20'
 const rotulo = 'block text-sm font-medium text-[#1E3833] mb-1.5'
 
 /** Campos que voltam preenchidos quando o envio falha. */
@@ -71,7 +71,7 @@ export function FormListaEspera() {
         </div>
         <div>
           <label htmlFor="le-whatsapp" className={rotulo}>
-            WhatsApp <span className="font-normal text-[#8AA39A]">(opcional)</span>
+            WhatsApp <span className="font-normal text-[#4F6B64]">(opcional)</span>
           </label>
           <input
             id="le-whatsapp"
@@ -98,7 +98,7 @@ export function FormListaEspera() {
         </div>
         <div>
           <label htmlFor="le-cidade" className={rotulo}>
-            Cidade <span className="font-normal text-[#8AA39A]">(opcional)</span>
+            Cidade <span className="font-normal text-[#4F6B64]">(opcional)</span>
           </label>
           <input id="le-cidade" name="cidade" defaultValue={v.cidade} autoComplete="address-level2" className={campo} />
         </div>
@@ -123,7 +123,7 @@ export function FormListaEspera() {
       </fieldset>
 
       <label className="flex items-start gap-3 text-sm text-[#4A6660]">
-        <input type="checkbox" name="consentimento" value="sim" defaultChecked={v.consentimento === 'sim'} required className="mt-0.5 accent-[#2F5D55]" />
+        <input type="checkbox" name="consentimento" value="sim" defaultChecked={v.consentimento === 'sim'} required className="mt-0.5 h-5 w-5 shrink-0 accent-[#2F5D55]" />
         <span>
           Autorizo a Calmarca a guardar estes dados e entrar em contato comigo sobre o convite. Para pedir a exclusão,
           é só escrever para{' '}
@@ -137,10 +137,10 @@ export function FormListaEspera() {
           name="novidades"
           value="sim"
           defaultChecked={v.novidades === 'sim'}
-          className="mt-0.5 accent-[#2F5D55]"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-[#2F5D55]"
         />
         <span>
-          Quero receber novidades da Calmarca por e-mail <span className="text-[#8AA39A]">(opcional)</span>. Posso
+          Quero receber novidades da Calmarca por e-mail <span className="text-[#4F6B64]">(opcional)</span>. Posso
           deixar de receber quando quiser, pelo link no rodapé de cada mensagem.
         </span>
       </label>

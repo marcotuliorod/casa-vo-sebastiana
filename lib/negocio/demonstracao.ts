@@ -130,7 +130,7 @@ export async function criarDemonstracao(emailDono: string, agora: Date = new Dat
         emailContato: EMAIL_CALMARCA,
         responsavelDados: 'Calmarca (negócio de demonstração)',
         orientacoes: 'Chegue 5 minutos antes. Use roupas confortáveis.',
-        politicaCancelamento: 'Se não puder vir, cancele pelo link do e-mail até 12 horas antes.',
+        politicaCancelamento: 'Se não puder vir, remarque ou cancele pelo link do agendamento até 12 horas antes.',
       })
 
       await tx.insert(gradeHorarios).values(
