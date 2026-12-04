@@ -18,8 +18,11 @@ describe('conversões de data', () => {
   it('põe barras e dois-pontos enquanto a pessoa digita', () => {
     expect(mascaraData('0912')).toBe('09/12')
     expect(mascaraData('09122026999')).toBe('09/12/2026')
-    expect(mascaraHora('930')).toBe('93:0')
     expect(mascaraHora('0930')).toBe('09:30')
+    expect(mascaraHora('9:30')).toBe('09:30')
+    expect(mascaraHora('9:')).toBe('09')
+    expect(mascaraData('9/12/2026')).toBe('09/12/2026')
+    expect(mascaraData('09/1')).toBe('09/1')
   })
 })
 

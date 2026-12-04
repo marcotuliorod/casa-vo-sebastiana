@@ -341,18 +341,18 @@ function CardAgendamento({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
                 <Label htmlFor={`data-${ag.id}`} className="text-xs">Data</Label>
-                <CampoData id={`data-${ag.id}`} name="data_agendada" defaultValue={ag.data_agendada} required className="h-8" />
+                <CampoData id={`data-${ag.id}`} name="data_agendada" defaultValue={ag.data_agendada} required className="h-8 [&_input]:py-1 [&_input]:text-sm" />
                 {estadoEditar?.campo === 'data_agendada' && (
                   <p className="text-xs text-red-500">{estadoEditar.erro}</p>
                 )}
               </div>
               <div className="space-y-1">
                 <Label htmlFor={`hi-${ag.id}`} className="text-xs">Hora início</Label>
-                <CampoHora id={`hi-${ag.id}`} name="hora_inicio" defaultValue={ag.hora_inicio} required className="h-8" />
+                <CampoHora id={`hi-${ag.id}`} name="hora_inicio" defaultValue={ag.hora_inicio} required className="h-8 py-1 text-sm" />
               </div>
               <div className="space-y-1">
                 <Label htmlFor={`hf-${ag.id}`} className="text-xs">Hora fim</Label>
-                <CampoHora id={`hf-${ag.id}`} name="hora_fim" defaultValue={ag.hora_fim} required className="h-8" />
+                <CampoHora id={`hf-${ag.id}`} name="hora_fim" defaultValue={ag.hora_fim} required className="h-8 py-1 text-sm" />
                 {estadoEditar?.campo === 'hora_fim' && (
                   <p className="text-xs text-red-500">{estadoEditar.erro}</p>
                 )}

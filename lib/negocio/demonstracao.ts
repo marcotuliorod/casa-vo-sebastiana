@@ -19,8 +19,9 @@ import {
   membrosNegocio,
   negocios,
 } from '@/lib/db/schema'
-import { comNegocio, comoOperacaoGeral } from '@/lib/negocio/contexto'
+import { comoOperacaoGeral } from '@/lib/negocio/contexto'
 import { FUSO_HORARIO_BR } from '@/lib/utils/date'
+import { normalizarTelefone } from '@/lib/utils/phone'
 
 export const SLUG_DEMONSTRACAO = 'espaco-respiro'
 
@@ -97,6 +98,8 @@ export type ResultadoDemonstracao = { criado: true; id: string } | { criado: fal
 export async function criarDemonstracao(emailDono: string, agora: Date = new Date()): Promise<ResultadoDemonstracao> {
   const hoje = toZonedTime(agora, FUSO_HORARIO_BR)
 
+  // Uma transação só: se algo falhar no meio, não sobra um Espaço Respiro pela metade.
+  // Todas as gravações levam o negocio_id explícito.
   const id = await comoOperacaoGeral(() =>
     db.transaction(async (tx) => {
       const [novo] = await tx
@@ -116,18 +119,11 @@ export async function criarDemonstracao(emailDono: string, agora: Date = new Dat
         .onConflictDoNothing({ target: negocios.slug })
         .returning({ id: negocios.id })
       if (!novo) return null
-      await tx.insert(membrosNegocio).values({ negocioId: novo.id, email: emailDono })
-      return novo.id
-    })
-  )
-  if (!id) return { criado: false, motivo: 'ja_existe' }
-
-  await comNegocio(id, () =>
-    db.transaction(async (tx) => {
+      const id = novo.id
+      await tx.insert(membrosNegocio).values({ negocioId: id, email: emailDono })
       await tx.insert(configuracoesCasa).values({
         negocioId: id,
         endereco: 'Rua Exemplo, 100, sala 3 · Santo Agostinho, Belo Horizonte',
-        emailContato: 'contato@espacorespiro.exemplo',
         telefoneContato: '(31) 90000-0000',
         orientacoes: 'Chegue 5 minutos antes. Use roupas confortáveis.',
         politicaCancelamento: 'Se não puder vir, cancele pelo link do e-mail até 12 horas antes.',
@@ -151,8 +147,7 @@ export async function criarDemonstracao(emailDono: string, agora: Date = new Dat
           CLIENTES.map((nome, i) => ({
             negocioId: id,
             nome,
-            telefone: `(31) 90000-${String(i + 1).padStart(4, '0')}`,
-            consentimentoEm: agora,
+            telefone: normalizarTelefone(`(31) 90000-${String(i + 1).padStart(4, '0')}`),
           }))
         )
         .returning({ id: clientes.id })
@@ -197,8 +192,9 @@ export async function criarDemonstracao(emailDono: string, agora: Date = new Dat
           lembreteEnviado: true,
         }))
       )
+      return id
     })
   )
 
-  return { criado: true, id }
+  return id ? { criado: true, id } : { criado: false, motivo: 'ja_existe' }
 }

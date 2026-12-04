@@ -29,17 +29,31 @@ export function brParaIso(br: string): string {
   return `${m[3]}-${m[2]}-${m[1]}`
 }
 
-/** Põe as barras enquanto a pessoa digita: "0912" vira "09/12". */
+/**
+ * Completa com zero o grupo de um dígito que a pessoa fechou com o separador:
+ * "9/12" vira "0912" e "9:30" vira "0930". Sobram só os dígitos.
+ */
+function digitosComZero(texto: string, separador: string): string {
+  const grupos = texto.split(separador)
+  return grupos
+    .map((g, i) => {
+      const d = g.replace(/\D/g, '')
+      return i < grupos.length - 1 && d.length === 1 ? `0${d}` : d
+    })
+    .join('')
+}
+
+/** Põe as barras enquanto a pessoa digita: "0912" vira "09/12" e "9/12" vira "09/12". */
 export function mascaraData(texto: string): string {
-  const d = texto.replace(/\D/g, '').slice(0, 8)
+  const d = digitosComZero(texto, '/').slice(0, 8)
   if (d.length <= 2) return d
   if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`
   return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`
 }
 
-/** Põe os dois-pontos enquanto a pessoa digita: "930" vira "09:30" ao completar. */
+/** Põe os dois-pontos enquanto a pessoa digita: "0930" e "9:30" viram "09:30". */
 export function mascaraHora(texto: string): string {
-  const d = texto.replace(/\D/g, '').slice(0, 4)
+  const d = digitosComZero(texto, ':').slice(0, 4)
   if (d.length <= 2) return d
   return `${d.slice(0, 2)}:${d.slice(2)}`
 }
