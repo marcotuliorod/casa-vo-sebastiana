@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react'
-import { SimboloCalmarca } from '@/components/shared/SimboloCalmarca'
+import { MarcaCalmarca as Marca } from '@/components/shared/MarcaCalmarca'
 import { ICONES_CALMARCA, IMAGEM_COMPARTILHAR_CALMARCA } from '@/lib/negocio/calmarca'
 import { PLANOS, reais } from '@/lib/cobranca/planos'
 import { FormListaEspera } from './FormListaEspera'
@@ -46,19 +46,6 @@ export const metadata: Metadata = {
     description: DESCRICAO,
     images: [IMAGEM_COMPARTILHAR_CALMARCA.url],
   },
-}
-
-/** "Calma" em destaque e "rca" mais leve: ajuda a ler "calma + marca", não "cal-marca". */
-function Marca({ className = '' }: { className?: string }) {
-  return (
-    <span className={`inline-flex items-center gap-[0.3em] font-serif tracking-tight ${className}`}>
-      <SimboloCalmarca className="h-[1.15em] w-[1.15em]" />
-      <span>
-        <span className="font-semibold">calma</span>
-        <span className="font-normal opacity-60">rca</span>
-      </span>
-    </span>
-  )
 }
 
 const PUBLICO = [
@@ -333,9 +320,14 @@ export default function CalmarcaPage() {
             <Marca className="text-lg text-[#1E3833]" />
             <span>Agenda online para quem cuida</span>
           </div>
-          <a href="mailto:lgpd@agenda.mtrm.tech" className="hover:underline">
-            Privacidade: lgpd@agenda.mtrm.tech
-          </a>
+          <nav aria-label="Documentos da Calmarca" className="flex flex-wrap gap-x-4 gap-y-1">
+            <a href="/termos" className="hover:underline">
+              Termos de uso
+            </a>
+            <a href="/termos/privacidade" className="hover:underline">
+              Privacidade
+            </a>
+          </nav>
         </div>
       </footer>
     </div>

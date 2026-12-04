@@ -148,6 +148,13 @@
       "when": 1796393022365,
       "tag": "0020_fim_da_conta",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796401036071,
+      "tag": "0021_suspensao_e_termos",
+      "breakpoints": true
     }
   ]
 }

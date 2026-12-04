@@ -154,6 +154,11 @@ export const assinaturas = pgTable(
     proximoVencimento: date('proximo_vencimento'),
     /** Até quando está pago (vencimento da última cobrança paga + 1 mês) */
     pagoAte: date('pago_ate'),
+    /**
+     * Vencimento da cobrança que está atrasada (null = sem atraso). Com mais de 15 dias
+     * de atraso o negócio fica suspenso até o pagamento (lib/negocio/suspensao.ts).
+     */
+    atrasadaDesde: date('atrasada_desde'),
     /** Quando o fim da assinatura cancelada desligou o negócio (null = ainda não desligou) */
     encerradaEm: timestamp('encerrada_em', { withTimezone: true }),
     criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
@@ -171,6 +176,26 @@ export const eventosAsaas = pgTable('eventos_asaas', {
   evento: text('evento').notNull(),
   recebidoEm: timestamp('recebido_em', { withTimezone: true }).notNull().defaultNow(),
 })
+
+// Aceite dos termos de uso e da política de privacidade da Calmarca por quem
+// administra um negócio (lib/termos.ts): uma linha por e-mail e versão aceita, com a
+// data. Da plataforma, sem negócio: fica fora da barreira por negócio (RLS ligada
+// sem regra para o papel app_negocio, ver 0021_suspensao_e_termos.sql).
+export const aceitesTermos = pgTable(
+  'aceites_termos',
+  {
+    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    /** Sempre em minúsculas */
+    email: text('email').notNull(),
+    /** Versão dos textos aceitos (VERSAO_TERMOS em lib/termos.ts) */
+    versao: text('versao').notNull(),
+    aceitoEm: timestamp('aceito_em', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('aceites_termos_email_versao_unico').on(t.email, t.versao),
+    check('aceites_termos_email_minusculo', sql`${t.email} = lower(${t.email})`),
+  ]
+)
 
 // Lista de espera da Calmarca (página /calmarca): quem quer usar o sistema e
 // aguarda convite. Da plataforma, sem negócio: fica fora da barreira por negócio

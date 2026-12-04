@@ -8,7 +8,9 @@ import { hojeBr } from '@/lib/utils/date'
 export const dynamic = 'force-dynamic'
 
 export async function GET(_req: Request, { params }: { params: Promise<{ planilha: string }> }) {
-  if (!(await getUsuarioDoPainel())) return new Response('Não autorizado.', { status: 401 })
+  // Com o negócio suspenso, baixar continua liberado; antes do aceite dos termos, não
+  const usuario = await getUsuarioDoPainel()
+  if (!usuario || usuario.precisaAceitar) return new Response('Não autorizado.', { status: 401 })
 
   const { planilha } = await params
   if (!planilhaValida(planilha)) return new Response('Planilha não encontrada.', { status: 404 })

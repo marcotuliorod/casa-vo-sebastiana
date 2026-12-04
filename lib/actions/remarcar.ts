@@ -3,6 +3,7 @@
 // Remarcação pelo próprio cliente, pelo link do agendamento (sem login).
 // O agendamento continua o mesmo (mesmo link, mesma situação): muda só a data e o horário.
 
+import { agendaSuspensa, MENSAGEM_AGENDA_SUSPENSA } from '@/lib/negocio/suspensao-servidor'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { and, eq, inArray } from 'drizzle-orm'
@@ -32,6 +33,7 @@ export async function remarcarAgendamento(
   token: string,
   novo: { data: string; hora_inicio: string; hora_fim: string }
 ): Promise<{ erro?: string }> {
+  if (await agendaSuspensa()) return { erro: MENSAGEM_AGENDA_SUSPENSA }
   const validacao = schemaRemarcar.safeParse(novo)
   if (!validacao.success) return { erro: validacao.error.issues[0].message }
   const { data, hora_inicio, hora_fim } = validacao.data

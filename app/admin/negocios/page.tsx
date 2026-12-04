@@ -9,7 +9,7 @@ import { comoOperacaoGeral, negocioPadraoId } from '@/lib/negocio/contexto'
 import { todosOsNegocios } from '@/lib/negocio/membros'
 import { apagarEm, situacaoDoNegocio } from '@/lib/negocio/encerramento'
 import { formatInTimeZone } from 'date-fns-tz'
-import { FUSO_HORARIO_BR } from '@/lib/utils/date'
+import { formatarData, FUSO_HORARIO_BR } from '@/lib/utils/date'
 import { todasAsAssinaturas } from '@/lib/cobranca/assinatura'
 import { PLANOS, type Plano } from '@/lib/cobranca/planos'
 import { negocioDoPainel } from '@/lib/negocio/painel'
@@ -115,6 +115,13 @@ export default async function NegociosPage() {
                       </Badge>
                     ) : !ehPadrao ? (
                       <Badge variant="outline">Sem assinatura</Badge>
+                    ) : null}
+                    {n.cobranca.tipo === 'suspensa' ? (
+                      <Badge variant="destructive">
+                        Suspenso por atraso desde {formatarData(n.cobranca.suspensaDesde)}
+                      </Badge>
+                    ) : n.cobranca.tipo === 'atrasada' ? (
+                      <Badge variant="warning">Suspende em {formatarData(n.cobranca.suspendeEm)}</Badge>
                     ) : null}
                   </div>
                   <p className="text-sm">

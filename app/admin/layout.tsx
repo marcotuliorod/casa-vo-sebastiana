@@ -1,17 +1,18 @@
-import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getUsuarioDoPainel } from '@/lib/auth/admin'
-import { CABECALHO_CAMINHO_PAINEL } from '@/lib/negocio/rotas'
+import { caminhoDoPainel, conferirTela } from './_acesso'
 import { Logo } from '@/components/shared/Logo'
 import { AdminNav, AdminNavCelular } from './AdminNav'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { AvisoPrivacidade } from '@/components/admin/AvisoPrivacidade'
+import { AvisoCobranca } from '@/components/admin/AvisoCobranca'
 import { acessoDaSessao, negocioDoPainel } from '@/lib/negocio/painel'
 import { TrocaNegocio } from './TrocaNegocio'
 import { PrefixoNegocio } from '@/components/negocio/PrefixoNegocio'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import { COR_CALMARCA, estiloDaCor } from '@/lib/negocio/cores'
 import { SimboloCalmarca } from '@/components/shared/SimboloCalmarca'
+import { MarcaCalmarca } from '@/components/shared/MarcaCalmarca'
 import { ICONES_CALMARCA, NOME_CALMARCA } from '@/lib/negocio/calmarca'
 
 export const metadata = {
@@ -19,6 +20,20 @@ export const metadata = {
   // O painel é da Calmarca: mesmo ícone para todos os negócios
   icons: ICONES_CALMARCA,
   robots: { index: false, follow: false },
+}
+
+/** Moldura da tela de aceite dos termos: só a marca da Calmarca e o conteúdo, sem menu. */
+function TelaAceite({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen bg-[#F7F4EE] px-4 py-10" style={estiloDaCor(COR_CALMARCA)}>
+      <div className="mx-auto max-w-xl space-y-6">
+        <p className="text-center">
+          <MarcaCalmarca className="text-2xl text-[#1E3833]" />
+        </p>
+        <main>{children}</main>
+      </div>
+    </div>
+  )
 }
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -31,13 +46,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect('/auth/login')
   }
 
-  // Negócio desligado há menos de 30 dias: só a tela de exportação (as ações das
-  // outras telas já recusam, porque getAdminUser não deixa passar)
+  const caminho = await caminhoDoPainel()
+  conferirTela(user, caminho)
+  // Primeiro acesso (ou nova versão dos termos): a tela de aceite fica sem o menu
+  if (user.precisaAceitar && !user.soExportacao) return <TelaAceite>{children}</TelaAceite>
   const soExportacao = user.soExportacao
-  if (soExportacao) {
-    const caminho = (await headers()).get(CABECALHO_CAMINHO_PAINEL) ?? ''
-    if (caminho !== '/admin/exportar') redirect('/admin/exportar')
-  }
 
   const [infoCasa, acesso, abertoId, identidade] = await Promise.all([
     getInfoCasa(),
@@ -45,6 +58,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     negocioDoPainel(),
     getIdentidade(),
   ])
+  const cobranca = acesso.negocios.find((n) => n.id === abertoId)?.cobranca ?? { tipo: 'em-dia' as const }
+  const restrito = soExportacao ? 'exportacao' : user.suspenso ? 'suspenso' : null
 
   // Logo e textos do painel são os do negócio aberto nele (não os do endereço)
   return (
@@ -57,7 +72,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Logo size="sm" className="flex-col" />
             <TrocaNegocio negocios={acesso.negocios} abertoId={abertoId} className="mt-3" />
           </div>
-          <AdminNav plataforma={user.plataforma} soExportacao={soExportacao} />
+          <AdminNav plataforma={user.plataforma} restrito={restrito} />
           <p className="mt-auto border-t px-5 py-3 text-xs text-gray-400">
             <SimboloCalmarca className="mr-1 inline-block align-[-0.15em] text-sm" />
             <span className="font-serif font-semibold text-brand-dark">{NOME_CALMARCA}</span> · Agenda online para quem
@@ -74,10 +89,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </header>
 
           {/* Nav mobile */}
-          <AdminNavCelular plataforma={user.plataforma} soExportacao={soExportacao} />
+          <AdminNavCelular plataforma={user.plataforma} restrito={restrito} />
 
           <main className="flex-1 p-4 sm:p-6">
-            {soExportacao ? null : <AvisoPrivacidade info={infoCasa} />}
+            {soExportacao ? null : <AvisoCobranca cobranca={cobranca} naAssinatura={caminho === '/admin/assinatura'} />}
+            {restrito ? null : <AvisoPrivacidade info={infoCasa} />}
             {children}
           </main>
         </div>

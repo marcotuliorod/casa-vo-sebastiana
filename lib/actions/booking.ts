@@ -2,6 +2,7 @@
 
 // Server Actions para o fluxo de agendamento público
 
+import { agendaSuspensa, MENSAGEM_AGENDA_SUSPENSA } from '@/lib/negocio/suspensao-servidor'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { and, count, eq, gte, lt, ne, sql } from 'drizzle-orm'
@@ -90,6 +91,7 @@ export async function criarAgendamento(
   formData: FormData
 ): Promise<EstadoFormAgendamento> {
   if (campoIscaPreenchido(formData)) return { erro: MENSAGEM_ISCA }
+  if (await agendaSuspensa()) return { erro: MENSAGEM_AGENDA_SUSPENSA }
   const dados = Object.fromEntries(formData.entries())
 
   const resultado = schemaCriarAgendamento.safeParse(dados)
@@ -288,6 +290,7 @@ export async function inscreverEmEvento(
   formData: FormData
 ): Promise<EstadoFormAgendamento> {
   if (campoIscaPreenchido(formData)) return { erro: MENSAGEM_ISCA }
+  if (await agendaSuspensa()) return { erro: MENSAGEM_AGENDA_SUSPENSA }
   const dados = Object.fromEntries(formData.entries())
   const resultado = schemaInscreverEvento.safeParse(dados)
 

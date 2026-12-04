@@ -16,6 +16,11 @@ vi.mock('@/lib/queries/casa', async (importOriginal) => {
 })
 vi.mock('@/lib/email/envio', () => ({ enviarEmailComFila: vi.fn(async () => {}) }))
 vi.mock('@/lib/negocio/avisos', () => ({ emailsDeAviso: vi.fn(async () => ['casa@exemplo.com']) }))
+// Agenda no ar (sem suspensão por atraso), salvo nos testes que dizem o contrário
+vi.mock('@/lib/negocio/suspensao-servidor', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/negocio/suspensao-servidor')>()),
+  agendaSuspensa: vi.fn(async () => false),
+}))
 vi.mock('@/lib/negocio/atual', () => ({
   urlDoNegocio: vi.fn(async () => 'https://agenda.exemplo'),
   caminhoDoNegocio: vi.fn(async (c: string) => c),
@@ -27,6 +32,7 @@ import { getSlotsDisponiveis } from '@/lib/queries/availability'
 import { enviarEmailComFila } from '@/lib/email/envio'
 import { remarcarAgendamento } from '@/lib/actions/remarcar'
 import { MENSAGEM_LIMITE, zerarLimites } from '@/lib/rate-limit'
+import { agendaSuspensa, MENSAGEM_AGENDA_SUSPENSA } from '@/lib/negocio/suspensao-servidor'
 
 type MockDb = {
   update: ReturnType<typeof vi.fn>
@@ -81,6 +87,12 @@ afterEach(() => {
 })
 
 describe('remarcarAgendamento', () => {
+  it('com a agenda suspensa por atraso na mensalidade, não remarca', async () => {
+    vi.mocked(agendaSuspensa).mockResolvedValueOnce(true)
+    expect(await remarcarAgendamento('tok-abc', NOVO)).toEqual({ erro: MENSAGEM_AGENDA_SUSPENSA })
+    expect(mockDb.update).not.toHaveBeenCalled()
+  })
+
   it('muda data e horário, refaz o lembrete, avisa cliente e negócio e volta à página do agendamento', async () => {
     await remarcarAgendamento('tok-abc', NOVO)
 
