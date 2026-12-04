@@ -46,6 +46,12 @@ export interface Identidade {
   logoVertical: string | null
   /** Cor principal das páginas e dos e-mails ("#2D69AA"); null = a da Calmarca. */
   corPrincipal: string | null
+  /** Ícone da aba e do celular; null = o da Calmarca. */
+  icone: string | null
+  /** Imagem de compartilhamento enviada ou cadastrada; null = a gerada com logo e nome. */
+  imagemCompartilhar: string | null
+  /** Descrição da imagem de compartilhamento; null = o nome. */
+  imagemCompartilharAlt: string | null
   termos: Termos
 }
 
@@ -59,9 +65,13 @@ export const IDENTIDADE_CASA: Identidade = {
   tituloSite: 'Casa de Vó Sebastiana — Agendamento Espiritual',
   servicoSensivel: 'atendimento espiritual na Umbanda',
   despedida: 'Que a energia do Orixá abençoe você!',
-  logoHorizontal: '/logo-horizontal.png',
-  logoVertical: '/logo-vertical.png',
+  logoHorizontal: '/negocios/casa-vo-sebastiana/logo-horizontal.png',
+  logoVertical: '/negocios/casa-vo-sebastiana/logo-vertical.png',
   corPrincipal: '#2D69AA',
+  icone: '/negocios/casa-vo-sebastiana/icone-180.png',
+  imagemCompartilhar: '/negocios/casa-vo-sebastiana/compartilhar.jpg',
+  imagemCompartilharAlt:
+    'Casa de Vó Sebastiana: ilustração de uma senhora segurando uma vela acesa, com o nome da Casa.',
   termos: TERMOS_CASA,
 }
 
@@ -85,6 +95,9 @@ export function identidadeSimples(nome: string): Identidade {
     logoHorizontal: null,
     logoVertical: null,
     corPrincipal: null,
+    icone: null,
+    imagemCompartilhar: null,
+    imagemCompartilharAlt: null,
     termos: TERMOS_PADRAO,
   }
 }

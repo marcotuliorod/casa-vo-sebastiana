@@ -4,7 +4,7 @@ import './globals.css'
 import { PrefixoNegocio } from '@/components/negocio/PrefixoNegocio'
 import { negocioParaOLayout } from '@/lib/negocio/identidade-servidor'
 import { IDENTIDADE_NEUTRA, referencias, tituloDoSite } from '@/lib/negocio/identidade'
-import { NEGOCIO_CASA_ID } from '@/lib/negocio/contexto'
+import { iconesDoNegocio } from '@/lib/negocio/calmarca'
 import { estiloDaCor } from '@/lib/negocio/cores'
 
 // Fontes servidas pelo próprio app (next/font baixa no build) — sem requisição
@@ -12,22 +12,16 @@ import { estiloDaCor } from '@/lib/negocio/cores'
 const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-inter', display: 'swap' })
 const playfair = Playfair_Display({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-playfair', display: 'swap' })
 
-// Título, descrição e nome no compartilhamento vêm do negócio aberto (lib/negocio/identidade).
-// Ícones vêm de app/icon.png e app/apple-icon.png (convenção do Next). A imagem de
-// compartilhamento (WhatsApp, redes) é a ilustração da Casa para a Casa e, para os
-// demais negócios, uma imagem gerada com o logo e o nome (app/api/compartilhar).
+// Título, descrição, ícone e imagem de compartilhamento (WhatsApp, redes) vêm do negócio
+// aberto (lib/negocio/identidade). Sem ícone próprio, vale o da Calmarca; sem imagem de
+// compartilhamento própria, uma gerada com o logo e o nome (app/api/compartilhar).
 export async function generateMetadata(): Promise<Metadata> {
   const { identidade, negocioId } = await negocioParaOLayout()
   const imagem =
     negocioId === null
       ? undefined
-      : negocioId === NEGOCIO_CASA_ID
-        ? {
-            url: '/compartilhar-casa.jpg',
-            width: 1200,
-            height: 630,
-            alt: 'Casa de Vó Sebastiana: ilustração de uma senhora segurando uma vela acesa, com o nome da Casa.',
-          }
+      : identidade.imagemCompartilhar
+        ? { url: identidade.imagemCompartilhar, alt: identidade.imagemCompartilharAlt ?? identidade.nome }
         : {
             // A versão do logo no endereço faz as redes buscarem a imagem nova depois de uma troca
             url: `/api/compartilhar/${negocioId}${identidade.logoHorizontal?.match(/\?v=\d+/)?.[0] ?? ''}`,
@@ -56,6 +50,7 @@ export async function generateMetadata(): Promise<Metadata> {
       images: imagem ? [imagem] : undefined,
     },
     twitter: { card: 'summary_large_image' },
+    icons: iconesDoNegocio(identidade.icone),
   }
 }
 

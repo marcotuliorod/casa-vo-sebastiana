@@ -11,9 +11,12 @@ import { PrefixoNegocio } from '@/components/negocio/PrefixoNegocio'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import { maiuscula } from '@/lib/negocio/identidade'
 import { COR_CALMARCA, estiloDaCor } from '@/lib/negocio/cores'
+import { ICONES_CALMARCA } from '@/lib/negocio/calmarca'
 
 export const metadata = {
   title: { template: '%s · Painel', default: 'Painel' },
+  // O painel é da Calmarca: mesmo ícone para todos os negócios
+  icons: ICONES_CALMARCA,
   robots: { index: false, follow: false },
 }
 

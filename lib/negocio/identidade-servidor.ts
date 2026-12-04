@@ -9,6 +9,16 @@ import { normalizarCor } from './cores'
 import { idDoNegocioPorSlug, negocioAtual, slugDaRequisicao } from './atual'
 import { IDENTIDADE_CASA, IDENTIDADE_NEUTRA, TERMOS_PADRAO, type Genero, type Identidade } from './identidade'
 
+/**
+ * Sem ícone próprio, o ícone sai do logo enviado pelo painel (/api/icone/<id>), com a
+ * mesma versão do logo no endereço para o navegador buscar o novo depois de uma troca.
+ * WebP não serve: o gerador de imagens não sabe desenhá-lo.
+ */
+function iconeDoLogo(negocioId: string, tipo: string | null, logo: string | null): string | null {
+  if (tipo !== 'image/png' && tipo !== 'image/jpeg') return null
+  return `/api/icone/${negocioId}${logo?.match(/\?v=\d+/)?.[0] ?? ''}`
+}
+
 /** Identidade do negócio pelo id. Se o banco falhar, segue com o mínimo (o site não cai). */
 export const identidadeDoNegocio = cache(async (negocioId: string): Promise<Identidade> => {
   try {
@@ -26,6 +36,10 @@ export const identidadeDoNegocio = cache(async (negocioId: string): Promise<Iden
           logoHorizontal: negocios.logoHorizontal,
           logoVertical: negocios.logoVertical,
           corPrincipal: negocios.corPrincipal,
+          icone: negocios.icone,
+          logoTipo: negocios.logoTipo,
+          imagemCompartilhar: negocios.imagemCompartilhar,
+          imagemCompartilharAlt: negocios.imagemCompartilharAlt,
           termoProfissional: negocios.termoProfissional,
           termoProfissionais: negocios.termoProfissionais,
           termoCliente: negocios.termoCliente,
@@ -48,6 +62,9 @@ export const identidadeDoNegocio = cache(async (negocioId: string): Promise<Iden
         logoHorizontal: linha.logoHorizontal,
         logoVertical: linha.logoVertical,
         corPrincipal: normalizarCor(linha.corPrincipal),
+        icone: linha.icone ?? iconeDoLogo(negocioId, linha.logoTipo, linha.logoVertical),
+        imagemCompartilhar: linha.imagemCompartilhar,
+        imagemCompartilharAlt: linha.imagemCompartilharAlt,
         termos: {
           profissional: linha.termoProfissional?.trim() || TERMOS_PADRAO.profissional,
           profissionais: linha.termoProfissionais?.trim() || TERMOS_PADRAO.profissionais,

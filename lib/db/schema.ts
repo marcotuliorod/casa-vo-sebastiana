@@ -100,6 +100,18 @@ export const negocios = pgTable(
     logoTipo: text("logo_tipo"),
     /** Cor principal das páginas e dos e-mails ("#2D69AA"); vazio = a da Calmarca (lib/negocio/cores.ts). */
     corPrincipal: text("cor_principal"),
+    /** Ícone da aba e do celular (caminho no site); vazio = sai do logo, ou o da Calmarca. */
+    icone: text("icone"),
+    /** Ícone enviado pelo painel (base64), servido em /api/icone/<id>; o caminho acima aponta para ele. */
+    iconeImagem: text("icone_imagem"),
+    iconeTipo: text("icone_tipo"),
+    /** Imagem de compartilhamento (WhatsApp, redes); vazio = gerada com logo e nome em /api/compartilhar/<id>. */
+    imagemCompartilhar: text("imagem_compartilhar"),
+    /** Descrição da imagem de compartilhamento para leitores de tela; vazio = o nome do negócio. */
+    imagemCompartilharAlt: text("imagem_compartilhar_alt"),
+    /** Imagem de compartilhamento enviada pelo painel (base64), servida em /api/compartilhar/<id>. */
+    compartilharImagem: text("compartilhar_imagem"),
+    compartilharTipo: text("compartilhar_tipo"),
     // Como o negócio chama quem atende e quem é atendido; vazio = profissional/cliente
     termoProfissional: text("termo_profissional"),
     termoProfissionais: text("termo_profissionais"),

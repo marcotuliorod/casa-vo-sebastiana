@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react'
+import { ICONES_CALMARCA } from '@/lib/negocio/calmarca'
 import { PLANOS, reais } from '@/lib/cobranca/planos'
 import { FormListaEspera } from './FormListaEspera'
 
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
   title: { absolute: TITULO },
   description: DESCRICAO,
   applicationName: 'Calmarca',
+  icons: ICONES_CALMARCA,
   alternates: { canonical: '/calmarca' },
   openGraph: {
     title: TITULO,
