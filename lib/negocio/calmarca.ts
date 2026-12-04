@@ -30,7 +30,8 @@ export const LOGO_VERTICAL_CALMARCA = '/icones/calmarca-vertical.svg'
 
 /** Imagem de compartilhamento da Calmarca (WhatsApp, redes sociais). */
 export const IMAGEM_COMPARTILHAR_CALMARCA = {
-  url: '/icones/calmarca-compartilhar.png',
+  // A versão no endereço faz WhatsApp e redes buscarem a imagem de novo depois de uma troca
+  url: '/icones/calmarca-compartilhar.png?v=2',
   width: 1200,
   height: 630,
   alt: 'Calmarca · Agenda online para quem cuida',

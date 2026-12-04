@@ -31,7 +31,7 @@ import { FormListaEspera } from './FormListaEspera'
 
 const TITULO = 'Calmarca · Agenda online para quem cuida'
 const DESCRICAO =
-  'Agenda online para terapeutas e espaços de bem-estar. Seus clientes marcam sozinhos, num link com o seu nome, e recebem confirmação e lembrete por e-mail.'
+  'Agenda online para terapeutas e espaços de bem-estar. Seus clientes pedem o horário num link com o seu nome, você confirma, e eles recebem a confirmação e o lembrete por e-mail.'
 
 const METADADOS: Metadata = {
   title: { absolute: TITULO },
@@ -85,7 +85,7 @@ const PASSOS = [
     texto: 'Mande pelo WhatsApp, coloque na bio do Instagram ou no cartão. A página tem o seu nome e o seu logo.',
   },
   {
-    titulo: 'Receba os agendamentos',
+    titulo: 'Receba os pedidos e confirme',
     texto: 'O cliente escolhe o horário e faz o pedido. Você confirma com um toque, e ele recebe a confirmação por e-mail e um lembrete na véspera.',
   },
 ]
@@ -185,8 +185,8 @@ export default function CalmarcaPage() {
               Agenda online para quem cuida
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#4A6660]">
-              Seus clientes marcam a sessão sozinhos, num link com o seu nome. Você recebe o aviso, eles recebem a
-              confirmação e o lembrete. Sem trocar dez mensagens para achar um horário.
+              Seus clientes escolhem o horário e fazem o pedido num link com o seu nome. Você confirma com um toque, e
+              eles recebem a confirmação e o lembrete por e-mail. Sem trocar dez mensagens para achar um horário.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
@@ -468,11 +468,11 @@ function ExemploAgenda() {
           ))}
         </div>
 
-        <div className="mt-6 rounded-xl bg-[#2F5D55] py-3 text-center font-semibold text-white">Confirmar terça, 10:00</div>
+        <div className="mt-6 rounded-xl bg-[#2F5D55] py-3 text-center font-semibold text-white">Pedir terça, 10:00</div>
       </div>
       <figcaption className="mt-6 flex items-center justify-center gap-2 text-sm text-[#4A6660]">
         <MailCheck className="h-4 w-4 text-[#2F5D55]" aria-hidden />
-        Confirmação e lembrete chegam por e-mail
+        Você confirma, e o cliente recebe tudo por e-mail
       </figcaption>
     </figure>
   )
