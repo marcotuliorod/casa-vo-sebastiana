@@ -14,7 +14,7 @@ const HOJE = new Date('2026-12-04T22:00:00Z')
 const diasAtras = (n: number) => new Date(HOJE.getTime() - n * DIA)
 
 function dados(parcial: Partial<DadosMetricas> = {}): DadosMetricas {
-  return { negocios: [], agendamentos: [], assinaturas: [], listaEspera: [], ...parcial }
+  return { negocios: [], agendamentos: [], assinaturas: [], listaEspera: [], negociosComHorario: [], ...parcial }
 }
 
 describe('datas', () => {
@@ -124,5 +124,46 @@ describe('calcularMetricas', () => {
     expect(porId.atraso.valor).toBe(50)
     expect(porId.atraso.situacao).toBe('alerta')
     expect(porId['plano-espaco']).toBeUndefined()
+  })
+})
+
+describe('ativação, retenção e planos', () => {
+  it('monta o funil de ativação e a mistura de planos', () => {
+    const r = calcularMetricas(
+      dados({
+        negocios: [
+          { id: 'a', nome: 'A', criadoEm: diasAtras(20), ativo: true },
+          { id: 'b', nome: 'B', criadoEm: diasAtras(20), ativo: true },
+        ],
+        negociosComHorario: ['a', 'b'],
+        agendamentos: [{ negocioId: 'a', criadoEm: diasAtras(19) }],
+        assinaturas: [{ negocioId: 'a', plano: 'fundador', valorCentavos: 2990, situacao: 'ativa' }],
+      }),
+      HOJE,
+    )
+    expect(r.funilAtivacao.map((p) => p.total)).toEqual([2, 2, 1, 0])
+    expect(r.planos.find((p) => p.plano === 'fundador')).toEqual({ plano: 'fundador', total: 1, receitaCentavos: 2990 })
+  })
+
+  it('retenção por semana de entrada, com semanas futuras vazias', () => {
+    // Os dois entraram na segunda, 16/11 (18 dias antes de HOJE); hoje é a 3ª semana deles
+    const entrada = new Date('2026-11-16T15:00:00Z')
+    const r = calcularMetricas(
+      dados({
+        negocios: [
+          { id: 'a', nome: 'A', criadoEm: entrada, ativo: true },
+          { id: 'b', nome: 'B', criadoEm: entrada, ativo: true },
+        ],
+        agendamentos: [
+          { negocioId: 'a', criadoEm: new Date(entrada.getTime() + 2 * DIA) },
+          { negocioId: 'b', criadoEm: new Date(entrada.getTime() + 3 * DIA) },
+          { negocioId: 'a', criadoEm: new Date(entrada.getTime() + 9 * DIA) },
+        ],
+      }),
+      HOJE,
+    )
+    const coorte = r.coortes.find((c) => c.semana === '2026-11-16')
+    expect(coorte?.negocios).toBe(2)
+    expect(coorte?.semanas.slice(0, 3)).toEqual([100, 50, null])
   })
 })
