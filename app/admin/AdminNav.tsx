@@ -39,7 +39,7 @@ const navItems: ItemNav[] = [
 ]
 
 const itemNegocios: ItemNav = { href: '/admin/negocios', label: 'Negócios', icone: Building2, exact: false }
-const itemIndicadores: ItemNav = { href: '/admin/indicadores', label: 'Indicadores', icone: BarChart3, exact: false }
+const itemIndicadores: ItemNav = { href: '/admin/indicadores', label: 'Painel de produto', curto: 'Produto', icone: BarChart3, exact: false }
 
 const itemExportar = navItems.find((item) => item.href === '/admin/exportar')!
 const itemAssinatura = navItems.find((item) => item.href === '/admin/assinatura')!

@@ -17,6 +17,8 @@ export type DadosMetricas = {
   agendamentos: AgendamentoMetrica[]
   assinaturas: AssinaturaMetrica[]
   listaEspera: { criadoEm: Date }[]
+  /** Negócios que já cadastraram algum horário de atendimento */
+  negociosComHorario: string[]
 }
 
 export type Fase = { id: 0 | 1 | 2; nome: string; periodo: string }
@@ -106,6 +108,53 @@ export type Resumo = {
   listaEsperaTotal: number
   listaEspera7d: number
   indicadores: Indicador[]
+  /** Passos da ativação das terapeutas, do cadastro ao uso frequente */
+  funilAtivacao: { passo: string; total: number }[]
+  /** Retenção por semana de entrada: % dos negócios com agendamento em cada semana depois do cadastro */
+  coortes: Coorte[]
+  /** Assinaturas em dia por plano */
+  planos: { plano: string; total: number; receitaCentavos: number }[]
+}
+
+export type Coorte = {
+  /** Segunda-feira da semana de entrada (aaaa-mm-dd) */
+  semana: string
+  negocios: number
+  /** Semana 1, 2, ...: % com agendamento; null = semana ainda não terminou */
+  semanas: (number | null)[]
+}
+
+export const SEMANAS_DE_RETENCAO = 8
+
+/** Tabela de retenção: cada linha é uma semana de entrada, cada coluna uma semana depois do cadastro. */
+export function calcularCoortes(
+  negocios: NegocioMetrica[],
+  porNegocio: Map<string, number[]>,
+  hoje: Date,
+  quantasCoortes: number,
+): Coorte[] {
+  const agora = hoje.getTime()
+  const semanaAtual = inicioDaSemana(hoje).getTime()
+  const coortes: Coorte[] = []
+  for (let i = quantasCoortes - 1; i >= 0; i--) {
+    const inicio = semanaAtual - i * 7 * DIA
+    const membros = negocios.filter((n) => inicioDaSemana(n.criadoEm).getTime() === inicio)
+    if (membros.length === 0) continue
+    const semanas = Array.from({ length: SEMANAS_DE_RETENCAO }, (_, k) => {
+      // Semana k+1 de cada negócio: dias 7k a 7(k+1) depois do próprio cadastro
+      const elegiveis = membros.filter((n) => agora - n.criadoEm.getTime() >= (k + 1) * 7 * DIA)
+      if (elegiveis.length < membros.length) return null
+      const ativos = membros.filter((n) =>
+        (porNegocio.get(n.id) ?? []).some((t) => {
+          const desde = t - n.criadoEm.getTime()
+          return desde >= k * 7 * DIA && desde < (k + 1) * 7 * DIA
+        }),
+      )
+      return Math.round((ativos.length / membros.length) * 100)
+    })
+    coortes.push({ semana: diaBrasilia(new Date(inicio)), negocios: membros.length, semanas })
+  }
+  return coortes
 }
 
 export function calcularMetricas(dados: DadosMetricas, hoje: Date, quantasSemanas = 8): Resumo {
@@ -142,6 +191,7 @@ export function calcularMetricas(dados: DadosMetricas, hoje: Date, quantasSemana
     return { inicio: diaBrasilia(new Date(inicio)), total }
   })
 
+  const comHorario = new Set(dados.negociosComHorario)
   const ativos = negocios.filter((n) => n.ativo)
   const emUso = negocios.filter((n) => (porNegocio.get(n.id)?.length ?? 0) > 0)
   const com3 = negocios.filter((n) => (porNegocio.get(n.id)?.length ?? 0) >= 3)
@@ -354,5 +404,16 @@ export function calcularMetricas(dados: DadosMetricas, hoje: Date, quantasSemana
     listaEsperaTotal: dados.listaEspera.length,
     listaEspera7d: dados.listaEspera.filter((l) => l.criadoEm.getTime() > seteDias).length,
     indicadores: definicoes.map((d) => ({ ...d, situacao: situacaoDoIndicador(d, hoje) })),
+    funilAtivacao: [
+      { passo: 'Cadastrados', total: negocios.length },
+      { passo: 'Preencheram os horários', total: negocios.filter((n) => comHorario.has(n.id)).length },
+      { passo: 'Receberam o 1º agendamento', total: emUso.length },
+      { passo: 'Receberam 3 ou mais', total: com3.length },
+    ],
+    coortes: calcularCoortes(negocios, porNegocio, hoje, quantasSemanas),
+    planos: ['fundador', 'solo', 'espaco'].map((plano) => {
+      const doPlano = pagas.filter((a) => a.plano === plano)
+      return { plano, total: doPlano.length, receitaCentavos: doPlano.reduce((soma, a) => soma + a.valorCentavos, 0) }
+    }),
   }
 }
