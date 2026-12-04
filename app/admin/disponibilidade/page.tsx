@@ -40,7 +40,7 @@ export default async function DisponibilidadePage({ searchParams }: Props) {
         <h1 className="text-2xl font-serif font-bold text-gray-900">Disponibilidade</h1>
         <p className="text-sm text-gray-600">
           A agenda está separada por {termos.profissional}. Cadastre {termos.profissionais} em{' '}
-          <Link href="/admin/mediuns" className="text-brand underline">{maiuscula(termos.profissionais)}</Link> para montar
+          <Link href="/admin/profissionais" className="text-brand underline">{maiuscula(termos.profissionais)}</Link> para montar
           a grade de cada um.
         </p>
       </div>

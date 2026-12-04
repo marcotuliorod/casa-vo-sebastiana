@@ -63,7 +63,7 @@ export async function assumirAgendamento(
     return { erro: mensagemErro(erro) }
   }
 
-  revalidatePath(`/mediuns/${mediumToken}`)
+  revalidatePath(`/portal/${mediumToken}`)
   revalidatePath('/admin/agendamentos') // GAP-05: sincroniza admin quando médium assume
   revalidatePath('/admin')
   return {}
@@ -95,7 +95,7 @@ export async function liberarAgendamento(
     return { erro: mensagemErro(erro) }
   }
 
-  revalidatePath(`/mediuns/${mediumToken}`)
+  revalidatePath(`/portal/${mediumToken}`)
   revalidatePath('/admin/agendamentos') // GAP-05: sincroniza admin quando médium libera
   revalidatePath('/admin')
   return {}

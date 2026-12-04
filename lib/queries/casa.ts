@@ -1,4 +1,4 @@
-// Informações da Casa (endereço, contato, orientações), editadas em /admin/casa.
+// Informações da Casa (endereço, contato, orientações), editadas em /admin/negocio.
 // Campos vazios ficam null; quem exibe esconde o bloco correspondente.
 
 import { cache } from 'react'

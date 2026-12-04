@@ -20,7 +20,7 @@ describe('endereço do negócio', () => {
   })
 
   it('os endereços de hoje (sem negócio) continuam como estão', () => {
-    for (const caminho of ['/', '/agendar', '/agendar/2026-12-10', '/agendamento/abc', '/historico', '/privacidade', '/mediuns/x']) {
+    for (const caminho of ['/', '/agendar', '/agendar/2026-12-10', '/agendamento/abc', '/historico', '/privacidade', '/portal/x']) {
       expect(separarNegocio(caminho)).toBeNull()
     }
   })

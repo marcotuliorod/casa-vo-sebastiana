@@ -42,7 +42,7 @@ function identidadeDe(casa: InfoCasa | undefined): Identidade {
   return casa?.identidade ?? IDENTIDADE_NEUTRA
 }
 
-/** Endereço, mapa e orientações da Casa (tela /admin/casa); o que estiver vazio fica de fora. */
+/** Endereço, mapa e orientações da Casa (tela /admin/negocio); o que estiver vazio fica de fora. */
 function blocoCasa(
   casa: InfoCasa | undefined,
   { orientacoes = true, politica = false }: { orientacoes?: boolean; politica?: boolean } = {}
@@ -387,7 +387,7 @@ export function emailCancelamentoAdmin(info: InfoAvisoAdmin): EmailMontado {
   })
 }
 
-/** Teste do e-mail de contato (botão em /admin/casa): confirma que o endereço recebe mensagens. */
+/** Teste do e-mail de contato (botão em /admin/negocio): confirma que o endereço recebe mensagens. */
 export function emailTesteContato(info: { enviadoPor: string | null | undefined; casa?: InfoCasa }): EmailMontado {
   const r = referencias(identidadeDe(info.casa))
   return montarEmail({

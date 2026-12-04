@@ -30,7 +30,7 @@ export function AvisoPrivacidade({ info }: { info: InfoCasa }) {
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <p>
         A página de Privacidade está incompleta: falta preencher {faltam}.{' '}
-        <Link href={`/admin/casa#${pendencias[0].campo}`} className="font-medium underline underline-offset-2">
+        <Link href={`/admin/negocio#${pendencias[0].campo}`} className="font-medium underline underline-offset-2">
           Preencher em Informações do negócio
         </Link>
       </p>

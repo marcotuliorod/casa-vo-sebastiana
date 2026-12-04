@@ -333,7 +333,7 @@ export async function criarMedium(
     return { erro: mensagemErro(erro) }
   }
 
-  revalidatePath('/admin/mediuns')
+  revalidatePath('/admin/profissionais')
   return {}
 }
 
@@ -347,7 +347,7 @@ export async function toggleMediumAtivo(id: string, ativo: boolean): Promise<{ e
     return { erro: mensagemErro(erro) }
   }
 
-  revalidatePath('/admin/mediuns')
+  revalidatePath('/admin/profissionais')
   return {}
 }
 
@@ -747,7 +747,7 @@ export async function editarCliente(
     return { erro: mensagemErro(erro) }
   }
 
-  revalidatePath('/admin/consulentes')
+  revalidatePath('/admin/clientes')
   return { ok: true }
 }
 
@@ -774,7 +774,7 @@ export async function excluirCliente(id: string): Promise<{ erro?: string }> {
     return { erro: mensagemErro(erro) }
   }
 
-  revalidatePath('/admin/consulentes')
+  revalidatePath('/admin/clientes')
   revalidatePath('/admin/agendamentos')
   return {}
 }
@@ -811,7 +811,7 @@ export async function editarMedium(
     return { erro: mensagemErro(erro) }
   }
 
-  revalidatePath('/admin/mediuns')
+  revalidatePath('/admin/profissionais')
   return { ok: true }
 }
 
@@ -827,7 +827,7 @@ export async function excluirMedium(id: string): Promise<{ erro?: string }> {
     return { erro: mensagemErro(erro) }
   }
 
-  revalidatePath('/admin/mediuns')
+  revalidatePath('/admin/profissionais')
   revalidatePath('/admin/agendamentos')
   return {}
 }

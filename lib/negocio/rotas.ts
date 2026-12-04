@@ -2,7 +2,7 @@
 //
 // O proxy.ts reconhece o slug no começo do caminho, tira-o do caminho (as páginas
 // continuam em /agendar, /agendamento/..., etc.) e passa o slug adiante no
-// cabeçalho CABECALHO_NEGOCIO. Sem slug, vale o negócio padrão do servidor (a Casa),
+// cabeçalho CABECALHO_NEGOCIO. Sem slug, vale o negócio padrão do servidor (NEGOCIO_PADRAO_ID),
 // então os endereços de hoje continuam funcionando.
 //
 // Este arquivo não pode importar nada do banco: o proxy roda antes de tudo.
@@ -13,12 +13,14 @@ export const CABECALHO_PAINEL = 'x-negocio-painel'
 export const CABECALHO_NEGOCIO = 'x-negocio-slug'
 
 /** Páginas públicas que existem dentro do endereço de cada negócio. */
-export const ROTAS_PUBLICAS = ['agendar', 'agendamento', 'historico', 'mediuns', 'privacidade'] as const
+export const ROTAS_PUBLICAS = ['agendar', 'agendamento', 'historico', 'portal', 'privacidade'] as const
 
 /** Primeiros trechos de caminho que nunca são slug de negócio. */
 export const SLUGS_RESERVADOS: ReadonlySet<string> = new Set([
   ...ROTAS_PUBLICAS,
   'admin',
+  // Endereço antigo do portal de quem atende (redireciona para /portal: next.config.mjs)
+  'mediuns',
   'auth',
   'api',
   'painel',

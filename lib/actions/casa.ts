@@ -1,6 +1,6 @@
 'use server'
 
-// Salva as informações da Casa (tela /admin/casa) e testa o e-mail de contato.
+// Salva as informações da Casa (tela /admin/negocio) e testa o e-mail de contato.
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'

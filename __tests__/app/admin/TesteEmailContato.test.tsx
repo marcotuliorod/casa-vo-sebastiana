@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 
 vi.mock('@/lib/actions/casa', () => ({ enviarEmailTesteContato: vi.fn() }))
 
-import { TesteEmailContato } from '@/app/admin/casa/TesteEmailContato'
+import { TesteEmailContato } from '@/app/admin/negocio/TesteEmailContato'
 
 describe('TesteEmailContato', () => {
   it('mostra para qual endereço o teste vai e libera o botão', () => {

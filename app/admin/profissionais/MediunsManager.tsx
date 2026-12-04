@@ -38,7 +38,7 @@ function SubmitButton({ label }: { label?: string }) {
 function CopiarLink({ token }: { token: string }) {
   const handleCopy = () => {
     const base = process.env.NEXT_PUBLIC_BASE_URL ?? window.location.origin
-    navigator.clipboard.writeText(`${base}/mediuns/${token}`)
+    navigator.clipboard.writeText(`${base}/portal/${token}`)
   }
 
   return (
