@@ -22,17 +22,9 @@ export const TERMOS_PADRAO: Termos = {
   clientes: 'clientes',
 }
 
-/** Termos da Casa (gravados na migração 0012). */
-export const TERMOS_CASA: Termos = {
-  profissional: 'médium',
-  profissionais: 'médiuns',
-  cliente: 'consulente',
-  clientes: 'consulentes',
-}
-
 export interface Identidade {
   nome: string
-  /** Forma curta no meio das frases ("confirmado pela Casa"); null = o nome. */
+  /** Forma curta no meio das frases ("confirmado pelo Estúdio"); null = o nome. */
   apelido: string | null
   genero: Genero
   descricao: string | null
@@ -42,6 +34,8 @@ export interface Identidade {
   servicoSensivel: string | null
   /** Despedida dos e-mails de agendamento; null = nenhuma. */
   despedida: string | null
+  /** Despedida dos e-mails aos profissionais; null = "Bom trabalho!". */
+  despedidaProfissional: string | null
   logoHorizontal: string | null
   logoVertical: string | null
   /** Cor principal das páginas e dos e-mails ("#2D69AA"); null = a da Calmarca. */
@@ -53,26 +47,6 @@ export interface Identidade {
   /** Descrição da imagem de compartilhamento; null = o nome. */
   imagemCompartilharAlt: string | null
   termos: Termos
-}
-
-/** A Casa de Vó Sebastiana (negócio nº 1): os mesmos valores gravados na migração 0010. */
-export const IDENTIDADE_CASA: Identidade = {
-  nome: 'Casa de Vó Sebastiana',
-  apelido: 'Casa',
-  genero: 'f',
-  descricao: 'Um espaço de acolhimento espiritual, fé e cura pela tradição da Umbanda.',
-  segmento: 'Umbanda',
-  tituloSite: 'Casa de Vó Sebastiana — Agendamento Espiritual',
-  servicoSensivel: 'atendimento espiritual na Umbanda',
-  despedida: 'Que a energia do Orixá abençoe você!',
-  logoHorizontal: '/negocios/casa-vo-sebastiana/logo-horizontal.png',
-  logoVertical: '/negocios/casa-vo-sebastiana/logo-vertical.png',
-  corPrincipal: '#2D69AA',
-  icone: '/negocios/casa-vo-sebastiana/icone-180.png',
-  imagemCompartilhar: '/negocios/casa-vo-sebastiana/compartilhar.jpg',
-  imagemCompartilharAlt:
-    'Casa de Vó Sebastiana: ilustração de uma senhora segurando uma vela acesa, com o nome da Casa.',
-  termos: TERMOS_CASA,
 }
 
 /**
@@ -95,6 +69,7 @@ export function identidadeSimples(nome: string): Identidade {
     tituloSite: null,
     servicoSensivel: null,
     despedida: null,
+    despedidaProfissional: null,
     logoHorizontal: null,
     logoVertical: null,
     corPrincipal: null,
@@ -117,7 +92,7 @@ function junto(antes: string, nome: string): string {
 
 /**
  * Formas do nome para usar no meio das frases, com o artigo certo:
- * "na Casa de Vó Sebastiana", "pela Casa", "no Estúdio Luz", "em Ana Souza Terapias".
+ * "na Clínica Bem Viver", "pela Clínica", "no Estúdio Luz", "em Ana Souza Terapias".
  */
 export function referencias(identidade: Identidade) {
   const a = ARTIGOS[identidade.genero] ?? ARTIGOS.n
@@ -137,7 +112,7 @@ export function referencias(identidade: Identidade) {
   }
 }
 
-/** Primeira letra maiúscula (início de frase: "A Casa de Vó Sebastiana alterou..."). */
+/** Primeira letra maiúscula (início de frase: "A Clínica Bem Viver alterou..."). */
 export function maiuscula(texto: string): string {
   return texto.charAt(0).toUpperCase() + texto.slice(1)
 }

@@ -228,7 +228,7 @@ describe('BookingForm', () => {
   describe('Autorização de uso dos dados (LGPD)', () => {
     it('mostra a caixa obrigatória, desmarcada, com link para a política', () => {
       render(<BookingForm data="2025-04-01" horaInicio="09:00" horaFim="10:00" />)
-      const caixa = screen.getByRole('checkbox', { name: /autorizo a Casa de Vó Sebastiana/ })
+      const caixa = screen.getByRole('checkbox', { name: /autorizo Calmarca/ })
       expect(caixa).not.toBeChecked()
       expect(caixa).toBeRequired()
       expect(caixa).toHaveAttribute('name', 'consentimento')

@@ -276,9 +276,9 @@ describe('AppointmentTable', () => {
 
   // ─── Select de médium ────────────────────────────────────────
   describe('MediumSelect', () => {
-    it('exibe "— sem médium" como opção padrão', () => {
+    it('exibe "— sem profissional" como opção padrão', () => {
       render(<AppointmentTable agendamentos={[makeAgendamento()]} mediuns={[makeMedium()]} />)
-      expect(screen.getByRole('option', { name: '— sem médium' })).toBeInTheDocument()
+      expect(screen.getByRole('option', { name: '— sem profissional' })).toBeInTheDocument()
     })
 
     it('exibe médium ativo na lista', () => {

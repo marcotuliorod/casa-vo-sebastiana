@@ -1,9 +1,10 @@
-// Endereço, mapa, contato e orientações da Casa (editados em /admin/casa).
+// Endereço, mapa, contato e orientações do negócio (editados no painel).
 // Mostra só o que estiver preenchido; sem nada preenchido, não renderiza.
 import { MapPin, Mail, Phone, Info } from 'lucide-react'
 import { TextoFormatado } from '@/components/shared/TextoFormatado'
 import { emailDeContato, type InfoCasa } from '@/lib/queries/casa'
 import { cn } from '@/lib/utils/cn'
+import { referencias } from '@/lib/negocio/identidade'
 
 interface Props {
   info: InfoCasa
@@ -22,7 +23,7 @@ export function InfoCasaBloco({ info, comOrientacoes = false, className }: Props
 
   return (
     <section
-      aria-label="Informações da Casa"
+      aria-label={`Informações ${referencias(info.identidade).daNome}`}
       className={cn('w-full rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-700 space-y-3', className)}
     >
       {temLocal && (

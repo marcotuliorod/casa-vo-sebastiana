@@ -91,6 +91,8 @@ export const negocios = pgTable(
     servicoSensivel: text("servico_sensivel"),
     /** Despedida dos e-mails de agendamento (ex.: "Que a energia do Orixá abençoe você!"); vazio = nenhuma. */
   despedida: text('despedida'),
+    /** Despedida dos e-mails aos profissionais; vazio = "Bom trabalho!". */
+    despedidaProfissional: text('despedida_profissional'),
   /** Imagens do logo (caminhos no site); sem elas, as páginas mostram o nome. */
     logoHorizontal: text("logo_horizontal"),
     logoVertical: text("logo_vertical"),

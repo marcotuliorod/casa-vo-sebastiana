@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { IDENTIDADE_CASA, identidadeSimples, maiuscula, referencias, tituloDoSite } from '@/lib/negocio/identidade'
+import { identidadeSimples, maiuscula, referencias, tituloDoSite } from '@/lib/negocio/identidade'
+import { IDENTIDADE_CASA } from '../../fixtures/casa'
 
 describe('identidade do negócio', () => {
   it('a Casa continua com os mesmos textos de antes', () => {

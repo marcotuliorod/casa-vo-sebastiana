@@ -7,7 +7,7 @@ import { db } from '@/lib/db'
 import { configuracoesCasa } from '@/lib/db/schema'
 import { negocioAtual } from '@/lib/negocio/atual'
 import { identidadeDoNegocio } from '@/lib/negocio/identidade-servidor'
-import { IDENTIDADE_CASA, type Identidade } from '@/lib/negocio/identidade'
+import { IDENTIDADE_NEUTRA, type Identidade } from '@/lib/negocio/identidade'
 
 export interface InfoCasa {
   endereco: string | null
@@ -32,7 +32,7 @@ export const INFO_CASA_VAZIA: InfoCasa = {
   politicaCancelamento: null,
   responsavelDados: null,
   emailRepasse: null,
-  identidade: IDENTIDADE_CASA,
+  identidade: IDENTIDADE_NEUTRA,
 }
 
 /**

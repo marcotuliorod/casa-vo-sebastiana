@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { IDENTIDADE_CASA, identidadeSimples } from '@/lib/negocio/identidade'
+import { identidadeSimples } from '@/lib/negocio/identidade'
+import { IDENTIDADE_CASA } from '../../fixtures/casa'
 import { INFO_CASA_VAZIA } from '@/lib/queries/casa'
 import {
   emailAgendamentoAlterado,
@@ -15,7 +16,9 @@ import {
   emailTesteContato,
 } from '@/lib/email/templates'
 
-const BASE = { nomeCliente: 'Maria', dataAgendada: '2025-07-15', horaInicio: '09:00', tokenPublico: 'tok-1', baseUrl: 'https://agenda.exemplo.com' }
+// Os testes partem da Casa (negócio nº 1); "outros negócios" troca a identidade
+const CASA = { ...INFO_CASA_VAZIA, identidade: IDENTIDADE_CASA }
+const BASE = { casa: CASA, nomeCliente: 'Maria', dataAgendada: '2025-07-15', horaInicio: '09:00', tokenPublico: 'tok-1', baseUrl: 'https://agenda.exemplo.com' }
 
 describe('templates de e-mail', () => {
   it('confirmação: data por extenso, horário e link do agendamento', () => {
@@ -127,7 +130,7 @@ describe('templates de e-mail', () => {
   })
 
   it('evento: título no assunto e intervalo de horário', () => {
-    const info = { nomeCliente: 'Maria', tituloEvento: 'Gira', dataEvento: '2025-07-15', horaInicio: '19:00', horaFim: '21:00', tokenPublico: 'tok-1', baseUrl: 'https://x' }
+    const info = { nomeCliente: 'Maria', tituloEvento: 'Gira', dataEvento: '2025-07-15', horaInicio: '19:00', horaFim: '21:00', tokenPublico: 'tok-1', baseUrl: 'https://x', casa: CASA }
     expect(emailConfirmacaoEvento(info).assunto).toContain('Gira')
     expect(emailConfirmacaoEvento(info).texto).toContain('19:00 às 21:00')
     expect(emailConfirmacaoEvento(info).texto).toContain('precisa ser confirmada pela Casa')
@@ -145,7 +148,7 @@ describe('templates de e-mail', () => {
   })
 
   it('médium: nome do consulente e horário', () => {
-    const e = emailAtribuicaoMedium({ nomeMedium: 'João', nomeCliente: 'Ana', dataAgendada: '2025-07-15', horaInicio: '09:00', horaFim: '10:00' })
+    const e = emailAtribuicaoMedium({ nomeMedium: 'João', nomeCliente: 'Ana', dataAgendada: '2025-07-15', horaInicio: '09:00', horaFim: '10:00', casa: CASA })
     expect(e.texto).toContain('Olá, João!')
     expect(e.texto).toContain('Consulente: Ana')
   })
@@ -165,6 +168,19 @@ describe('templates de e-mail', () => {
     expect(e.texto).toContain('Enviado por: admin<x>@casa.org')
     expect(e.html).toContain('admin&lt;x&gt;@casa.org')
     expect(emailTesteContato({ enviadoPor: null }).texto).not.toContain('Enviado por')
+  })
+
+  it('sem negócio informado, usa a identidade da plataforma (nada da Casa)', () => {
+    const e = emailConfirmacao({ ...BASE, casa: undefined })
+    expect(e.texto + e.html).not.toMatch(/Casa|Orixá/)
+    expect(e.remetenteNome).toBe('Calmarca')
+  })
+
+  it('despedida aos profissionais: a do negócio ou "Bom trabalho!"', () => {
+    const aviso = { nomeMedium: 'João', nomeCliente: 'Ana', dataAgendada: '2025-07-15', horaInicio: '09:00', horaFim: '10:00' }
+    expect(emailAtribuicaoMedium({ ...aviso, casa: CASA }).texto).toContain('Que a energia guie seu trabalho!')
+    const estudio = { ...INFO_CASA_VAZIA, identidade: identidadeSimples('Estúdio Luz') }
+    expect(emailAtribuicaoMedium({ ...aviso, casa: estudio }).texto).toContain('Bom trabalho!')
   })
 
   describe('outros negócios', () => {
