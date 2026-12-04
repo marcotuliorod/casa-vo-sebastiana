@@ -44,6 +44,8 @@ export interface Identidade {
   despedida: string | null
   logoHorizontal: string | null
   logoVertical: string | null
+  /** Cor principal das páginas e dos e-mails ("#2D69AA"); null = a da Calmarca. */
+  corPrincipal: string | null
   termos: Termos
 }
 
@@ -59,6 +61,7 @@ export const IDENTIDADE_CASA: Identidade = {
   despedida: 'Que a energia do Orixá abençoe você!',
   logoHorizontal: '/logo-horizontal.png',
   logoVertical: '/logo-vertical.png',
+  corPrincipal: '#2D69AA',
   termos: TERMOS_CASA,
 }
 
@@ -81,6 +84,7 @@ export function identidadeSimples(nome: string): Identidade {
     despedida: null,
     logoHorizontal: null,
     logoVertical: null,
+    corPrincipal: null,
     termos: TERMOS_PADRAO,
   }
 }

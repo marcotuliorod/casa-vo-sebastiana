@@ -106,7 +106,7 @@ export default async function HistoricoPage({ searchParams }: Props) {
                     </div>
                     {ag.medium_id && (
                       <div className="flex items-center gap-2 text-xs text-gray-500">
-                        <Sparkles className="h-3 w-3 text-brand-gold flex-shrink-0" />
+                        <Sparkles className="h-3 w-3 text-brand-dark flex-shrink-0" />
                         <span>Com: {mediumNomes[ag.medium_id] ?? maiuscula(termos.profissional)}</span>
                       </div>
                     )}

@@ -90,6 +90,12 @@ describe('templates de e-mail', () => {
       expect(e.texto).not.toContain('Cancele pelo link.')
     })
 
+    it('botão e links na cor principal do negócio; sem ela, na da Calmarca', () => {
+      expect(emailConfirmacao({ ...BASE, casa }).html).toContain('background:#2D69AA')
+      const semCor = { ...casa, identidade: { ...IDENTIDADE_CASA, corPrincipal: null } }
+      expect(emailConfirmacao({ ...BASE, casa: semCor }).html).toContain('background:#2F5D55')
+    })
+
     it('confirmado: inclui também a política de cancelamento', () => {
       expect(emailAgendamentoConfirmado({ ...BASE, casa }).texto).toContain('Cancele pelo link.')
     })

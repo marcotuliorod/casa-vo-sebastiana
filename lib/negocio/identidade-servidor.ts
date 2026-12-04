@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { negocios } from '@/lib/db/schema'
 import { NEGOCIO_CASA_ID, comoOperacaoGeral, negocioDoTrechoId, negocioPadraoId } from './contexto'
+import { normalizarCor } from './cores'
 import { idDoNegocioPorSlug, negocioAtual, slugDaRequisicao } from './atual'
 import { IDENTIDADE_CASA, IDENTIDADE_NEUTRA, TERMOS_PADRAO, type Genero, type Identidade } from './identidade'
 
@@ -24,6 +25,7 @@ export const identidadeDoNegocio = cache(async (negocioId: string): Promise<Iden
           despedida: negocios.despedida,
           logoHorizontal: negocios.logoHorizontal,
           logoVertical: negocios.logoVertical,
+          corPrincipal: negocios.corPrincipal,
           termoProfissional: negocios.termoProfissional,
           termoProfissionais: negocios.termoProfissionais,
           termoCliente: negocios.termoCliente,
@@ -45,6 +47,7 @@ export const identidadeDoNegocio = cache(async (negocioId: string): Promise<Iden
         despedida: linha.despedida,
         logoHorizontal: linha.logoHorizontal,
         logoVertical: linha.logoVertical,
+        corPrincipal: normalizarCor(linha.corPrincipal),
         termos: {
           profissional: linha.termoProfissional?.trim() || TERMOS_PADRAO.profissional,
           profissionais: linha.termoProfissionais?.trim() || TERMOS_PADRAO.profissionais,

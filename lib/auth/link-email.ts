@@ -1,5 +1,6 @@
 import { LIMITES, consumirLimite } from '@/lib/rate-limit'
 import { remetenteComNome } from '@/lib/email/cliente'
+import { COR_CALMARCA } from '@/lib/negocio/cores'
 
 // O link do magic link é de uso único. Clientes de e-mail e scanners de segurança
 // abrem links (GET) automaticamente e gastariam o token antes do usuário clicar.
@@ -51,7 +52,7 @@ export async function enviarLinkDeAcesso({ identifier, url, provider }: SendVeri
       html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px">
   <h2 style="margin:0 0 12px">Acesso Administrativo</h2>
   <p>Clique no botão abaixo para entrar no painel de agendamentos.</p>
-  <p style="margin:24px 0"><a href="${linkHtml}" style="background:#4A86C8;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">Continuar</a></p>
+  <p style="margin:24px 0"><a href="${linkHtml}" style="background:${COR_CALMARCA};color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">Continuar</a></p>
   <p style="color:#666;font-size:13px">Se você não pediu este acesso, ignore este e-mail.</p>
 </div>`,
       text: `Acesso ao painel de agendamentos\n\nAbra o link para continuar:\n${link}\n\nSe você não pediu este acesso, ignore este e-mail.`,

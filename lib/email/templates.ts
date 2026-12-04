@@ -6,8 +6,8 @@ import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import type { EmailMontado } from './cliente'
 import type { InfoCasa } from '@/lib/queries/casa'
+import { COR_CALMARCA, normalizarCor } from '@/lib/negocio/cores'
 import { IDENTIDADE_CASA, maiuscula, referencias, type Identidade } from '@/lib/negocio/identidade'
-const COR_BOTAO = '#4A86C8'
 
 export function escapeHtml(valor: string): string {
   return valor
@@ -34,6 +34,8 @@ interface PartesEmail {
   despedida?: string | null
   /** Nome do negócio, no fim do e-mail */
   assinatura: string
+  /** Cor principal do negócio (botão e links); vazio = a da Calmarca */
+  cor?: string | null
 }
 
 function identidadeDe(casa: InfoCasa | undefined): Identidade {
@@ -59,6 +61,7 @@ function blocoCasa(
 
 /** Monta texto e HTML a partir das mesmas partes, para os dois saírem iguais. */
 export function montarEmail(p: PartesEmail): EmailMontado {
+  const corBotao = normalizarCor(p.cor) ?? COR_CALMARCA
   const detalhes = p.detalhes ?? []
   const observacoes = p.observacoes ?? []
 
@@ -84,7 +87,7 @@ ${detalhes
     ([r, v]) =>
       `    <tr><td style="padding:2px 12px 2px 0;color:#6b7280;vertical-align:top">${escapeHtml(r)}</td><td style="padding:2px 0">${
         /^https:\/\/\S+$/.test(v)
-          ? `<a href="${escapeHtml(v)}" style="color:${COR_BOTAO}">Abrir no mapa</a>`
+          ? `<a href="${escapeHtml(v)}" style="color:${corBotao}">Abrir no mapa</a>`
           : `<strong>${escapeHtml(v)}</strong>`
       }</td></tr>`
   )
@@ -95,7 +98,7 @@ ${detalhes
 ${observacoes.map((par) => `  <p style="margin:0 0 16px;white-space:pre-line">${escapeHtml(par)}</p>`).join('\n')}
 ${
   p.botao
-    ? `  <p style="margin:24px 0"><a href="${escapeHtml(p.botao.url)}" style="background:${COR_BOTAO};color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">${escapeHtml(p.botao.texto)}</a></p>`
+    ? `  <p style="margin:24px 0"><a href="${escapeHtml(p.botao.url)}" style="background:${corBotao};color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">${escapeHtml(p.botao.texto)}</a></p>`
     : ''
 }
 ${p.despedida ? `  <p style="margin:0 0 16px">${escapeHtml(p.despedida)}</p>` : ''}
@@ -131,6 +134,7 @@ export function emailConfirmacao(info: InfoAgendamento): EmailMontado {
   const id = identidadeDe(info.casa)
   const r = referencias(id)
   return montarEmail({
+    cor: identidadeDe(info.casa).corPrincipal,
     assunto: `Agendamento recebido — ${r.nome}`,
     saudacao: `Olá, ${info.nomeCliente}!`,
     paragrafos: [
@@ -155,6 +159,7 @@ export function emailAgendamentoConfirmado(info: InfoAgendamento & { tituloEvent
   const id = identidadeDe(info.casa)
   const r = referencias(id)
   return montarEmail({
+    cor: identidadeDe(info.casa).corPrincipal,
     assunto: info.tituloEvento
       ? `Inscrição confirmada: ${info.tituloEvento} — ${r.nome}`
       : `Agendamento confirmado — ${r.nome}`,
@@ -188,6 +193,7 @@ export function emailAgendamentoAlterado(
   const r = referencias(identidadeDe(info.casa))
   const anterior = `${dataExtenso(info.dataAnterior, false)} às ${info.horaAnterior}`
   return montarEmail({
+    cor: identidadeDe(info.casa).corPrincipal,
     assunto: info.porCliente
       ? `Agendamento remarcado — ${r.nome}`
       : `Seu agendamento mudou de data ou horário — ${r.nome}`,
@@ -213,6 +219,7 @@ export function emailLembrete24h(info: InfoAgendamento): EmailMontado {
   const casa = blocoCasa(info.casa, {})
   const r = referencias(identidadeDe(info.casa))
   return montarEmail({
+    cor: identidadeDe(info.casa).corPrincipal,
     assunto: `Lembrete: seu atendimento é amanhã — ${r.nome}`,
     saudacao: `Olá, ${info.nomeCliente}!`,
     paragrafos: [`Lembrando que seu atendimento ${r.naNome} é amanhã.`],
@@ -231,6 +238,7 @@ export function emailLembrete24h(info: InfoAgendamento): EmailMontado {
 export function emailCancelamento(info: InfoAgendamento & { motivo?: string | null }): EmailMontado {
   const r = referencias(identidadeDe(info.casa))
   return montarEmail({
+    cor: identidadeDe(info.casa).corPrincipal,
     assunto: `Agendamento cancelado — ${r.nome}`,
     saudacao: `Olá, ${info.nomeCliente}.`,
     paragrafos: [
@@ -246,6 +254,7 @@ export function emailCancelamento(info: InfoAgendamento & { motivo?: string | nu
 export function emailLinkHistorico(info: { nomeCliente: string; url: string; casa?: InfoCasa }): EmailMontado {
   const r = referencias(identidadeDe(info.casa))
   return montarEmail({
+    cor: identidadeDe(info.casa).corPrincipal,
     assunto: `Seus agendamentos — ${r.nome}`,
     saudacao: `Olá, ${info.nomeCliente}!`,
     paragrafos: [
@@ -277,6 +286,7 @@ export function emailConfirmacaoEvento(info: InfoEvento): EmailMontado {
   const id = identidadeDe(info.casa)
   const r = referencias(id)
   return montarEmail({
+    cor: identidadeDe(info.casa).corPrincipal,
     assunto: `Inscrição recebida: ${info.tituloEvento} — ${r.nome}`,
     saudacao: `Olá, ${info.nomeCliente}!`,
     paragrafos: [
@@ -300,6 +310,7 @@ export function emailLembreteEvento(info: InfoEvento): EmailMontado {
   const casa = blocoCasa(info.casa, { orientacoes: false })
   const r = referencias(identidadeDe(info.casa))
   return montarEmail({
+    cor: identidadeDe(info.casa).corPrincipal,
     assunto: `Lembrete: ${info.tituloEvento} — ${r.nome}`,
     saudacao: `Olá, ${info.nomeCliente}!`,
     paragrafos: [`Lembrando que você está inscrito no evento ${info.tituloEvento} ${r.naNome}.`],
@@ -342,6 +353,7 @@ function detalhesAdmin(info: InfoAvisoAdmin): Array<[string, string]> {
 export function emailNovoAgendamentoAdmin(info: InfoAvisoAdmin): EmailMontado {
   const oque = info.tituloEvento ? 'Nova inscrição em evento' : 'Novo agendamento'
   return montarEmail({
+    cor: identidadeDe(info.casa).corPrincipal,
     assunto: `${oque}: ${info.nomeCliente} em ${format(parseISO(info.dataAgendada), 'dd/MM')}`,
     saudacao: `${oque} pelo site.`,
     paragrafos: [],
@@ -355,6 +367,7 @@ export function emailRemarcacaoAdmin(
 ): EmailMontado {
   const termos = identidadeDe(info.casa).termos
   return montarEmail({
+    cor: identidadeDe(info.casa).corPrincipal,
     assunto: `Remarcação: ${info.nomeCliente} para ${format(parseISO(info.dataAgendada), 'dd/MM')}`,
     saudacao: `Um agendamento foi remarcado pelo ${termos.cliente}.`,
     paragrafos: [`Era em ${dataExtenso(info.dataAnterior, false)} às ${info.horaAnterior}. Os dados abaixo já são os novos.`],
@@ -365,6 +378,7 @@ export function emailRemarcacaoAdmin(
 
 export function emailCancelamentoAdmin(info: InfoAvisoAdmin): EmailMontado {
   return montarEmail({
+    cor: identidadeDe(info.casa).corPrincipal,
     assunto: `Cancelamento: ${info.nomeCliente} em ${format(parseISO(info.dataAgendada), 'dd/MM')}`,
     saudacao: `Um agendamento foi cancelado pelo ${identidadeDe(info.casa).termos.cliente}.`,
     paragrafos: [],
@@ -377,6 +391,7 @@ export function emailCancelamentoAdmin(info: InfoAvisoAdmin): EmailMontado {
 export function emailTesteContato(info: { enviadoPor: string | null | undefined; casa?: InfoCasa }): EmailMontado {
   const r = referencias(identidadeDe(info.casa))
   return montarEmail({
+    cor: identidadeDe(info.casa).corPrincipal,
     assunto: `E-mail de teste — ${r.nome}`,
     saudacao: 'Olá!',
     paragrafos: [
@@ -404,6 +419,7 @@ export function emailAtribuicaoMedium(info: InfoAtribuicaoMedium): EmailMontado 
   const identidade = identidadeDe(info.casa)
   const r = referencias(identidade)
   return montarEmail({
+    cor: identidadeDe(info.casa).corPrincipal,
     assunto: `Novo atendimento em ${format(parseISO(info.dataAgendada), 'dd/MM')} — ${r.nome}`,
     saudacao: `Olá, ${info.nomeMedium}!`,
     paragrafos: [`Você tem um novo atendimento ${r.naNome}.`],

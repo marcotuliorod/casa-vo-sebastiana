@@ -1,10 +1,14 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import { FormSemReset, useFormPending } from '@/components/shared/FormSemReset'
 import { enviarLogo, removerLogo, salvarIdentidade } from '@/lib/actions/identidade'
 import type { DadosDoNegocio } from '@/lib/queries/negocio'
 import { TERMOS_PADRAO } from '@/lib/negocio/identidade'
+import { COR_CALMARCA, normalizarCor } from '@/lib/negocio/cores'
+import { Input } from '@/components/ui/input'
+import type { EstadoFormIdentidade } from '@/lib/actions/identidade'
+import { cn } from '@/lib/utils/cn'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { AdminCard, AdminCardBody } from '@/components/admin/AdminCard'
@@ -59,6 +63,11 @@ export function IdentidadeForm({ dados }: { dados: DadosDoNegocio }) {
               <Campo nome="termo_clientes" rotulo="Quem é atendido (várias)" valor={dados.termoClientes}
                 estado={estado} maxLength={40} placeholder="Ex.: pacientes" />
             </div>
+          </fieldset>
+
+          <fieldset className="space-y-4">
+            <legend className="text-sm font-semibold text-gray-800">Cor</legend>
+            <CampoCor valor={dados.corPrincipal} estado={estado} />
           </fieldset>
 
           <fieldset className="space-y-4">
@@ -150,5 +159,53 @@ export function LogoForm({ logo, nome }: { logo: string | null; nome: string }) 
         ) : null}
       </AdminCardBody>
     </AdminCard>
+  )
+}
+
+/** Cor principal: o seletor do navegador e o código (#2D69AA) andam juntos. */
+function CampoCor({ valor, estado }: { valor: string | null; estado: EstadoFormIdentidade }) {
+  const [cor, setCor] = useState(valor ?? '')
+  const comErro = estado?.campo === 'cor_principal'
+  const amostra = normalizarCor(cor) ?? COR_CALMARCA
+  return (
+    <div className="space-y-1">
+      <Label htmlFor="cor_principal">Cor principal (opcional)</Label>
+      <div className="flex items-center gap-3">
+        <input
+          type="color"
+          aria-label="Escolher a cor no seletor"
+          value={amostra.toLowerCase()}
+          onChange={(e) => setCor(e.target.value.toUpperCase())}
+          className="h-9 w-12 cursor-pointer rounded-md border border-input bg-background p-1"
+        />
+        <Input
+          id="cor_principal"
+          name="cor_principal"
+          value={cor}
+          onChange={(e) => setCor(e.target.value)}
+          placeholder={COR_CALMARCA}
+          maxLength={7}
+          aria-invalid={comErro || undefined}
+          aria-describedby={comErro ? 'cor_principal-ajuda cor_principal-erro' : 'cor_principal-ajuda'}
+          className={cn('max-w-[9rem] font-mono uppercase', comErro && 'border-red-400')}
+        />
+        <span
+          className="rounded-md px-3 py-1.5 text-sm font-medium text-white"
+          style={{ backgroundColor: amostra }}
+          aria-hidden="true"
+        >
+          Agendar
+        </span>
+      </div>
+      <p id="cor_principal-ajuda" className="text-xs text-gray-500">
+        Botões, links e destaques das páginas de agendamento e dos e-mails. Os tons claros e escuros saem dela. Vazio:
+        o verde da Calmarca.
+      </p>
+      {comErro && (
+        <p id="cor_principal-erro" className="text-xs text-red-600">
+          {estado?.erro}
+        </p>
+      )}
+    </div>
   )
 }

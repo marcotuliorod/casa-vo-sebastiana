@@ -13,6 +13,7 @@ import { verificarAdmin } from '@/lib/auth/admin'
 import { mensagemErro } from '@/lib/db/errors'
 import { comoOperacaoGeral } from '@/lib/negocio/contexto'
 import { negocioAtual } from '@/lib/negocio/atual'
+import { CONTRASTE_MINIMO, contrasteComBranco, normalizarCor } from '@/lib/negocio/cores'
 
 export type EstadoFormIdentidade = { erro?: string; campo?: string; ok?: boolean } | null
 
@@ -40,6 +41,26 @@ const schemaIdentidade = z.object({
   termo_profissionais: termo('Quem atende (vários)'),
   termo_cliente: termo('Quem é atendido (um)'),
   termo_clientes: termo('Quem é atendido (vários)'),
+  // Vazio = a cor da Calmarca. O texto branco dos botões precisa continuar legível.
+  cor_principal: z
+    .string()
+    .trim()
+    .transform((v, ctx) => {
+      if (!v) return null
+      const cor = normalizarCor(v)
+      if (!cor) {
+        ctx.addIssue({ code: 'custom', message: 'Cor principal: use o formato #2D69AA' })
+        return z.NEVER
+      }
+      if (contrasteComBranco(cor) < CONTRASTE_MINIMO) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Cor principal: muito clara, o texto branco dos botões fica ilegível. Escolha um tom mais escuro.',
+        })
+        return z.NEVER
+      }
+      return cor
+    }),
 })
 
 function atualizarTelas() {
@@ -82,6 +103,7 @@ export async function salvarIdentidade(
           termoProfissionais: v.termo_profissionais,
           termoCliente: v.termo_cliente,
           termoClientes: v.termo_clientes,
+          corPrincipal: v.cor_principal,
         })
         .where(eq(negocios.id, negocioId))
     )

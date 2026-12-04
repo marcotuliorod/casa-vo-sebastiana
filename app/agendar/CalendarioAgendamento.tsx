@@ -53,9 +53,9 @@ export function CalendarioAgendamento({ datasBlockeadas, diasComAtendimento, dat
           className="[&_.rdp-caption_label]:capitalize [&_.rdp-day_button:not(:disabled):hover]:bg-brand-light"
           style={
             {
-              '--rdp-accent-color': '#2D69AA', // brand
-              '--rdp-accent-background-color': '#EEF5FB', // brand-light
-              '--rdp-today-color': '#1A4A7C', // brand-dark
+              '--rdp-accent-color': 'hsl(var(--brand))',
+              '--rdp-accent-background-color': 'hsl(var(--brand-light))',
+              '--rdp-today-color': 'hsl(var(--brand-dark))',
               // 44px: alvo de toque confortável no celular (7 colunas cabem em 320px)
               '--rdp-day-height': '2.75rem',
               '--rdp-day-width': '2.75rem',
