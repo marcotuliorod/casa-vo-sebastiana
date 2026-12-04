@@ -15,15 +15,16 @@ import { formatarTelefone } from '@/lib/utils/phone'
 import { Calendar, Clock, User, Phone, CheckCircle2, Sparkles } from 'lucide-react'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import { referencias } from '@/lib/negocio/identidade'
+import { motivoSemRemarcacao } from '@/lib/agendamento/remarcacao'
 
 interface Props {
   params: Promise<{ token: string }>
-  searchParams: Promise<{ from?: string }>
+  searchParams: Promise<{ from?: string; remarcado?: string }>
 }
 
 export default async function AgendamentoPage({ params, searchParams }: Props) {
   const { token } = await params
-  const { from } = await searchParams
+  const { from, remarcado } = await searchParams
   const [agendamento, identidade] = await Promise.all([getAgendamentoPorToken(token), getIdentidade()])
 
   if (!agendamento) notFound()
@@ -34,6 +35,12 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
 
   const podeCancel =
     agendamento.status === 'pendente' || agendamento.status === 'confirmado'
+  const podeRemarcar = !motivoSemRemarcacao({
+    status: agendamento.status,
+    dataAgendada: agendamento.data_agendada,
+    horaInicio: agendamento.hora_inicio,
+    eventoId: agendamento.evento_id,
+  })
   const infoCasa = await getInfoCasa()
 
   return (
@@ -42,6 +49,13 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
         <div className="text-center mb-8">
           <Logo size="sm" href="/" />
         </div>
+
+        {remarcado && podeCancel && (
+          <div role="status" className="mb-4 rounded-xl bg-brand-green/20 border border-brand-green p-4 text-center">
+            <p className="font-semibold text-gray-800">Agendamento remarcado!</p>
+            <p className="text-sm text-gray-600">Enviamos a nova data e o novo horário para o seu e-mail.</p>
+          </div>
+        )}
 
         {/* Banner: aguardando confirmação */}
         {agendamento.status === 'pendente' && (
@@ -124,6 +138,12 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
 
         {/* Ações */}
         <div className="mt-4 space-y-3">
+          {podeRemarcar && (
+            <Button asChild variant="outline" className="w-full">
+              <Link href={`/agendamento/${token}/remarcar`}>Remarcar data ou horário</Link>
+            </Button>
+          )}
+
           {podeCancel && (
             <Button asChild variant="outline" className="w-full text-brand-error border-brand-error/30 hover:bg-brand-error/10">
               <Link href={`/agendamento/${token}/cancelar`}>

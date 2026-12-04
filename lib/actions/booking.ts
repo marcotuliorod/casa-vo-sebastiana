@@ -20,7 +20,7 @@ import {
 import { getEvento, contarInscritosOcorrencia } from '@/lib/queries/eventos'
 import { ehOcorrenciaValida } from '@/lib/utils/recorrencia'
 import { normalizarTelefone, validarTelefone } from '@/lib/utils/phone'
-import { dataLimiteAgendamento, ehDataPassada, hojeBr, horaAgoraBr } from '@/lib/utils/date'
+import { erroDeDataAgendamento } from '@/lib/utils/date'
 import { enviarEmailComFila } from '@/lib/email/envio'
 import { listaDeEmails } from '@/lib/email/cliente'
 import { emailsDeAviso } from '@/lib/negocio/avisos'
@@ -66,17 +66,6 @@ const schemaCriarAgendamento = z.object({
   consentimento: campoConsentimento,
 })
 
-// Recusa datas e horários que a página de agendamento não oferece:
-// passado, além do horizonte do calendário ou horário de hoje que já passou.
-function erroDeData(data: string, horaInicio?: string): string | null {
-  if (ehDataPassada(data)) return 'Esta data já passou. Por favor, escolha outra.'
-  if (data > dataLimiteAgendamento()) return 'Esta data ainda não está aberta para agendamento.'
-  if (horaInicio && data === hojeBr() && horaInicio <= horaAgoraBr()) {
-    return 'Este horário já passou. Por favor, escolha outro.'
-  }
-  return null
-}
-
 export type EstadoFormAgendamento = {
   erro?: string
   campo?: string
@@ -99,7 +88,7 @@ export async function criarAgendamento(
   const telefoneNormalizado = normalizarTelefone(telefone)
   const baseUrl = await urlDoNegocio()
 
-  const erroData = erroDeData(data, hora_inicio)
+  const erroData = erroDeDataAgendamento(data, hora_inicio)
   if (erroData) return { erro: erroData }
 
   // Freia quem tenta lotar a agenda em sequência

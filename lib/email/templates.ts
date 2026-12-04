@@ -177,15 +177,25 @@ export function emailAgendamentoConfirmado(info: InfoAgendamento & { tituloEvent
 }
 
 export function emailAgendamentoAlterado(
-  info: InfoAgendamento & { dataAnterior: string; horaAnterior: string }
+  info: InfoAgendamento & {
+    dataAnterior: string
+    horaAnterior: string
+    /** A própria pessoa remarcou pela página do agendamento (e não o negócio pelo painel) */
+    porCliente?: boolean
+  }
 ): EmailMontado {
   const casa = blocoCasa(info.casa, { orientacoes: false })
   const r = referencias(identidadeDe(info.casa))
+  const anterior = `${dataExtenso(info.dataAnterior, false)} às ${info.horaAnterior}`
   return montarEmail({
-    assunto: `Seu agendamento mudou de data ou horário — ${r.nome}`,
+    assunto: info.porCliente
+      ? `Agendamento remarcado — ${r.nome}`
+      : `Seu agendamento mudou de data ou horário — ${r.nome}`,
     saudacao: `Olá, ${info.nomeCliente}!`,
     paragrafos: [
-      `${maiuscula(r.oNome)} alterou seu agendamento, que era em ${dataExtenso(info.dataAnterior, false)} às ${info.horaAnterior}.`,
+      info.porCliente
+        ? `Você remarcou seu agendamento, que era em ${anterior}.`
+        : `${maiuscula(r.oNome)} alterou seu agendamento, que era em ${anterior}.`,
       'Confira a nova data e o novo horário abaixo. Se não puder comparecer, cancele pelo botão.',
     ],
     detalhes: [
@@ -335,6 +345,19 @@ export function emailNovoAgendamentoAdmin(info: InfoAvisoAdmin): EmailMontado {
     assunto: `${oque}: ${info.nomeCliente} em ${format(parseISO(info.dataAgendada), 'dd/MM')}`,
     saudacao: `${oque} pelo site.`,
     paragrafos: [],
+    detalhes: detalhesAdmin(info),
+    assinatura: identidadeDe(info.casa).nome,
+  })
+}
+
+export function emailRemarcacaoAdmin(
+  info: InfoAvisoAdmin & { dataAnterior: string; horaAnterior: string }
+): EmailMontado {
+  const termos = identidadeDe(info.casa).termos
+  return montarEmail({
+    assunto: `Remarcação: ${info.nomeCliente} para ${format(parseISO(info.dataAgendada), 'dd/MM')}`,
+    saudacao: `Um agendamento foi remarcado pelo ${termos.cliente}.`,
+    paragrafos: [`Era em ${dataExtenso(info.dataAnterior, false)} às ${info.horaAnterior}. Os dados abaixo já são os novos.`],
     detalhes: detalhesAdmin(info),
     assinatura: identidadeDe(info.casa).nome,
   })

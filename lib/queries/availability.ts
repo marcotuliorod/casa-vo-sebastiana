@@ -4,7 +4,7 @@ import { and, eq, gte, inArray, isNull } from 'drizzle-orm'
 import { formatInTimeZone } from 'date-fns-tz'
 import { db } from '@/lib/db'
 import { gradeHorarios, datasBloqueadas, agendamentos } from '@/lib/db/schema'
-import { diaDaSemana } from '@/lib/utils/date'
+import { DIAS_ANTECEDENCIA_AGENDAMENTO, diaDaSemana } from '@/lib/utils/date'
 import type { SlotDisponivel } from '@/types/database'
 import { doNegocio } from '@/lib/negocio/contexto'
 
@@ -205,4 +205,26 @@ export async function getDatasDisponiveis(ano: number, mes: number): Promise<str
   }
 
   return getDatasComSlotsDisponiveis(datas)
+}
+
+/** Próximas datas abertas para agendamento ('YYYY-MM-DD'), de hoje até o horizonte do calendário, no fuso de SP (RES-02). */
+export function datasAbertas(): string[] {
+  const hojeStr = formatInTimeZone(new Date(), FUSO_BR, 'yyyy-MM-dd')
+  const datas: string[] = []
+  for (let i = 0; i <= DIAS_ANTECEDENCIA_AGENDAMENTO; i++) {
+    const d = new Date(`${hojeStr}T12:00:00`)
+    d.setDate(d.getDate() + i)
+    datas.push(formatInTimeZone(d, FUSO_BR, 'yyyy-MM-dd'))
+  }
+  return datas
+}
+
+/** Tudo o que o calendário público precisa: datas bloqueadas, dias com atendimento e datas com horário livre. */
+export async function getDadosCalendario() {
+  const [datasBlockeadas, diasAtivos, datasComSlots] = await Promise.all([
+    getDatasBlockeadas(),
+    getDiasAtivos(),
+    getDatasComSlotsDisponiveis(datasAbertas()),
+  ])
+  return { datasBlockeadas, diasAtivos, datasComSlots }
 }
