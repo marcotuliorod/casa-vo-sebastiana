@@ -48,11 +48,11 @@ export function LoginForm() {
               <div className="text-center space-y-4">
                 <CheckCircle2 className="h-12 w-12 text-brand-success mx-auto" />
                 <h2 className="text-lg font-semibold text-gray-800">
-                  Link enviado!
+                  Confira seu e-mail
                 </h2>
                 <p className="text-sm text-gray-500">
-                  Verifique sua caixa de entrada em{' '}
-                  <strong>{email}</strong> e clique no link para acessar o painel.
+                  Se <strong className="break-all">{email}</strong> tiver acesso ao painel, você
+                  vai receber um link para entrar em alguns minutos. Confira também a caixa de spam.
                 </p>
               </div>
             ) : (

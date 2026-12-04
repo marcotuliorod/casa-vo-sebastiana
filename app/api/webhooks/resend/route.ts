@@ -6,6 +6,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { emailConfigurado, enviarEmail, TIMEOUT_RESEND_MS } from '@/lib/email/cliente'
 import { destinoDoRepasse, enderecoDe, montarRepasse, type EmailRecebido } from '@/lib/email/repasse'
+import { assinaturaResendValida } from '@/lib/email/assinatura-webhook'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,10 +24,43 @@ async function buscarRecebido(id: string): Promise<EmailRecebido | null> {
   return (await res.json()) as EmailRecebido
 }
 
+let avisouSemSegredo = false
+
+/** Lê o corpo e confere a assinatura do Resend; null quando o aviso não veio dele. */
+async function corpoAutentico(req: NextRequest): Promise<string | null> {
+  const corpo = await req.text()
+  const segredo = process.env.RESEND_WEBHOOK_SECRET?.trim()
+  if (!segredo) {
+    // Sem o segredo configurado, aceita como antes (o id do e-mail ainda é conferido
+    // na API do Resend), mas avisa no log para configurar
+    if (!avisouSemSegredo) {
+      console.warn('[Repasse] RESEND_WEBHOOK_SECRET não configurado: avisos do Resend sem conferência de assinatura')
+      avisouSemSegredo = true
+    }
+    return corpo
+  }
+  const valida = assinaturaResendValida(
+    corpo,
+    {
+      id: req.headers.get('svix-id'),
+      timestamp: req.headers.get('svix-timestamp'),
+      assinatura: req.headers.get('svix-signature'),
+    },
+    segredo
+  )
+  return valida ? corpo : null
+}
+
 export async function POST(req: NextRequest) {
-  const evento = (await req.json().catch(() => null)) as
-    | { type?: string; data?: { email_id?: unknown } }
-    | null
+  const corpo = await corpoAutentico(req)
+  if (corpo === null) return NextResponse.json({ erro: 'não autorizado' }, { status: 401 })
+
+  let evento: { type?: string; data?: { email_id?: unknown } } | null = null
+  try {
+    evento = JSON.parse(corpo)
+  } catch {
+    evento = null
+  }
   const id = evento?.data?.email_id
   if (evento?.type !== 'email.received' || typeof id !== 'string' || !/^[\w-]{1,100}$/.test(id)) {
     return NextResponse.json({ ignorado: 'evento não tratado' })

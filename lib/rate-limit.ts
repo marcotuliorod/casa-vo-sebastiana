@@ -26,6 +26,9 @@ export const LIMITES = {
   pedidosPorEmail: { max: 3, janelaMs: 24 * 60 * 60 * 1000 },
   // Link de login do painel (só e-mails autorizados recebem; freia insistência)
   loginPorEmail: { max: 5, janelaMs: 60 * 60 * 1000 },
+  // Pedidos de link de login vindos do mesmo IP (qualquer e-mail): freia quem testa
+  // e-mails em sequência
+  loginPorIp: { max: 20, janelaMs: 60 * 60 * 1000 },
   // Lista de espera da Calmarca (página /calmarca): cada pedido avisa a plataforma por e-mail
   listaEsperaPorIp: { max: 5, janelaMs: 60 * 60 * 1000 },
   // Botão "Enviar e-mail de teste" do painel (vale para a Casa toda, não por pessoa)
