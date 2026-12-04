@@ -7,6 +7,10 @@ import { getDadosCalendario } from '@/lib/queries/availability'
 import { DIAS_ANTECEDENCIA_AGENDAMENTO } from '@/lib/utils/date'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { InfoCasaBloco } from '@/components/shared/InfoCasaBloco'
+import { agendaPorProfissional, profissionalAtivo, type ProfissionalDaAgenda } from '@/lib/negocio/agenda'
+import { getIdentidade } from '@/lib/negocio/identidade-servidor'
+import { maiuscula } from '@/lib/negocio/identidade'
+import { EscolhaProfissional } from './EscolhaProfissional'
 
 export const metadata = {
   title: 'Agendar: escolha a data',
@@ -15,10 +19,24 @@ export const metadata = {
 // Disponibilidade muda a cada agendamento — nunca prerenderizar estaticamente
 export const dynamic = 'force-dynamic'
 
-export default async function AgendarPage() {
-  const [{ datasBlockeadas, diasAtivos, datasComSlots }, infoCasa] = await Promise.all([
-    getDadosCalendario(),
+interface Props {
+  searchParams: Promise<{ profissional?: string }>
+}
+
+export default async function AgendarPage({ searchParams }: Props) {
+  const { profissional: profissionalId } = await searchParams
+
+  // Agenda por profissional: primeiro escolhe com quem, depois a data
+  let profissional: ProfissionalDaAgenda | null = null
+  if (await agendaPorProfissional()) {
+    profissional = await profissionalAtivo(profissionalId)
+    if (!profissional) return <EscolhaProfissional />
+  }
+
+  const [{ datasBlockeadas, diasAtivos, datasComSlots }, infoCasa, { termos }] = await Promise.all([
+    getDadosCalendario(profissional?.id),
     getInfoCasa(),
+    getIdentidade(),
   ])
 
   return (
@@ -39,6 +57,14 @@ export default async function AgendarPage() {
       <ProgressSteps passoAtual={1} />
 
       <div className="rounded-2xl bg-white p-4 sm:p-6 shadow-sm border">
+        {profissional && (
+          <p className="mb-3 text-sm text-gray-600">
+            {maiuscula(termos.profissional)}: <strong className="text-brand-dark">{profissional.nome}</strong>{' '}
+            <Link href="/agendar" className="text-brand underline underline-offset-2">
+              trocar
+            </Link>
+          </p>
+        )}
         <h2 className="text-xl font-serif font-semibold text-brand-dark mb-1">
           Escolha uma data
         </h2>
@@ -60,6 +86,7 @@ export default async function AgendarPage() {
             datasBlockeadas={datasBlockeadas}
             diasComAtendimento={diasAtivos}
             datasComSlots={datasComSlots}
+            destino={profissional ? `/agendar/{data}?profissional=${profissional.id}` : undefined}
           />
         )}
       </div>

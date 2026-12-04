@@ -45,6 +45,7 @@ export function mapAgendamentoComCliente(
     motivo_cancelamento: row.motivoCancelamento,
     medium_id: row.mediumId,
     evento_id: row.eventoId,
+    por_profissional: row.porProfissional,
     token_publico: row.tokenPublico,
     lembrete_enviado: row.lembreteEnviado,
     criado_em: row.criadoEm.toISOString(),

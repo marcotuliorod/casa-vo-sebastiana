@@ -32,6 +32,20 @@ async function buscarParaEmail(id: string) {
   })
 }
 
+/**
+ * Profissional informado numa ação da agenda: precisa ser do negócio atual.
+ * Vazio = agenda do negócio todo. Devolve o id conferido, null (negócio) ou um erro.
+ */
+async function profissionalDaAcao(id: string | null | undefined): Promise<{ id: string | null } | { erro: string }> {
+  if (!id) return { id: null }
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { erro: 'Profissional inválido.' }
+  const medium = await db.query.mediuns.findFirst({
+    where: and(doNegocio(mediuns), eq(mediuns.id, id)),
+    columns: { id: true },
+  })
+  return medium ? { id: medium.id } : { erro: 'Profissional não encontrado.' }
+}
+
 // Atualizar status de um agendamento.
 // Confirmar avisa o consulente ("confirmado"); cancelar avisa com o motivo, se houver.
 // Falha de envio vira item da fila (email_queue), nunca impede a mudança de status.
@@ -105,6 +119,8 @@ const schemaBloqueio = z.object({
   hora_inicio: z.string().regex(/^\d{2}:\d{2}$/).optional().or(z.literal('')),
   hora_fim: z.string().regex(/^\d{2}:\d{2}$/).optional().or(z.literal('')),
   motivo: z.string().optional(),
+  // Agenda por profissional: bloqueio só dele (vazio = negócio todo)
+  profissional: z.string().optional(),
 })
 
 export async function bloquearData(
@@ -121,11 +137,14 @@ export async function bloquearData(
     return { erro: resultado.error.issues[0].message }
   }
 
-  const { data, hora_inicio, hora_fim, motivo } = resultado.data
+  const { data, hora_inicio, hora_fim, motivo, profissional } = resultado.data
+  const prof = await profissionalDaAcao(profissional)
+  if ('erro' in prof) return { erro: prof.erro }
 
   try {
     await db.insert(datasBloqueadas).values({
       negocioId: negocioDaConsulta(),
+      mediumId: prof.id,
       dataBloqueada: data,
       horaInicio: hora_inicio || null,
       horaFim: hora_fim || null,
@@ -161,10 +180,15 @@ export async function desbloquearData(id: string): Promise<{ erro?: string }> {
 // Atualizar grade de horários semanal
 export async function atualizarGradeHorarios(
   diaSemana: number,
-  horarios: Array<{ hora_inicio: string; hora_fim: string; ativo: boolean }>
+  horarios: Array<{ hora_inicio: string; hora_fim: string; ativo: boolean }>,
+  profissionalId?: string | null
 ): Promise<{ erro?: string }> {
   const erroAuth = await verificarAdmin()
   if (erroAuth) return { erro: erroAuth }
+
+  const prof = await profissionalDaAcao(profissionalId)
+  if ('erro' in prof) return { erro: prof.erro }
+  const daAgenda = prof.id ? eq(gradeHorarios.mediumId, prof.id) : isNull(gradeHorarios.mediumId)
 
   const horaRegex = /^\d{2}:\d{2}$/
   for (const h of horarios) {
@@ -176,7 +200,7 @@ export async function atualizarGradeHorarios(
   if (horarios.length === 0) {
     // Remover todos os slots do dia
     try {
-      await db.delete(gradeHorarios).where(and(doNegocio(gradeHorarios), eq(gradeHorarios.diaSemana, diaSemana)))
+      await db.delete(gradeHorarios).where(and(doNegocio(gradeHorarios), daAgenda, eq(gradeHorarios.diaSemana, diaSemana)))
     } catch (erro) {
       return { erro: mensagemErro(erro) }
     }
@@ -188,6 +212,7 @@ export async function atualizarGradeHorarios(
         .values(
           horarios.map((h) => ({
             negocioId: negocioDaConsulta(),
+            mediumId: prof.id,
             diaSemana,
             horaInicio: h.hora_inicio,
             horaFim: h.hora_fim,
@@ -195,7 +220,7 @@ export async function atualizarGradeHorarios(
           }))
         )
         .onConflictDoUpdate({
-          target: [gradeHorarios.negocioId, gradeHorarios.diaSemana, gradeHorarios.horaInicio],
+          target: [gradeHorarios.negocioId, gradeHorarios.mediumId, gradeHorarios.diaSemana, gradeHorarios.horaInicio],
           set: { horaFim: sql`excluded.hora_fim`, ativo: sql`excluded.ativo` },
         })
     } catch (erro) {
@@ -207,7 +232,14 @@ export async function atualizarGradeHorarios(
     try {
       await db
         .delete(gradeHorarios)
-        .where(and(doNegocio(gradeHorarios), eq(gradeHorarios.diaSemana, diaSemana), notInArray(gradeHorarios.horaInicio, horasNovas)))
+        .where(
+          and(
+            doNegocio(gradeHorarios),
+            daAgenda,
+            eq(gradeHorarios.diaSemana, diaSemana),
+            notInArray(gradeHorarios.horaInicio, horasNovas)
+          )
+        )
     } catch (erro) {
       return { erro: mensagemErro(erro) }
     }
@@ -238,17 +270,21 @@ export async function toggleHorarioGrade(id: string, ativo: boolean): Promise<{ 
 export async function ativarNovoSlot(
   diaSemana: number,
   horaInicio: string,
-  horaFim: string
+  horaFim: string,
+  profissionalId?: string | null
 ): Promise<{ erro?: string }> {
   const erroAuth = await verificarAdmin()
   if (erroAuth) return { erro: erroAuth }
 
+  const prof = await profissionalDaAcao(profissionalId)
+  if ('erro' in prof) return { erro: prof.erro }
+
   try {
     await db
       .insert(gradeHorarios)
-      .values({ negocioId: negocioDaConsulta(), diaSemana, horaInicio, horaFim, ativo: true })
+      .values({ negocioId: negocioDaConsulta(), mediumId: prof.id, diaSemana, horaInicio, horaFim, ativo: true })
       .onConflictDoUpdate({
-        target: [gradeHorarios.negocioId, gradeHorarios.diaSemana, gradeHorarios.horaInicio],
+        target: [gradeHorarios.negocioId, gradeHorarios.mediumId, gradeHorarios.diaSemana, gradeHorarios.horaInicio],
         set: { horaFim, ativo: true },
       })
   } catch (erro) {
@@ -328,6 +364,10 @@ export async function atribuirMedium(
       .set({ mediumId: mediumId || null })
       .where(and(doNegocio(agendamentos), eq(agendamentos.id, agendamentoId)))
   } catch (erro) {
+    // Agenda por profissional: a pessoa escolhida já tem atendimento nesse horário
+    if (codigoPg(erro) === '23P01') {
+      return { erro: 'Essa pessoa já tem outro atendimento nesse horário.' }
+    }
     return { erro: mensagemErro(erro) }
   }
 

@@ -43,6 +43,8 @@ export interface DataBloqueada {
   hora_inicio: string | null
   hora_fim: string | null
   motivo: string | null
+  /** Agenda por profissional: bloqueio só desse profissional (null = negócio todo) */
+  medium_id?: string | null
   criado_em: string
 }
 
@@ -57,6 +59,8 @@ export interface Agendamento {
   motivo_cancelamento: string | null
   medium_id: string | null
   evento_id: string | null
+  /** Marcado na agenda do profissional (agenda por profissional) */
+  por_profissional?: boolean
   token_publico: string
   lembrete_enviado: boolean
   criado_em: string

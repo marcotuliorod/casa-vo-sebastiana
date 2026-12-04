@@ -3,13 +3,23 @@ import { listarMediuns } from '@/lib/queries/mediuns'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import { maiuscula } from '@/lib/negocio/identidade'
 import { MediunsManager } from './MediunsManager'
+import { ChaveAgenda } from './ChaveAgenda'
+import { agendaPorProfissional } from '@/lib/negocio/agenda'
+import { podeTerAgendaPorProfissional } from '@/lib/negocio/agenda-plano'
+import { negocioAtual } from '@/lib/negocio/atual'
+import { assinaturaDoNegocio } from '@/lib/cobranca/assinatura'
 
 export async function generateMetadata() {
   return { title: maiuscula((await getIdentidade()).termos.profissionais) }
 }
 
 export default async function MediunsPage() {
-  const [mediuns, { termos }] = await Promise.all([listarMediuns(), getIdentidade()])
+  const [mediuns, { termos }, ligada, assinatura] = await Promise.all([
+    listarMediuns(),
+    getIdentidade(),
+    agendaPorProfissional(),
+    negocioAtual().then(assinaturaDoNegocio),
+  ])
 
   return (
     <div className="space-y-6">
@@ -19,6 +29,13 @@ export default async function MediunsPage() {
           Cadastre quem atende ({termos.profissionais}) e compartilhe o link de acesso com cada um.
         </p>
       </div>
+
+      <ChaveAgenda
+        ligada={ligada}
+        permitida={podeTerAgendaPorProfissional(assinatura)}
+        termoProfissional={termos.profissional}
+        termoProfissionais={termos.profissionais}
+      />
 
       <MediunsManager mediuns={mediuns} />
     </div>

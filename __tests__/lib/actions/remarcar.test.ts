@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }))
+// Agenda única do negócio (como na Casa); a agenda por profissional tem testes próprios
+vi.mock('@/lib/negocio/agenda', () => ({
+  agendaPorProfissional: vi.fn(async () => false),
+  profissionalAtivo: vi.fn(async () => null),
+}))
 vi.mock('@/lib/db', () => ({
   db: { update: vi.fn(), query: { agendamentos: { findFirst: vi.fn() } } },
 }))
@@ -36,6 +41,9 @@ const agendamento = {
   horaInicio: '09:00:00',
   horaFim: '10:00:00',
   eventoId: null as string | null,
+  porProfissional: false,
+  mediumId: null as string | null,
+  medium: null as { email: string | null } | null,
   tokenPublico: 'tok-abc',
   cliente: { nome: 'Maria', telefone: '+5511999999999', email: 'maria@exemplo.com' },
 }
@@ -139,6 +147,24 @@ describe('remarcarAgendamento', () => {
     const r = await remarcarAgendamento('tok-abc', NOVO)
     expect(r.erro).toMatch(/não pode mais ser remarcado/)
     expect(enviarEmailComFila).not.toHaveBeenCalled()
+  })
+
+  it('agenda por profissional: procura horário na agenda de quem atende e avisa essa pessoa', async () => {
+    mockDb.query.agendamentos.findFirst.mockResolvedValue({
+      ...agendamento,
+      porProfissional: true,
+      mediumId: 'prof-1',
+      medium: { email: 'ana@exemplo.com' },
+    })
+    await remarcarAgendamento('tok-abc', NOVO)
+    expect(getSlotsDisponiveis).toHaveBeenCalledWith('2025-04-05', 'prof-1')
+    const aviso = vi.mocked(enviarEmailComFila).mock.calls[1][0]
+    expect(aviso.para).toEqual(['casa@exemplo.com', 'ana@exemplo.com'])
+  })
+
+  it('agenda única do negócio: procura horário na agenda do negócio', async () => {
+    await remarcarAgendamento('tok-abc', NOVO)
+    expect(getSlotsDisponiveis).toHaveBeenCalledWith('2025-04-05', null)
   })
 
   it('limita a 3 remarcações por agendamento por dia', async () => {

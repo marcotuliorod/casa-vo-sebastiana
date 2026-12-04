@@ -33,7 +33,7 @@ INSERT INTO grade_horarios (negocio_id, dia_semana, hora_inicio, hora_fim) VALUE
 -- Sábado (6) — apenas manhã
 ('00000000-0000-4000-8000-000000000001', 6, '09:00', '09:30'), ('00000000-0000-4000-8000-000000000001', 6, '09:30', '10:00'), ('00000000-0000-4000-8000-000000000001', 6, '10:00', '10:30'),
 ('00000000-0000-4000-8000-000000000001', 6, '10:30', '11:00'), ('00000000-0000-4000-8000-000000000001', 6, '11:00', '11:30'), ('00000000-0000-4000-8000-000000000001', 6, '11:30', '12:00')
-ON CONFLICT (negocio_id, dia_semana, hora_inicio) DO NOTHING;
+ON CONFLICT (negocio_id, medium_id, dia_semana, hora_inicio) DO NOTHING;
 
 -- Domingo (0) e Segunda (1): já existem na grade do painel, porém INATIVOS
 -- (o admin reativa só os horários que quiser atender).
@@ -47,4 +47,4 @@ INSERT INTO grade_horarios (negocio_id, dia_semana, hora_inicio, hora_fim, ativo
 ('00000000-0000-4000-8000-000000000001', 1, '10:30', '11:00', false), ('00000000-0000-4000-8000-000000000001', 1, '11:00', '11:30', false), ('00000000-0000-4000-8000-000000000001', 1, '11:30', '12:00', false),
 ('00000000-0000-4000-8000-000000000001', 1, '14:00', '14:30', false), ('00000000-0000-4000-8000-000000000001', 1, '14:30', '15:00', false), ('00000000-0000-4000-8000-000000000001', 1, '15:00', '15:30', false),
 ('00000000-0000-4000-8000-000000000001', 1, '15:30', '16:00', false), ('00000000-0000-4000-8000-000000000001', 1, '16:00', '16:30', false), ('00000000-0000-4000-8000-000000000001', 1, '16:30', '17:00', false)
-ON CONFLICT (negocio_id, dia_semana, hora_inicio) DO NOTHING;
+ON CONFLICT (negocio_id, medium_id, dia_semana, hora_inicio) DO NOTHING;

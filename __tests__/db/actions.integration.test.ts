@@ -51,7 +51,7 @@ describe.skipIf(!DATABASE_URL)('actions — padrões novos, integração com Pos
         { negocioId: NEGOCIO_CASA_ID, diaSemana: diaTeste, horaInicio: '10:00', horaFim: '10:30', ativo: true },
       ])
       .onConflictDoUpdate({
-        target: [schema.gradeHorarios.negocioId, schema.gradeHorarios.diaSemana, schema.gradeHorarios.horaInicio],
+        target: [schema.gradeHorarios.negocioId, schema.gradeHorarios.mediumId, schema.gradeHorarios.diaSemana, schema.gradeHorarios.horaInicio],
         set: { horaFim: schema.gradeHorarios.horaFim, ativo: true },
       })
 

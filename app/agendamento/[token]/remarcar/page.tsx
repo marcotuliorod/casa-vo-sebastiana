@@ -42,6 +42,9 @@ export default async function RemarcarPage({ params, searchParams }: Props) {
     eventoId: agendamento.evento_id,
   })
 
+  // Agenda por profissional: os horários livres são os de quem vai atender
+  const profissional = agendamento.por_profissional ? agendamento.medium_id : null
+
   const data = busca.data && DATA.test(busca.data) ? busca.data : undefined
   const horaInicio = data && busca.hora_inicio && HORA.test(busca.hora_inicio) ? busca.hora_inicio : undefined
   const horaFim = horaInicio && busca.hora_fim && HORA.test(busca.hora_fim) ? busca.hora_fim : undefined
@@ -86,7 +89,7 @@ export default async function RemarcarPage({ params, searchParams }: Props) {
   } else if (data) {
     // Passo 2: horário
     const erroData = erroDeDataAgendamento(data)
-    const { slots, erro } = erroData ? { slots: [], erro: undefined } : await getSlotsDisponiveis(data)
+    const { slots, erro } = erroData ? { slots: [], erro: undefined } : await getSlotsDisponiveis(data, profissional)
     conteudo = (
       <div>
         <Link href={`${base}/remarcar`} className="inline-flex items-center text-sm text-gray-500 hover:text-brand mb-4">
@@ -113,7 +116,7 @@ export default async function RemarcarPage({ params, searchParams }: Props) {
     )
   } else {
     // Passo 1: data
-    const { datasBlockeadas, diasAtivos, datasComSlots } = await getDadosCalendario()
+    const { datasBlockeadas, diasAtivos, datasComSlots } = await getDadosCalendario(profissional)
     conteudo = (
       <div>
         <Link href={base} className="inline-flex items-center text-sm text-gray-500 hover:text-brand mb-4">
@@ -134,7 +137,7 @@ export default async function RemarcarPage({ params, searchParams }: Props) {
             datasBlockeadas={datasBlockeadas}
             diasComAtendimento={diasAtivos}
             datasComSlots={datasComSlots}
-            destino={`${base}/remarcar?data=`}
+            destino={`${base}/remarcar?data={data}`}
           />
         )}
       </div>
