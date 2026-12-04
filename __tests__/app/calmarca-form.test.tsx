@@ -15,11 +15,22 @@ describe('formulário da lista de espera', () => {
     render(<FormListaEspera />)
     fireEvent.change(screen.getByLabelText('Seu nome'), { target: { value: 'Ana Ribeiro' } })
     fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'ana@exemplo.com' } })
+    fireEvent.click(screen.getByLabelText(/Quero receber novidades/))
+    fireEvent.click(screen.getByLabelText(/Autorizo a Calmarca/))
     fireEvent.submit(screen.getByRole('button', { name: 'Quero meu convite' }).closest('form')!)
 
     expect(await screen.findByText(MENSAGEM_PAGINA_DESATUALIZADA)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Recarregar a página' })).toBeInTheDocument()
     expect(screen.getByLabelText('Seu nome')).toHaveValue('Ana Ribeiro')
     expect(screen.getByLabelText('E-mail')).toHaveValue('ana@exemplo.com')
+    expect(screen.getByLabelText(/Quero receber novidades/)).toBeChecked()
+    expect(screen.getByLabelText(/Autorizo a Calmarca/)).toBeChecked()
+  })
+
+  it('a caixa de novidades é opcional e vem desmarcada', () => {
+    render(<FormListaEspera />)
+    const caixa = screen.getByLabelText(/Quero receber novidades/)
+    expect(caixa).not.toBeChecked()
+    expect(caixa).not.toBeRequired()
   })
 })

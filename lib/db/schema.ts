@@ -213,6 +213,10 @@ export const listaEspera = pgTable(
     cidade: text('cidade'),
     /** sozinho ou espaco */
     formato: text('formato').notNull(),
+    /** Marcou a caixa opcional para receber novidades da Calmarca por e-mail */
+    aceitaNovidades: boolean('aceita_novidades').notNull().default(false),
+    /** Quando marcou a caixa (prova do consentimento); vazio se não marcou */
+    novidadesAutorizadasEm: timestamp('novidades_autorizadas_em', { withTimezone: true }),
     criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

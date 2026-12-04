@@ -32,7 +32,7 @@ export default function PrivacidadeCalmarcaPage() {
         <Tabela
           colunas={['De quem são os dados', 'Quem decide sobre os dados (controlador)', 'Papel da Calmarca']}
           linhas={[
-            ['Profissionais e equipes que assinam a Calmarca', 'Calmarca', 'Controladora'],
+            ['Profissionais e equipes que assinam a Calmarca ou entram na lista de espera', 'Calmarca', 'Controladora'],
             [
               'Clientes que agendam ou se inscrevem pela página de um negócio',
               'O negócio que atende o cliente',
@@ -76,12 +76,18 @@ export default function PrivacidadeCalmarcaPage() {
               '6 meses',
             ],
             ['Mensagens trocadas com o suporte', 'Atender o pedido', 'Legítimo interesse (inciso IX)', '2 anos'],
+            [
+              'Nome, e-mail, WhatsApp, atividade e cidade de quem entra na lista de espera, e a data em que autorizou receber novidades',
+              'Enviar o convite e, só para quem marcou a caixa de novidades, mandar novidades da Calmarca por e-mail',
+              'Consentimento (inciso I)',
+              'Até a pessoa pedir a exclusão. As novidades param assim que ela pedir para sair',
+            ],
           ]}
         />
         <p>
-          Não usamos os dados dos assinantes para publicidade de terceiros e não vendemos dados. Podemos mandar
-          novidades da Calmarca por e-mail; você pode deixar de recebê-las a qualquer momento pelo link no rodapé da
-          mensagem.
+          Não usamos esses dados para publicidade de terceiros e não vendemos dados. Podemos mandar novidades da
+          Calmarca por e-mail aos assinantes e a quem autorizou na lista de espera; você pode deixar de recebê-las a
+          qualquer momento pelo link no rodapé da mensagem.
         </p>
       </Secao>
 
