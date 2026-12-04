@@ -13,6 +13,7 @@ import { getSlotsDisponiveis } from '@/lib/queries/availability'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { emailAgendamentoAlterado, emailRemarcacaoAdmin } from '@/lib/email/templates'
 import { enviarEmailComFila } from '@/lib/email/envio'
+import { avisarClienteWhatsApp, avisarDonoWhatsApp } from '@/lib/whatsapp/avisos'
 import { listaDeEmails } from '@/lib/email/cliente'
 import { emailsDeAviso } from '@/lib/negocio/avisos'
 import { doNegocio } from '@/lib/negocio/contexto'
@@ -143,6 +144,10 @@ export async function remarcarAgendamento(
     evento: null,
     tipo: 'admin',
   })
+
+  // WhatsApp (só se o negócio ligou e a pessoa pediu)
+  await avisarClienteWhatsApp('remarcado', agendamento.id)
+  await avisarDonoWhatsApp('remarcado', agendamento.id)
 
   redirect(await caminhoDoNegocio(`/agendamento/${agendamento.tokenPublico}?remarcado=1`))
 }

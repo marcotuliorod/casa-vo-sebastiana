@@ -23,6 +23,7 @@ import { ehOcorrenciaValida } from '@/lib/utils/recorrencia'
 import { normalizarTelefone, validarTelefone } from '@/lib/utils/phone'
 import { erroDeDataAgendamento } from '@/lib/utils/date'
 import { enviarEmailComFila } from '@/lib/email/envio'
+import { avisarClienteWhatsApp, avisarDonoWhatsApp, whatsappNoFormulario } from '@/lib/whatsapp/avisos'
 import { listaDeEmails } from '@/lib/email/cliente'
 import { emailsDeAviso } from '@/lib/negocio/avisos'
 import { LIMITES, MENSAGEM_LIMITE, MENSAGEM_LIMITE_EMAIL, consumirLimite, ipDaRequisicao } from '@/lib/rate-limit'
@@ -74,6 +75,15 @@ export type EstadoFormAgendamento = {
   erro?: string
   campo?: string
 } | null
+
+/**
+ * Escolha de receber os avisos pelo WhatsApp. undefined quando o formulário não
+ * ofereceu a opção (WhatsApp desligado no negócio): o cadastro fica como estava.
+ */
+async function escolhaWhatsApp(formData: FormData): Promise<boolean | undefined> {
+  if (formData.get('whatsapp_oferecido') !== 'sim' || !(await whatsappNoFormulario())) return undefined
+  return formData.get('whatsapp') === 'sim'
+}
 
 export async function criarAgendamento(
   _estado: EstadoFormAgendamento,
@@ -167,7 +177,7 @@ export async function criarAgendamento(
   // 1. Cadastro do cliente (por telefone)
   let cliente
   try {
-    ;[cliente] = await salvarCliente(db, { nome, telefone: telefoneNormalizado, email })
+    ;[cliente] = await salvarCliente(db, { nome, telefone: telefoneNormalizado, email, whatsapp: await escolhaWhatsApp(formData) })
   } catch {
     return { erro: 'Erro ao salvar seus dados. Tente novamente.' }
   }
@@ -249,6 +259,10 @@ export async function criarAgendamento(
     })
   }
 
+  // 4c. WhatsApp (só se o negócio ligou e a pessoa pediu; nunca impede o agendamento)
+  await avisarClienteWhatsApp('recebido', agendamento.id)
+  await avisarDonoWhatsApp('novo', agendamento.id)
+
   // 5. Redirecionar para a página de confirmação
   redirect(await caminhoDoNegocio(`/agendamento/${agendamento.tokenPublico}`))
 }
@@ -311,6 +325,8 @@ export async function inscreverEmEvento(
     return { erro: MENSAGEM_LIMITE_EMAIL, campo: 'email' }
   }
 
+  const whatsapp = await escolhaWhatsApp(formData)
+
   // 3–5. Conferir vagas, salvar o cliente e inscrever numa transação só.
   // A trava (por evento e data) faz inscrições simultâneas esperarem a vez,
   // para que duas pessoas não ocupem a última vaga ao mesmo tempo.
@@ -329,7 +345,7 @@ export async function inscreverEmEvento(
       if (await telefoneDeOutroCadastro(tx, telefoneNormalizado, email)) {
         return { erro: MENSAGEM_TELEFONE_DE_OUTRO_CADASTRO }
       }
-      const [cliente] = await salvarCliente(tx, { nome, telefone: telefoneNormalizado, email })
+      const [cliente] = await salvarCliente(tx, { nome, telefone: telefoneNormalizado, email, whatsapp })
 
       const [novo] = await tx
         .insert(agendamentos)
@@ -390,6 +406,10 @@ export async function inscreverEmEvento(
     evento: null,
     tipo: 'admin',
   })
+
+  // 8. WhatsApp (só se o negócio ligou e a pessoa pediu)
+  await avisarClienteWhatsApp('recebido', agendamento.id)
+  await avisarDonoWhatsApp('novo', agendamento.id)
 
   redirect(await caminhoDoNegocio(`/agendamento/${agendamento.tokenPublico}`))
 }
@@ -458,6 +478,10 @@ export async function cancelarAgendamento(token: string): Promise<{ erro?: strin
     evento: null,
     tipo: 'admin',
   })
+
+  // WhatsApp (só se o negócio ligou e a pessoa pediu)
+  await avisarClienteWhatsApp('cancelado', agendamento.id)
+  await avisarDonoWhatsApp('cancelado', agendamento.id)
 
   return {}
 }

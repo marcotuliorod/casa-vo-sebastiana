@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 
 const getInfoCasa = vi.fn()
 vi.mock('@/lib/queries/casa', async (importOriginal) => ({
@@ -64,7 +64,20 @@ describe('página de privacidade', () => {
     expect(screen.getByText(/até 2 anos depois do seu último/)).toBeInTheDocument()
     expect(screen.getByText(/maiores de 18 anos/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'gov.br/anpd' })).toHaveAttribute('href', 'https://www.gov.br/anpd')
-    expect(screen.getByText(/Versão 1\.2, de 04\/12\/2026/)).toBeInTheDocument()
+    expect(screen.getByText(/Versão 1\.3, de 04\/12\/2026/)).toBeInTheDocument()
+  })
+
+  it('cita o WhatsApp (Meta) só quando o negócio usa os avisos por lá', async () => {
+    await renderPagina()
+    expect(screen.queryByText(/o WhatsApp \(Meta\)/)).not.toBeInTheDocument()
+    cleanup()
+
+    vi.stubEnv('WHATSAPP_TOKEN', 'tok')
+    vi.stubEnv('WHATSAPP_NUMERO_ID', '123')
+    getInfoCasa.mockResolvedValue({ ...INFO_CASA_VAZIA, whatsappAvisos: true })
+    await renderPagina()
+    expect(screen.getByText(/o WhatsApp \(Meta\)/)).toBeInTheDocument()
+    vi.unstubAllEnvs()
   })
 
   it('explica que o negócio decide sobre os dados e a Calmarca só opera o sistema', async () => {

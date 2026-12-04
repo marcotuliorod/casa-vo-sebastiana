@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { ProgressSteps } from '@/components/booking/ProgressSteps'
 import { BookingForm } from '@/components/booking/BookingForm'
+import { whatsappNoFormulario } from '@/lib/whatsapp/avisos'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft } from 'lucide-react'
 import { formatarDataExtenso, ehDataPassada } from '@/lib/utils/date'
@@ -93,6 +94,7 @@ export default async function ConfirmarPage({ searchParams }: Props) {
           horaInicio={hora_inicio}
           horaFim={hora_fim}
           profissional={profissional ? { id: profissional.id, nome: profissional.nome } : undefined}
+          whatsapp={await whatsappNoFormulario()}
         />
       </div>
     </div>

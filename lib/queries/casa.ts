@@ -19,6 +19,10 @@ export interface InfoCasa {
   responsavelDados: string | null
   /** Só para o painel e o repasse: nunca aparece no site. */
   emailRepasse: string | null
+  /** Avisos de agendamento pelo WhatsApp ligados pelo negócio (lib/whatsapp). */
+  whatsappAvisos: boolean
+  /** Celular do negócio que recebe os avisos pelo WhatsApp. Não aparece no site. */
+  whatsappDono: string | null
   /** Nome, artigo, logo e textos do negócio (lib/negocio/identidade). */
   identidade: Identidade
 }
@@ -32,6 +36,8 @@ export const INFO_CASA_VAZIA: InfoCasa = {
   politicaCancelamento: null,
   responsavelDados: null,
   emailRepasse: null,
+  whatsappAvisos: false,
+  whatsappDono: null,
   identidade: IDENTIDADE_NEUTRA,
 }
 
@@ -62,6 +68,8 @@ const infoDoNegocio = cache(async (negocioId: string): Promise<Omit<InfoCasa, 'i
       politicaCancelamento: linha.politicaCancelamento,
       responsavelDados: linha.responsavelDados,
       emailRepasse: linha.emailRepasse,
+      whatsappAvisos: linha.whatsappAvisos,
+      whatsappDono: linha.whatsappDono,
     }
   } catch (erro) {
     console.error('[Casa] Falha ao ler as informações da Casa:', erro instanceof Error ? erro.message : erro)

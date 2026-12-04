@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react'
 import { CampoIsca } from '@/components/shared/CampoIsca'
 import { ConsentimentoDados } from '@/components/booking/ConsentimentoDados'
+import { AvisosWhatsApp } from '@/components/booking/AvisosWhatsApp'
 import { usePhoneMask } from '@/components/booking/usePhoneMask'
 import { FormSemReset, useFormPending } from '@/components/shared/FormSemReset'
 import { inscreverEmEvento, type EstadoFormAgendamento } from '@/lib/actions/booking'
@@ -19,6 +20,8 @@ interface EventoInscricaoFormProps {
   horaInicio: string
   horaFim: string
   ocorrencias: OcorrenciaEvento[]
+  /** Oferece os avisos pelo WhatsApp (negócio com os avisos ligados) */
+  whatsapp?: boolean
 }
 
 function BotaoSubmit() {
@@ -43,6 +46,7 @@ export function EventoInscricaoForm({
   horaInicio,
   horaFim,
   ocorrencias,
+  whatsapp,
 }: EventoInscricaoFormProps) {
   const [estado, action] = useActionState(
     inscreverEmEvento as (estado: EstadoFormAgendamento, formData: FormData) => Promise<EstadoFormAgendamento>,
@@ -228,6 +232,7 @@ export function EventoInscricaoForm({
 
       {ocorrenciasDisponiveis.length > 0 && (
         <>
+          {whatsapp && <AvisosWhatsApp />}
           <ConsentimentoDados erro={erroDo('consentimento')} />
           <BotaoSubmit />
         </>
