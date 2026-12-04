@@ -85,6 +85,13 @@
       "when": 1796345006320,
       "tag": "0011_membros_negocio",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796349066251,
+      "tag": "0012_termos_e_logo",
+      "breakpoints": true
     }
   ]
 }

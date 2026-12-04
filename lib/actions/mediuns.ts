@@ -37,7 +37,7 @@ export async function assumirAgendamento(
   }
 
   if (ag.mediumId) {
-    return { erro: 'Este agendamento já foi assumido por outro médium.' }
+    return { erro: 'Este agendamento já foi assumido por outra pessoa da equipe.' }
   }
 
   // Atribui o médium só se o atendimento ainda estiver livre e ativo, na mesma
@@ -57,7 +57,7 @@ export async function assumirAgendamento(
       .returning({ id: agendamentos.id })
 
     if (atualizados.length === 0) {
-      return { erro: 'Este agendamento já foi assumido por outro médium.' }
+      return { erro: 'Este agendamento já foi assumido por outra pessoa da equipe.' }
     }
   } catch (erro) {
     return { erro: mensagemErro(erro) }

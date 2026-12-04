@@ -1,32 +1,29 @@
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import { getAdminUser } from "@/lib/auth/admin";
-import { Logo } from "@/components/shared/Logo";
-import { AdminNav } from "./AdminNav";
-import { getInfoCasa } from "@/lib/queries/casa";
-import { AvisoPrivacidade } from "@/components/admin/AvisoPrivacidade";
-import { acessoDaSessao, negocioDoPainel } from "@/lib/negocio/painel";
-import { TrocaNegocio } from "./TrocaNegocio";
-import { PrefixoNegocio } from "@/components/negocio/PrefixoNegocio";
-import { getIdentidade } from "@/lib/negocio/identidade-servidor";
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { getAdminUser } from '@/lib/auth/admin'
+import { Logo } from '@/components/shared/Logo'
+import { AdminNav } from './AdminNav'
+import { getInfoCasa } from '@/lib/queries/casa'
+import { AvisoPrivacidade } from '@/components/admin/AvisoPrivacidade'
+import { acessoDaSessao, negocioDoPainel } from '@/lib/negocio/painel'
+import { TrocaNegocio } from './TrocaNegocio'
+import { PrefixoNegocio } from '@/components/negocio/PrefixoNegocio'
+import { getIdentidade } from '@/lib/negocio/identidade-servidor'
+import { maiuscula } from '@/lib/negocio/identidade'
 
 export const metadata = {
-  title: { template: "%s · Painel", default: "Painel" },
+  title: { template: '%s · Painel', default: 'Painel' },
   robots: { index: false, follow: false },
-};
+}
 
-export default async function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // getAdminUser confere a allowlist da plataforma ou o cadastro de dono no banco —
   // o proxy já faz uma checagem, isto é defesa em profundidade caso o layout seja
   // alcançado por outro caminho.
-  const user = await getAdminUser();
+  const user = await getAdminUser()
 
   if (!user) {
-    redirect("/auth/login");
+    redirect('/auth/login')
   }
 
   const [infoCasa, acesso, abertoId, identidade] = await Promise.all([
@@ -34,7 +31,7 @@ export default async function AdminLayout({
     acessoDaSessao(),
     negocioDoPainel(),
     getIdentidade(),
-  ]);
+  ])
 
   // Logo e textos do painel são os do negócio aberto nele (não os do endereço)
   return (
@@ -44,11 +41,7 @@ export default async function AdminLayout({
         <aside className="hidden md:flex md:w-60 flex-col bg-white border-r shadow-sm">
           <div className="p-5 border-b">
             <Logo size="sm" className="flex-col" />
-            <TrocaNegocio
-              negocios={acesso.negocios}
-              abertoId={abertoId}
-              className="mt-3"
-            />
+            <TrocaNegocio negocios={acesso.negocios} abertoId={abertoId} className="mt-3" />
           </div>
           <AdminNav plataforma={user.plataforma} />
         </aside>
@@ -58,11 +51,7 @@ export default async function AdminLayout({
           {/* Header mobile */}
           <header className="md:hidden bg-white border-b px-4 py-3 flex items-center justify-between">
             <Logo size="sm" className="flex-row gap-2" />
-            <TrocaNegocio
-              negocios={acesso.negocios}
-              abertoId={abertoId}
-              className="max-w-[50%]"
-            />
+            <TrocaNegocio negocios={acesso.negocios} abertoId={abertoId} className="max-w-[50%]" />
           </header>
 
           {/* Nav mobile */}
@@ -95,13 +84,13 @@ export default async function AdminLayout({
               href="/admin/consulentes"
               className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
             >
-              Consulentes
+              {maiuscula(identidade.termos.clientes)}
             </Link>
             <Link
               href="/admin/mediuns"
               className="text-xs text-gray-600 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-gray-100"
             >
-              Médiuns
+              {maiuscula(identidade.termos.profissionais)}
             </Link>
             <Link
               href="/admin/recados"
@@ -132,5 +121,5 @@ export default async function AdminLayout({
         </div>
       </div>
     </PrefixoNegocio>
-  );
+  )
 }

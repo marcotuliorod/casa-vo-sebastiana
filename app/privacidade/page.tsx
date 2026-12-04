@@ -34,6 +34,7 @@ function Lista({ children }: { children: React.ReactNode }) {
 export default async function PrivacidadePage() {
   const [infoCasa, identidade] = await Promise.all([getInfoCasa(), getIdentidade()])
   const r = referencias(identidade)
+  const t = identidade.termos
   const contato = emailDeContato(infoCasa)
   const responsavel = infoCasa.responsavelDados
 
@@ -124,8 +125,8 @@ export default async function PrivacidadePage() {
             <Lista>
               <li>as pessoas {r.daCurto} responsáveis pela agenda, com acesso protegido por login;</li>
               <li>
-                os médiuns {r.daCurto} veem a data, o horário e o seu primeiro nome nos atendimentos que
-                ainda não têm médium; o médium que for atender você vê também seu nome completo,
+                os {t.profissionais} {r.daCurto} veem a data, o horário e o seu primeiro nome nos atendimentos que
+                ainda não têm {t.profissional}; o {t.profissional} que for atender você vê também seu nome completo,
                 telefone e as observações que você escreveu;
               </li>
               <li>a empresa que hospeda o servidor do site (Hostinger), onde os dados ficam guardados;</li>
@@ -166,7 +167,7 @@ export default async function PrivacidadePage() {
           <Secao titulo="Segurança">
             <p>
               Os dados ficam em servidor com acesso protegido. Só a equipe autorizada entra no
-              painel, por um link enviado ao e-mail cadastrado. Cada médium vê apenas o necessário
+              painel, por um link enviado ao e-mail cadastrado. Cada {t.profissional} vê apenas o necessário
               para o atendimento que vai fazer. As cópias de segurança são criptografadas antes de
               irem para o Google Drive.
             </p>

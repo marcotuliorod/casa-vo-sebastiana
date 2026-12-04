@@ -39,6 +39,8 @@ export function Logo({ className, size = 'md', href }: LogoProps) {
       alt={identidade.nome}
       preload
       sizes={`${larguraExibida}px`}
+      // Logo enviado pelo painel (/api/logo/...): já vem no tamanho certo
+      unoptimized={arquivo.startsWith('/api/')}
       className={cn('w-auto object-contain', heightClass)}
     />
   ) : (

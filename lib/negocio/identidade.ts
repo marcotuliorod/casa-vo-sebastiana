@@ -6,6 +6,30 @@
 
 export type Genero = 'f' | 'm' | 'n'
 
+/** Como o negócio chama quem atende e quem é atendido, sempre em minúsculas. */
+export interface Termos {
+  profissional: string
+  profissionais: string
+  cliente: string
+  clientes: string
+}
+
+/** Termos de quem não escolheu outros. */
+export const TERMOS_PADRAO: Termos = {
+  profissional: 'profissional',
+  profissionais: 'profissionais',
+  cliente: 'cliente',
+  clientes: 'clientes',
+}
+
+/** Termos da Casa (gravados na migração 0012). */
+export const TERMOS_CASA: Termos = {
+  profissional: 'médium',
+  profissionais: 'médiuns',
+  cliente: 'consulente',
+  clientes: 'consulentes',
+}
+
 export interface Identidade {
   nome: string
   /** Forma curta no meio das frases ("confirmado pela Casa"); null = o nome. */
@@ -20,6 +44,7 @@ export interface Identidade {
   despedida: string | null
   logoHorizontal: string | null
   logoVertical: string | null
+  termos: Termos
 }
 
 /** A Casa de Vó Sebastiana (negócio nº 1): os mesmos valores gravados na migração 0010. */
@@ -34,6 +59,7 @@ export const IDENTIDADE_CASA: Identidade = {
   despedida: 'Que a energia do Orixá abençoe você!',
   logoHorizontal: '/logo-horizontal.png',
   logoVertical: '/logo-vertical.png',
+  termos: TERMOS_CASA,
 }
 
 /** Para endereço de negócio que não existe, ou quando o negócio não pôde ser lido. */
@@ -55,6 +81,7 @@ export function identidadeSimples(nome: string): Identidade {
     despedida: null,
     logoHorizontal: null,
     logoVertical: null,
+    termos: TERMOS_PADRAO,
   }
 }
 
@@ -97,4 +124,14 @@ export function maiuscula(texto: string): string {
 
 export function tituloDoSite(identidade: Identidade): string {
   return identidade.tituloSite?.trim() || `${identidade.nome} — Agendamento online`
+}
+
+/** Termos com a primeira letra maiúscula, para títulos e menus ("Médiuns", "Clientes"). */
+export function termosMaiusculos(termos: Termos): Termos {
+  return {
+    profissional: maiuscula(termos.profissional),
+    profissionais: maiuscula(termos.profissionais),
+    cliente: maiuscula(termos.cliente),
+    clientes: maiuscula(termos.clientes),
+  }
 }

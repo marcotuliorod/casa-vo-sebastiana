@@ -1,6 +1,8 @@
 // Histórico de agendamentos do consulente ("Meus Agendamentos").
 // Só abre com o link enviado ao e-mail do consulente: o token do link fica num
 // cookie httpOnly (app/historico/acesso/route.ts) e é validado aqui.
+import { maiuscula } from '@/lib/negocio/identidade'
+import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { RodapePublico } from '@/components/shared/RodapePublico'
 import { cookies } from 'next/headers'
@@ -38,6 +40,7 @@ export default async function HistoricoPage({ searchParams }: Props) {
     ? Array.from(new Set(agendamentos.map((ag) => ag.medium_id).filter(Boolean) as string[]))
     : []
   const mediumNomes = await getMediunsNomesMap(mediumIds)
+  const { termos } = await getIdentidade()
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-brand-light via-background to-background">
@@ -104,7 +107,7 @@ export default async function HistoricoPage({ searchParams }: Props) {
                     {ag.medium_id && (
                       <div className="flex items-center gap-2 text-xs text-gray-500">
                         <Sparkles className="h-3 w-3 text-brand-gold flex-shrink-0" />
-                        <span>Com: {mediumNomes[ag.medium_id] ?? 'Médium'}</span>
+                        <span>Com: {mediumNomes[ag.medium_id] ?? maiuscula(termos.profissional)}</span>
                       </div>
                     )}
                   </div>

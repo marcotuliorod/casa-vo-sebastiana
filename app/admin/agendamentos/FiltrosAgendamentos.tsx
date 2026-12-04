@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Search, X } from 'lucide-react'
 import type { Medium } from '@/types/database'
+import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
 
 const STATUS_OPTIONS = [
   { valor: '', rotulo: 'Todos' },
@@ -36,6 +37,7 @@ interface FiltrosAgendamentosProps {
 export function FiltrosAgendamentos({ mediuns = [] }: FiltrosAgendamentosProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { termos } = useIdentidade()
   const buscaRef = useRef<HTMLInputElement>(null)
   const dataRef = useRef<HTMLInputElement>(null)
 
@@ -162,7 +164,7 @@ export function FiltrosAgendamentos({ mediuns = [] }: FiltrosAgendamentosProps) 
             onChange={(e) => aplicarFiltro('medium_id', e.target.value)}
             className="h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-gray-700"
           >
-            <option value="">Todos os médiuns</option>
+            <option value="">Todos: {termos.profissionais}</option>
             {mediuns.map((m) => (
               <option key={m.id} value={m.id}>{m.nome}</option>
             ))}

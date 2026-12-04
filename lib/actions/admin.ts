@@ -721,7 +721,7 @@ export async function excluirCliente(id: string): Promise<{ erro?: string }> {
     .where(and(doNegocio(agendamentos), eq(agendamentos.clienteId, id), inArray(agendamentos.status, ['pendente', 'confirmado'])))
 
   if (totalAtivos > 0) {
-    return { erro: `Não é possível excluir: há ${totalAtivos} agendamento(s) ativo(s) para este consulente.` }
+    return { erro: `Não é possível excluir: há ${totalAtivos} agendamento(s) ativo(s) para esta pessoa.` }
   }
 
   // Apaga o consulente com todo o histórico (pedido de exclusão de dados, LGPD).

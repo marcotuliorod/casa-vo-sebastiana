@@ -19,6 +19,8 @@ import { formatarData } from '@/lib/utils/date'
 import { formatarTelefone as fmtPhone } from '@/lib/utils/phone'
 import type { AgendamentoComCliente, AppointmentStatus, Medium } from '@/types/database'
 import { Check, X, Loader2, Download, MessageCircle, Clock, Pencil, Trash2 } from 'lucide-react'
+import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
+import { maiuscula } from '@/lib/negocio/identidade'
 
 interface AppointmentTableProps {
   agendamentos: AgendamentoComCliente[]
@@ -34,6 +36,7 @@ function MediumSelect({
   mediumId: string | null
   mediuns: Medium[]
 }) {
+  const { termos } = useIdentidade()
   const router = useRouter()
   const [, startTransition] = useTransition()
 
@@ -50,7 +53,7 @@ function MediumSelect({
       onChange={handleChange}
       className="text-xs rounded border border-gray-200 px-2 py-1 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-brand-muted max-w-[140px]"
     >
-      <option value="">— sem médium</option>
+      <option value="">— sem {termos.profissional}</option>
       {mediuns.filter((m) => m.ativo).map((m) => (
         <option key={m.id} value={m.id}>{m.nome}</option>
       ))}
@@ -66,8 +69,9 @@ export function celulaCsv(valor: unknown): string {
 }
 
 function ExportarCSVButton({ agendamentos, mediuns = [] }: AppointmentTableProps) {
+  const { termos } = useIdentidade()
   const handleExport = () => {
-    const headers = ['Data', 'Horário', 'Consulente', 'Telefone', 'Médium', 'Status']
+    const headers = ['Data', 'Horário', maiuscula(termos.cliente), 'Telefone', maiuscula(termos.profissional), 'Status']
     const rows = agendamentos.map((ag) => {
       const medium = mediuns.find((m) => m.id === ag.medium_id)?.nome ?? '—'
       return [
@@ -122,6 +126,7 @@ function CardAgendamento({
   atualizando: string | null
 }) {
   const router = useRouter()
+  const { termos } = useIdentidade()
   const [confirmandoCancelamento, setConfirmandoCancelamento] = useState(false)
   const [motivoCancelamento, setMotivoCancelamento] = useState('')
   const [confirmandoExcluir, setConfirmandoExcluir] = useState(false)
@@ -243,7 +248,7 @@ function CardAgendamento({
                   confirmandoCancelamento ? (
                     <div className="flex flex-wrap items-center gap-1">
                       <Input
-                        aria-label="Motivo do cancelamento (opcional, vai no e-mail ao consulente)"
+                        aria-label={`Motivo do cancelamento (opcional, vai no e-mail ao ${termos.cliente})`}
                         placeholder="Motivo (opcional, vai no e-mail)"
                         value={motivoCancelamento}
                         maxLength={300}

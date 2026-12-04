@@ -320,7 +320,7 @@ interface InfoAvisoAdmin {
 function detalhesAdmin(info: InfoAvisoAdmin): Array<[string, string]> {
   return [
     ...(info.tituloEvento ? ([['Evento', info.tituloEvento]] as Array<[string, string]>) : []),
-    ['Consulente', info.nomeCliente],
+    [maiuscula(identidadeDe(info.casa).termos.cliente), info.nomeCliente],
     ['Telefone', info.telefoneCliente],
     ...(info.emailCliente ? ([['E-mail', info.emailCliente]] as Array<[string, string]>) : []),
     ['Data', dataExtenso(info.dataAgendada, false)],
@@ -342,7 +342,7 @@ export function emailNovoAgendamentoAdmin(info: InfoAvisoAdmin): EmailMontado {
 export function emailCancelamentoAdmin(info: InfoAvisoAdmin): EmailMontado {
   return montarEmail({
     assunto: `Cancelamento: ${info.nomeCliente} em ${format(parseISO(info.dataAgendada), 'dd/MM')}`,
-    saudacao: 'Um agendamento foi cancelado pelo consulente.',
+    saudacao: `Um agendamento foi cancelado pelo ${identidadeDe(info.casa).termos.cliente}.`,
     paragrafos: [],
     detalhes: detalhesAdmin(info),
     assinatura: identidadeDe(info.casa).nome,
@@ -357,7 +357,7 @@ export function emailTesteContato(info: { enviadoPor: string | null | undefined;
     saudacao: 'Olá!',
     paragrafos: [
       `Esta é uma mensagem de teste enviada pelo painel ${r.daCurto}.`,
-      'Se você está lendo isto, o e-mail de contato está recebendo mensagens — inclusive os pedidos dos consulentes sobre os dados deles (LGPD).',
+      `Se você está lendo isto, o e-mail de contato está recebendo mensagens — inclusive os pedidos dos ${identidadeDe(info.casa).termos.clientes} sobre os dados deles (LGPD).`,
       'Não é preciso responder.',
     ],
     detalhes: info.enviadoPor ? [['Enviado por', info.enviadoPor]] : [],
@@ -377,17 +377,18 @@ interface InfoAtribuicaoMedium {
 }
 
 export function emailAtribuicaoMedium(info: InfoAtribuicaoMedium): EmailMontado {
-  const r = referencias(identidadeDe(info.casa))
+  const identidade = identidadeDe(info.casa)
+  const r = referencias(identidade)
   return montarEmail({
     assunto: `Novo atendimento em ${format(parseISO(info.dataAgendada), 'dd/MM')} — ${r.nome}`,
     saudacao: `Olá, ${info.nomeMedium}!`,
     paragrafos: [`Você tem um novo atendimento ${r.naNome}.`],
     detalhes: [
-      ['Consulente', info.nomeCliente],
+      [maiuscula(identidade.termos.cliente), info.nomeCliente],
       ['Data', dataExtenso(info.dataAgendada, false)],
       ['Horário', `${info.horaInicio} — ${info.horaFim}`],
     ],
-    despedida: 'Que a energia guie seu trabalho!',
+    despedida: identidade.termos.profissional === 'médium' ? 'Que a energia guie seu trabalho!' : 'Bom trabalho!',
     assinatura: r.nome,
   })
 }

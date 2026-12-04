@@ -11,7 +11,7 @@ import { AdminCard, AdminCardBody } from '@/components/admin/AdminCard'
 import { cn } from '@/lib/utils/cn'
 import { CheckCircle2, Loader2 } from 'lucide-react'
 
-function BotaoSalvar() {
+export function BotaoSalvar() {
   const pending = useFormPending()
   return (
     <Button type="submit" disabled={pending} className="bg-brand hover:bg-brand-hover">
@@ -36,7 +36,7 @@ interface CampoProps {
   maxLength: number
 }
 
-function Campo({ nome, rotulo, ajuda, valor, estado, linhas, tipo, placeholder, maxLength }: CampoProps) {
+export function Campo({ nome, rotulo, ajuda, valor, estado, linhas, tipo, placeholder, maxLength }: CampoProps) {
   const comErro = estado?.campo === nome
   const idAjuda = ajuda ? `${nome}-ajuda` : undefined
   const idErro = comErro ? `${nome}-erro` : undefined
@@ -85,6 +85,7 @@ function Campo({ nome, rotulo, ajuda, valor, estado, linhas, tipo, placeholder, 
 
 export function CasaForm({ info }: { info: InfoCasa }) {
   const [estado, action] = useActionState(salvarInfoCasa, null)
+  const { termos } = info.identidade
 
   return (
     <AdminCard>
@@ -112,7 +113,7 @@ export function CasaForm({ info }: { info: InfoCasa }) {
           </fieldset>
 
           <fieldset className="space-y-4">
-            <legend className="text-sm font-semibold text-gray-800">Para o consulente</legend>
+            <legend className="text-sm font-semibold text-gray-800">Para quem agenda</legend>
             <Campo nome="orientacoes" rotulo="Orientações para o atendimento" valor={info.orientacoes} estado={estado}
               maxLength={2000} linhas={5}
               ajuda="Ex.: chegar 15 minutos antes, roupa clara, o que trazer, como funciona o atendimento." />
@@ -125,7 +126,7 @@ export function CasaForm({ info }: { info: InfoCasa }) {
             <legend className="text-sm font-semibold text-gray-800">Privacidade (LGPD)</legend>
             <Campo nome="responsavel_dados" rotulo="Responsável pelos dados" valor={info.responsavelDados} estado={estado}
               maxLength={200}
-              ajuda="Nome (e CNPJ, se houver) de quem responde pelos dados dos consulentes. Aparece na página de Privacidade." />
+              ajuda={`Nome (e CNPJ, se houver) de quem responde pelos dados dos ${termos.clientes}. Aparece na página de Privacidade.`} />
           </fieldset>
 
           {estado?.erro && !estado.campo && (

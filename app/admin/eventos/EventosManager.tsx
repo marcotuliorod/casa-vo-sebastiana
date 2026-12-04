@@ -82,7 +82,7 @@ function FormEvento({
           <Input
             id="titulo"
             name="titulo"
-            placeholder="Ex: Gira de Umbanda"
+            placeholder="Ex: Encontro em grupo"
             defaultValue={inicial?.titulo ?? ''}
             required
           />

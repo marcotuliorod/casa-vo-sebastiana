@@ -16,6 +16,7 @@ import { formatarTelefone } from '@/lib/utils/phone'
 import { formatarData } from '@/lib/utils/date'
 import { Users, Phone, Calendar, MessageCircle, Pencil, X, Trash2, Loader2 } from 'lucide-react'
 import type { Cliente } from '@/types/database'
+import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
 
 interface ClienteComContagem extends Cliente {
   total_agendamentos: number
@@ -34,6 +35,7 @@ function SubmitSalvarButton() {
 
 function LinhaConsulente({ cliente }: { cliente: ClienteComContagem }) {
   const router = useRouter()
+  const { termos } = useIdentidade()
   const [editando, setEditando] = useState(false)
   const [confirmandoExcluir, setConfirmandoExcluir] = useState(false)
   const [erroExcluir, setErroExcluir] = useState<string | null>(null)
@@ -103,7 +105,7 @@ function LinhaConsulente({ cliente }: { cliente: ClienteComContagem }) {
             {/* Editar */}
             <button
               onClick={() => setEditando(!editando)}
-              title="Editar consulente"
+              title={`Editar ${termos.cliente}`}
               className="flex items-center justify-center h-8 w-8 rounded-md text-gray-400 hover:text-brand hover:bg-brand-light transition-colors"
             >
               {editando ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
@@ -129,7 +131,7 @@ function LinhaConsulente({ cliente }: { cliente: ClienteComContagem }) {
             ) : (
               <button
                 onClick={() => setConfirmandoExcluir(true)}
-                title="Excluir consulente"
+                title={`Excluir ${termos.cliente}`}
                 className="flex items-center justify-center h-8 w-8 rounded-md text-red-400 hover:text-red-600 hover:bg-red-50 transition-colors"
               >
                 <Trash2 className="h-4 w-4" />
@@ -148,7 +150,7 @@ function LinhaConsulente({ cliente }: { cliente: ClienteComContagem }) {
       {/* Formulário de edição inline */}
       {editando && (
         <AdminCardSub>
-          <p className="text-xs font-medium text-gray-600 uppercase mb-3">Editar consulente</p>
+          <p className="text-xs font-medium text-gray-600 uppercase mb-3">Editar {termos.cliente}</p>
           <FormSemReset action={actionEditar} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
@@ -201,7 +203,7 @@ function LinhaConsulente({ cliente }: { cliente: ClienteComContagem }) {
                   id={`notas-${cliente.id}`}
                   name="notas"
                   defaultValue={cliente.notas ?? ''}
-                  placeholder="Observações sobre o consulente"
+                  placeholder="Observações"
                   className="h-8 text-sm"
                 />
               </div>
@@ -233,7 +235,7 @@ export function ConsulentesManager({ clientes }: ConsulentesManagerProps) {
     return (
       <div className="rounded-xl border-2 border-dashed border-gray-200 py-16 text-center">
         <Users className="h-10 w-10 text-gray-300 mx-auto mb-2" />
-        <p className="text-gray-400">Nenhum consulente ainda.</p>
+        <p className="text-gray-400">Ninguém cadastrado ainda.</p>
       </div>
     )
   }
