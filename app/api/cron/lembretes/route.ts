@@ -9,6 +9,7 @@ import { agendamentos, emailQueue, logsEmail } from '@/lib/db/schema'
 import { getAgendamentosParaLembrete } from '@/lib/queries/appointments'
 import { emailConfigurado, enviarEmail, listaDeEmails, type EmailMontado } from '@/lib/email/cliente'
 import { emailLembrete24h, emailLembreteEvento } from '@/lib/email/templates'
+import { avisarClienteWhatsApp } from '@/lib/whatsapp/avisos'
 import { amanha } from '@/lib/utils/date'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { apagarClienteComHistorico, idsCadastrosVencidos } from '@/lib/db/clientes'
@@ -228,8 +229,11 @@ async function processarNegocio({
       casa: infoCasa,
     })
 
-    if (await enviarLembrete(ag.id, ag.clientes.email, email)) processados++
-    else falhas++
+    if (await enviarLembrete(ag.id, ag.clientes.email, email)) {
+      processados++
+      // Junto com o e-mail que deu certo: o lembrete_enviado marcado evita repetir na próxima hora
+      await avisarClienteWhatsApp('lembrete', ag.id)
+    } else falhas++
   }
 
   // ─── Lembretes de Eventos (lembrete_horas por evento) ────────────────────────

@@ -4,6 +4,7 @@ import { CalendarRange } from 'lucide-react'
 import { getEvento, getOcorrenciasEvento } from '@/lib/queries/eventos'
 import { TextoFormatado } from '@/components/shared/TextoFormatado'
 import { EventoInscricaoForm } from './EventoInscricaoForm'
+import { whatsappNoFormulario } from '@/lib/whatsapp/avisos'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -48,6 +49,7 @@ export default async function EventoPage({ params }: PageProps) {
             horaInicio={evento.hora_inicio}
             horaFim={evento.hora_fim}
             ocorrencias={ocorrencias}
+            whatsapp={await whatsappNoFormulario()}
           />
         </div>
 

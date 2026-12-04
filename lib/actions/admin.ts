@@ -16,6 +16,7 @@ import {
   emailCancelamento,
 } from '@/lib/email/templates'
 import { enviarEmailComFila } from '@/lib/email/envio'
+import { avisarClienteWhatsApp } from '@/lib/whatsapp/avisos'
 import { listaDeEmails } from '@/lib/email/cliente'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { apagarClienteComHistorico } from '@/lib/db/clientes'
@@ -94,6 +95,7 @@ export async function atualizarStatusAgendamento(
         evento: 'confirmacao_casa',
         tipo: 'confirmacao_casa',
       })
+      await avisarClienteWhatsApp('confirmado', antes.id)
     }
     if (novoStatus === 'cancelado' && antes.status !== 'cancelado') {
       await enviarEmailComFila({
@@ -103,6 +105,7 @@ export async function atualizarStatusAgendamento(
         evento: 'cancelamento',
         tipo: 'cancelamento',
       })
+      await avisarClienteWhatsApp('cancelado', antes.id)
     }
   } catch (err) {
     console.error('[E-mail] Falha ao preparar e-mail de mudança de status:', mensagemErro(err))
@@ -682,6 +685,7 @@ export async function editarAgendamento(
         evento: 'alteracao',
         tipo: 'alteracao',
       })
+      await avisarClienteWhatsApp('remarcado', antes.id)
     }
   } catch (erro) {
     if (codigoPg(erro) === '23P01') {

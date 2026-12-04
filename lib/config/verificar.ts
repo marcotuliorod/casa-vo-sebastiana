@@ -19,6 +19,10 @@ export function verificarConfiguracao(env: NodeJS.ProcessEnv = process.env): Res
   if (vazio('RESEND_API_KEY') || (vazio('EMAIL_FROM') && vazio('AUTH_EMAIL_FROM'))) {
     avisos.push('RESEND_API_KEY ou EMAIL_FROM vazios: nenhum e-mail é enviado (ficam na fila).')
   }
+  // WhatsApp é opcional: só avisa quando ficou pela metade
+  if (vazio('WHATSAPP_TOKEN') !== vazio('WHATSAPP_NUMERO_ID')) {
+    avisos.push('WHATSAPP_TOKEN e WHATSAPP_NUMERO_ID: preencha as duas ou nenhuma; com uma só, o WhatsApp fica desligado.')
+  }
   if (vazio('ADMIN_EMAILS') && vazio('ADMIN_EMAIL_NOTIFICACOES')) {
     avisos.push('ADMIN_EMAILS e ADMIN_EMAIL_NOTIFICACOES vazios: ninguém entra no painel.')
   }

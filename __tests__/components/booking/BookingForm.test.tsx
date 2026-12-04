@@ -247,4 +247,19 @@ describe('BookingForm', () => {
       mockEstado = null
     })
   })
+
+  describe('avisos pelo WhatsApp', () => {
+    it('não aparece quando o negócio não usa WhatsApp', () => {
+      render(<BookingForm {...DEFAULT_PROPS} />)
+      expect(screen.queryByRole('checkbox', { name: /WhatsApp/ })).not.toBeInTheDocument()
+    })
+
+    it('aparece desmarcado quando o negócio usa (a pessoa precisa pedir)', () => {
+      const { container } = render(<BookingForm {...DEFAULT_PROPS} whatsapp />)
+      const caixa = screen.getByRole('checkbox', { name: /WhatsApp/ })
+      expect(caixa).not.toBeChecked()
+      expect(caixa).not.toBeRequired()
+      expect(container.querySelector('input[name="whatsapp_oferecido"]')).toHaveValue('sim')
+    })
+  })
 })

@@ -79,6 +79,8 @@ describe('templates de e-mail', () => {
       politicaCancelamento: 'Cancele pelo link.',
       responsavelDados: null,
       emailRepasse: null,
+      whatsappAvisos: false,
+      whatsappDono: null,
       identidade: IDENTIDADE_CASA,
     }
 
