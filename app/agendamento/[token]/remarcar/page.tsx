@@ -128,7 +128,7 @@ export default async function RemarcarPage({ params, searchParams }: Props) {
         </Link>
         <h1 className="text-xl font-serif font-semibold text-brand-dark mb-1">Remarcar agendamento</h1>
         <p className="text-sm text-gray-500 mb-6">
-          Hoje: {formatarDataExtensoTitulo(agendamento.data_agendada)}, às {agendamento.hora_inicio.slice(0, 5)}.
+          Data marcada: {formatarDataExtensoTitulo(agendamento.data_agendada)}, às {agendamento.hora_inicio.slice(0, 5)}.
           Escolha a nova data.
         </p>
         {datasComSlots.length === 0 ? (

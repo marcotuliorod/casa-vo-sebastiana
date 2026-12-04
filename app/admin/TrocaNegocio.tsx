@@ -8,9 +8,11 @@ interface Props {
   negocios: NegocioDoPainel[]
   abertoId: string
   className?: string
+  /** Seletor numa linha e o botão embaixo: no menu lateral, para o nome não ficar cortado */
+  empilhado?: boolean
 }
 
-export function TrocaNegocio({ negocios, abertoId, className }: Props) {
+export function TrocaNegocio({ negocios, abertoId, className, empilhado = false }: Props) {
   const aberto = negocios.find((n) => n.id === abertoId)
   if (negocios.length <= 1) {
     return aberto ? (
@@ -22,17 +24,22 @@ export function TrocaNegocio({ negocios, abertoId, className }: Props) {
       </p>
     ) : null
   }
+  // O painel desenha o seletor duas vezes (menu lateral e topo do celular): ids diferentes
+  const idSeletor = empilhado ? 'troca-negocio-menu' : 'troca-negocio'
   return (
-    <form action={abrirNoPainel} className={`flex items-center gap-2 ${className ?? ''}`}>
-      <label htmlFor="troca-negocio" className="sr-only">
+    <form
+      action={abrirNoPainel}
+      className={`flex min-w-0 gap-2 ${empilhado ? 'flex-col items-start' : 'items-center'} ${className ?? ''}`}
+    >
+      <label htmlFor={idSeletor} className="sr-only">
         Negócio aberto no painel
       </label>
       <select
-        id="troca-negocio"
+        id={idSeletor}
         name="negocio_id"
         key={abertoId}
         defaultValue={abertoId}
-        className="min-w-0 flex-1 h-8 rounded-md border border-input bg-background px-2 text-sm"
+        className={`${empilhado ? 'w-full' : 'min-w-0 flex-1'} h-9 truncate rounded-md border border-input bg-white px-2 text-sm font-medium text-[#1E3833]`}
       >
         {negocios.map((n) => (
           <option key={n.id} value={n.id}>
@@ -41,8 +48,8 @@ export function TrocaNegocio({ negocios, abertoId, className }: Props) {
           </option>
         ))}
       </select>
-      <button type="submit" className="shrink-0 text-xs font-medium text-brand hover:underline">
-        Abrir
+      <button type="submit" className="shrink-0 py-1 text-xs font-medium text-brand hover:underline">
+        {empilhado ? 'Abrir este negócio' : 'Abrir'}
       </button>
     </form>
   )

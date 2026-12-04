@@ -22,6 +22,7 @@ import {
 import { comoOperacaoGeral } from '@/lib/negocio/contexto'
 import { FUSO_HORARIO_BR } from '@/lib/utils/date'
 import { normalizarTelefone } from '@/lib/utils/phone'
+import { EMAIL_CALMARCA } from '@/lib/termos/versao'
 
 export const SLUG_DEMONSTRACAO = 'espaco-respiro'
 
@@ -125,6 +126,9 @@ export async function criarDemonstracao(emailDono: string, agora: Date = new Dat
         negocioId: id,
         endereco: 'Rua Exemplo, 100, sala 3 · Santo Agostinho, Belo Horizonte',
         telefoneContato: '(31) 90000-0000',
+        // Privacidade completa (sem o aviso de pendência no painel): quem escrever fala com a Calmarca
+        emailContato: EMAIL_CALMARCA,
+        responsavelDados: 'Calmarca (negócio de demonstração)',
         orientacoes: 'Chegue 5 minutos antes. Use roupas confortáveis.',
         politicaCancelamento: 'Se não puder vir, cancele pelo link do e-mail até 12 horas antes.',
       })

@@ -42,6 +42,7 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
     eventoId: agendamento.evento_id,
   })
   const infoCasa = await getInfoCasa()
+  const mostrarRemarcado = Boolean(remarcado) && podeCancel
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-brand-light via-background to-background">
@@ -50,15 +51,18 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
           <Logo size="sm" href="/" />
         </div>
 
-        {remarcado && podeCancel && (
-          <div role="status" className="mb-4 rounded-xl bg-brand-green/20 border border-brand-green p-4 text-center">
+        {mostrarRemarcado && (
+          <div role="status" className="mb-6 rounded-xl bg-brand-green/20 border border-brand-green p-4 text-center">
             <p className="font-semibold text-gray-800">Agendamento remarcado!</p>
-            <p className="text-sm text-gray-600">Enviamos a nova data e o novo horário para o seu e-mail.</p>
+            <p className="text-sm text-gray-600">
+              Enviamos a nova data e o novo horário para o seu e-mail.
+              {agendamento.status === 'pendente' ? ` Agora é só aguardar a confirmação ${referencias(identidade).daCurto}.` : ''}
+            </p>
           </div>
         )}
 
-        {/* Banner: aguardando confirmação */}
-        {agendamento.status === 'pendente' && (
+        {/* Banner: aguardando confirmação (logo depois de remarcar, o aviso acima já diz isso) */}
+        {agendamento.status === 'pendente' && !mostrarRemarcado && (
           <div className="mb-6 rounded-xl bg-brand-suave border border-brand-muted/40 p-4 text-center">
             <p className="flex items-center justify-center gap-1.5 font-semibold text-brand-dark">
               <Clock className="h-4 w-4" aria-hidden="true" />
