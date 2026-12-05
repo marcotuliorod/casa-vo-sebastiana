@@ -24,14 +24,18 @@ export default async function SuportePainelPage() {
       <div>
         <h1 className="text-2xl font-serif font-bold text-gray-900">Relatar problema</h1>
         <p className="text-sm text-gray-600 mt-1">
-          Algo no sistema não funcionou? Conte para o {SETOR_SUPORTE}. Cada chamado recebe um número, e a resposta
-          chega por e-mail em {PRAZO_RESPOSTA}. Também dá para escrever para {EMAIL_CALMARCA}.
+          Algo não funcionou como deveria? Conte para o {SETOR_SUPORTE}. Cada chamado recebe um número, e a
+          resposta chega por e-mail em {PRAZO_RESPOSTA}. Se preferir, escreva para{' '}
+          <a href={`mailto:${EMAIL_CALMARCA}`} className="underline underline-offset-2">
+            {EMAIL_CALMARCA}
+          </a>
+          .
         </p>
       </div>
 
       <AdminCard className="bg-white">
         <AdminCardBody>
-          <FormChamado origem="painel" emailDaSessao={usuario.email} pagina="/admin/suporte" />
+          <FormChamado origem="painel" emailDaSessao={usuario.email} />
         </AdminCardBody>
       </AdminCard>
 

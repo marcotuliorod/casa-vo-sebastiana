@@ -31,7 +31,7 @@ export async function avisarErro(info: {
   const linhas: [string, string][] = [
     ['Onde', ONDE[info.origem]],
     ['Página', info.pagina ?? 'não informada'],
-    ['Vezes até agora', String(info.contagem)],
+    ['Ocorrências até agora', String(info.contagem)],
     ['Mensagem', info.mensagem],
   ]
   const resultado = await enviarEmail(para, {
@@ -49,8 +49,8 @@ export async function avisarErro(info: {
         ([r, v]) =>
           `<tr><td style="padding:2px 12px 2px 0;color:#6b7280;vertical-align:top">${escapeHtml(r)}</td><td>${escapeHtml(v)}</td></tr>`
       )
-      .join('')}</table><p><a href="${escapeHtml(link)}">Ver detalhes na tela Saúde do sistema</a></p><p style="color:#6b7280;font-size:13px">Você recebe no máximo um aviso por dia sobre o mesmo erro.</p>`,
-    remetenteNome: 'Calmarca Monitoramento',
+      .join('')}</table><p><a href="${escapeHtml(link)}">Ver detalhes em Saúde do sistema, no painel</a></p><p style="color:#6b7280;font-size:13px">Você recebe no máximo um aviso por dia sobre o mesmo erro.</p>`,
+    remetenteNome: 'Monitoramento Calmarca',
   })
   if (!resultado.sucesso) process.stderr.write(`[Erros] Aviso por e-mail recusado: ${resultado.erro}\n`)
 }

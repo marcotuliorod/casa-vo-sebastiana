@@ -42,7 +42,7 @@ export function FormChamado(props: Props) {
     setPreparando(false)
     if (arquivoRef.current) arquivoRef.current.value = ''
     if (!reduzida) {
-      setErroImagem('Não conseguimos abrir essa imagem. Tente outra, em JPG ou PNG.')
+      setErroImagem('Não conseguimos abrir essa imagem. Tente outra, em JPG, PNG ou WebP.')
       return
     }
     setImagem({ arquivo: reduzida, url: URL.createObjectURL(reduzida) })
@@ -52,6 +52,15 @@ export function FormChamado(props: Props) {
     e.preventDefault()
     const dados = new FormData(e.currentTarget)
     dados.delete('arquivo')
+    // No painel, a página onde o problema apareceu é a anterior (se for do próprio site)
+    if (props.origem === 'painel' && !props.pagina && document.referrer) {
+      try {
+        const anterior = new URL(document.referrer)
+        if (anterior.origin === window.location.origin) dados.set('pagina', anterior.pathname)
+      } catch {
+        // endereço anterior inválido: fica sem página
+      }
+    }
     if (imagem) dados.set('print', imagem.arquivo)
     iniciar(() => despachar(dados))
   }
@@ -64,8 +73,8 @@ export function FormChamado(props: Props) {
         </p>
         <p>
           {estado.comEmail
-            ? `Mandamos a confirmação para o seu e-mail. A resposta chega em ${PRAZO_RESPOSTA}.`
-            : 'Obrigado por avisar. Como você não deixou e-mail, não conseguiremos responder, mas vamos olhar o problema.'}
+            ? `Enviamos a confirmação para o seu e-mail. A resposta chega em ${PRAZO_RESPOSTA}.`
+            : 'Agradecemos o aviso. Como você não deixou e-mail, não teremos como responder, mas vamos verificar o problema.'}
         </p>
       </div>
     )
@@ -91,10 +100,10 @@ export function FormChamado(props: Props) {
           rows={5}
           defaultValue={valores?.descricao}
           aria-describedby="ajuda-descricao"
-          placeholder="Ex.: cliquei em Confirmar horário e a página ficou carregando."
+          placeholder="Ex.: cliquei em “Confirmar horário” e a página não parou de carregar."
         />
         <p id="ajuda-descricao" className="text-xs text-gray-600">
-          Conte o que você tentou fazer e o que apareceu na tela. Não escreva dados de saúde nem de outras pessoas.
+          Conte o que você tentou fazer e o que apareceu na tela. Não inclua dados de saúde nem informações de outras pessoas.
         </p>
       </div>
 
@@ -117,7 +126,7 @@ export function FormChamado(props: Props) {
               aria-describedby="ajuda-email"
             />
             <p id="ajuda-email" className="text-xs text-gray-600">
-              Só para respondermos.
+              Usamos só para responder a você.
             </p>
           </div>
         </div>
@@ -134,7 +143,7 @@ export function FormChamado(props: Props) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={imagem.url} alt="Imagem da tela escolhida" className="h-24 w-auto rounded border object-contain" />
             <Button type="button" variant="outline" size="sm" onClick={() => setImagem(null)}>
-              <X className="mr-1 h-4 w-4" aria-hidden="true" /> Tirar imagem
+              <X className="mr-1 h-4 w-4" aria-hidden="true" /> Remover imagem
             </Button>
           </div>
         ) : (
@@ -156,7 +165,7 @@ export function FormChamado(props: Props) {
           </label>
         )}
         <p className="text-xs text-gray-600">
-          Antes de enviar, confira se a imagem não mostra nomes, telefones ou dados de outras pessoas.
+          Antes de enviar, confira se a imagem não mostra nomes, telefones ou outros dados pessoais.
         </p>
         {erroImagem ? (
           <p role="alert" className="text-sm text-red-700">

@@ -45,6 +45,8 @@ const navItems: ItemNav[] = [
 ]
 
 const itemSuporte: ItemNav = { href: '/admin/suporte', label: 'Relatar problema', curto: 'Suporte', icone: LifeBuoy, exact: false }
+// Para a plataforma a mesma tela lista todos os chamados
+const itemChamados: ItemNav = { ...itemSuporte, label: 'Chamados de suporte', curto: 'Chamados' }
 const itemSaude: ItemNav = { href: '/admin/saude', label: 'Saúde do sistema', curto: 'Saúde', icone: Activity, exact: false }
 const itemNegocios: ItemNav = { href: '/admin/negocios', label: 'Negócios', icone: Building2, exact: false }
 const itemIndicadores: ItemNav = { href: '/admin/indicadores', label: 'Painel de produto', curto: 'Produto', icone: BarChart3, exact: false }
@@ -61,7 +63,7 @@ export type PainelRestrito = 'exportacao' | 'suspenso' | null
 function itensDoMenu(plataforma: boolean, restrito: PainelRestrito): ItemNav[] {
   if (restrito === 'exportacao') return [itemExportar]
   if (restrito === 'suspenso') return [itemAssinatura, itemExportar, itemSuporte]
-  return plataforma ? [...navItems, itemNegocios, itemIndicadores, itemSaude, itemSuporte] : [...navItems, itemSuporte]
+  return plataforma ? [...navItems, itemNegocios, itemIndicadores, itemSaude, itemChamados] : [...navItems, itemSuporte]
 }
 
 function estaAtivo(item: ItemNav, pathname: string): boolean {

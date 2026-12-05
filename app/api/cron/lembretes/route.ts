@@ -153,10 +153,14 @@ export async function GET(request: NextRequest) {
         .returning({ id: emailQueue.id })
       return logs.length + fila.length
     })
-    // Chamados de suporte, imagens da tela e erros antigos (lib/suporte/retencao.ts)
-    registrosApagados += await limparSuporteAntigo(agora)
   } catch (erro) {
     console.error('[Cron lembretes] Falha na limpeza de registros antigos:', erro instanceof Error ? erro.message : erro)
+  }
+  // Chamados de suporte, imagens da tela e erros antigos (lib/suporte/retencao.ts)
+  try {
+    registrosApagados += await limparSuporteAntigo(agora)
+  } catch (erro) {
+    console.error('[Cron lembretes] Falha na limpeza dos chamados e erros antigos:', erro instanceof Error ? erro.message : erro)
   }
 
   return NextResponse.json({

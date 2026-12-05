@@ -18,6 +18,12 @@ const schema = z.object({
 })
 
 export async function POST(req: NextRequest) {
+  if (Number(req.headers.get('content-length') ?? 0) > 12_000) return new NextResponse(null, { status: 413 })
+  // Só aceita pedidos do próprio site (o navegador manda Origin num fetch POST)
+  const origem = req.headers.get('origin')
+  if (origem && origem !== req.nextUrl.origin && !origem.endsWith(`//${req.headers.get('host')}`)) {
+    return new NextResponse(null, { status: 403 })
+  }
   const texto = await req.text().catch(() => '')
   if (texto.length > 12_000) return new NextResponse(null, { status: 413 })
   let dados: z.infer<typeof schema>

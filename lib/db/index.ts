@@ -10,11 +10,10 @@ declare global {
   var __dbClient: postgres.Sql | undefined
 }
 
+// Também em produção: o instrumentation.ts (registro de erros) carrega este módulo numa
+// cópia separada, e assim as duas cópias usam o mesmo conjunto de conexões.
 const client = global.__dbClient ?? postgres(process.env.DATABASE_URL!)
-
-if (process.env.NODE_ENV !== 'production') {
-  global.__dbClient = client
-}
+global.__dbClient = client
 
 // Cada consulta roda com a barreira de negócio do próprio banco (ver isolamento.ts)
 export const db = drizzle(

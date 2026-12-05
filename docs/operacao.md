@@ -194,7 +194,7 @@ O servidor manda e-mail para `ADMIN_EMAIL_NOTIFICACOES` quando:
   7 dias e quantas vezes o monitor encontrou problema). Quando algo precisa de atenção, o
   assunto começa com "ATENÇÃO".
 
-O site também avisa por e-mail (remetente "Calmarca Monitoramento") quando um **erro novo**
+O site também avisa por e-mail (remetente "Monitoramento Calmarca") quando um **erro novo**
 aparece, ou quando um erro volta depois de um dia sem aviso: no máximo um aviso por dia para o
 mesmo erro e dez por hora no total. A lista fica no painel, em **Saúde do sistema**
 (calmarca.com/admin/saude, só para a plataforma), onde cada erro pode ser marcado como resolvido.
@@ -209,8 +209,9 @@ inteira. Para isso existe o workflow `.github/workflows/vigia-externo.yml`: a ca
 dos servidores do GitHub, ele abre calmarca.com e agenda.mtrm.tech. Se não responderem (3
 tentativas), ele abre uma issue "Site fora do ar" no repositório, e o GitHub manda o aviso por
 e-mail ao dono; quando o site volta, ele comenta e fecha a issue. O GitHub pode atrasar alguns
-minutos as execuções agendadas. Se nada disso chegar, o sinal continua sendo **não chegar** o
-resumo diário.
+minutos as execuções agendadas, e desliga as agendadas depois de 60 dias sem nenhuma atividade
+no repositório (basta reativar na aba Actions). Última garantia: se o resumo diário das 08:00
+não chegar, desconfie de queda do servidor.
 
 Histórico do monitor:
 
@@ -242,15 +243,23 @@ chamado recebe um número (nº 0001, nº 0002...), e:
 
 - quem abriu recebe a confirmação por e-mail, se deixou o endereço (no painel, sempre);
 - a plataforma (`ADMIN_EMAIL_NOTIFICACOES`) recebe o aviso; responder a esse e-mail responde a
-  quem abriu;
+  quem abriu (quando a pessoa deixou e-mail). Nas páginas públicas a confirmação não repete o
+  nome nem o texto digitados, e cada e-mail recebe no máximo 3 confirmações por dia;
 - em calmarca.com/admin/suporte a plataforma vê todos os chamados e muda a situação (aberto, em
-  andamento, resolvido). Ao marcar como resolvido com uma resposta, a resposta vai por e-mail;
+  andamento, resolvido). Ao marcar como resolvido com uma resposta (ou mudar a resposta de um
+  chamado já resolvido), a resposta vai por e-mail;
 - o dono de negócio vê ali os chamados que ele mesmo abriu.
 
 Os e-mails saem como "Suporte Calmarca <suporte@calmarca.com>" (ou `EMAIL_FROM_SUPORTE`), com
-respostas para calmarca.agenda@gmail.com. A imagem da tela é opcional, reduzida no navegador
-(sem os dados escondidos da foto) e apagada 30 dias depois de o chamado ser resolvido; o
-chamado é apagado 1 ano depois de resolvido (cron de hora em hora, `lib/suporte/retencao.ts`).
+respostas para calmarca.agenda@gmail.com. Se o Resend recusar esse remetente, o e-mail sai pelo
+`EMAIL_FROM`. A imagem da tela é opcional e reduzida no navegador (o que também apaga os dados
+ocultos da foto, como local e data). Ela é apagada 30 dias depois de o chamado ser resolvido, ou
+180 dias depois de aberto, se ele nunca for resolvido; o chamado é apagado 1 ano depois de
+resolvido (cron de hora em hora, `lib/suporte/retencao.ts`).
+
+Erros vindos do navegador (`/api/erros`, rota pública) só geram e-mail depois de 5
+ocorrências e têm um limite próprio de 3 avisos por hora, para que mensagens inventadas não
+esgotem os avisos dos erros do servidor.
 
 ## Registros (logs) do servidor
 

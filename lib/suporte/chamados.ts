@@ -23,6 +23,8 @@ export const PRINT_MAIOR_LADO = 1600
 
 /** Imagens da tela são apagadas este tempo depois de o chamado ser resolvido. */
 export const RETENCAO_PRINT_DIAS = 30
+/** Imagem de chamado nunca resolvido: apagada este tempo depois de aberto. */
+export const RETENCAO_PRINT_MAXIMA_DIAS = 180
 /** Chamados resolvidos são apagados depois deste tempo. */
 export const RETENCAO_CHAMADO_DIAS = 365
 

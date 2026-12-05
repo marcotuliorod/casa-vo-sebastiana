@@ -27,7 +27,7 @@ export default async function ChamadoPage({ params }: Props) {
   if (!usuario?.email) redirect('/auth/login')
   const numero = Number((await params).numero)
   if (!Number.isInteger(numero) || numero <= 0) notFound()
-  const linha = await chamadoPorNumero(numero)
+  const linha = await chamadoPorNumero(numero, { comImagem: usuario.plataforma })
   // Dono de negócio só vê os chamados que ele mesmo abriu pelo painel
   if (
     !linha ||
@@ -42,7 +42,7 @@ export default async function ChamadoPage({ params }: Props) {
     ['Atualizado em', quando(c.atualizadoEm)],
     ...(usuario.plataforma
       ? ([
-          ['De onde', c.origem === 'painel' ? 'Painel (dono do negócio)' : 'Página pública (cliente ou visitante)'],
+          ['Origem', c.origem === 'painel' ? 'Painel (dono do negócio)' : 'Página pública (cliente ou visitante)'],
           ['Negócio', linha.negocio ?? 'Calmarca'],
           ['Nome', c.nome ?? 'não informado'],
           ['E-mail', c.email ?? 'não informado'],
@@ -87,7 +87,7 @@ export default async function ChamadoPage({ params }: Props) {
         </AdminCardBody>
         {c.resposta ? (
           <AdminCardSub>
-            <p className="text-sm font-medium text-gray-900">Resposta do suporte</p>
+            <p className="text-sm font-medium text-gray-900">Resposta do Suporte Calmarca</p>
             <p className="mt-1 whitespace-pre-line text-sm text-gray-700">{c.resposta}</p>
           </AdminCardSub>
         ) : null}

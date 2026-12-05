@@ -1,7 +1,7 @@
 // Leituras dos chamados para as telas do painel (sempre como operação geral: a
 // tabela é da plataforma, fora da barreira por negócio).
 
-import { and, count, desc, eq, gte, ne, sql } from 'drizzle-orm'
+import { and, count, desc, eq, getTableColumns, gte, ne, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { chamados, errosSistema, negocios } from '@/lib/db/schema'
 import { comoOperacaoGeral } from '@/lib/negocio/contexto'
@@ -51,10 +51,13 @@ export function chamadosDoEmail(email: string): Promise<ChamadoDaLista[]> {
   )
 }
 
-export async function chamadoPorNumero(numero: number) {
+/** Um chamado; a imagem da tela (pesada) só vem quando pedida (plataforma). */
+export async function chamadoPorNumero(numero: number, { comImagem = false } = {}) {
+  const { printImagem: _imagem, ...semImagem } = getTableColumns(chamados)
+  const colunas = comImagem ? getTableColumns(chamados) : { ...semImagem, printImagem: sql<string | null>`null` }
   const [linha] = await comoOperacaoGeral(() =>
     db
-      .select({ chamado: chamados, negocio: negocios.nome })
+      .select({ chamado: colunas, negocio: negocios.nome })
       .from(chamados)
       .leftJoin(negocios, eq(negocios.id, chamados.negocioId))
       .where(eq(chamados.numero, numero))
@@ -71,10 +74,11 @@ export async function resumoDeSaude(dias = 7) {
       db.select({ n: count() }).from(chamados).where(ne(chamados.estado, 'resolvido')),
       db.select({ n: count() }).from(chamados).where(gte(chamados.criadoEm, desde)),
       db.select({ n: count() }).from(errosSistema).where(gte(errosSistema.ultimoEm, desde)),
+      // Pendentes: os mesmos 30 dias da lista da tela Saúde do sistema
       db
         .select({ n: count() })
         .from(errosSistema)
-        .where(and(gte(errosSistema.ultimoEm, desde), sql`${errosSistema.resolvidoEm} is null`)),
+        .where(and(gte(errosSistema.ultimoEm, new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)), sql`${errosSistema.resolvidoEm} is null`)),
     ])
     return {
       chamadosAbertos: abertos.n,

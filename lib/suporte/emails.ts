@@ -21,16 +21,18 @@ function saudacao(nome: string | null): string {
   return primeiro ? `Olá, ${primeiro}!` : 'Olá!'
 }
 
-export function emailChamadoRecebido(info: { numero: number; nome: string | null; descricao: string }): EmailMontado {
+/** Confirmação a quem abriu. Sem nome e descrição (páginas públicas), não repete nada do que foi digitado. */
+export function emailChamadoRecebido(info: { numero: number; nome: string | null; descricao: string | null }): EmailMontado {
   const numero = numeroDoChamado(info.numero)
+  const descricao = info.descricao
   return montarEmail({
     assunto: `Recebemos seu chamado ${numero}`,
     saudacao: saudacao(info.nome),
     paragrafos: [
-      `Recebemos o problema que você relatou. O número do chamado é ${numero}.`,
-      `Vamos responder por e-mail em ${PRAZO_RESPOSTA}. Se quiser acrescentar algo, é só responder a esta mensagem e citar o número.`,
+      `Recebemos o problema que você relatou. Seu chamado é o ${numero}.`,
+      `Vamos responder por e-mail em ${PRAZO_RESPOSTA}. Se quiser acrescentar algo, é só responder a este e-mail.`,
     ],
-    detalhes: [['O que você contou', info.descricao.length > 300 ? `${info.descricao.slice(0, 300)}…` : info.descricao]],
+    detalhes: descricao ? [['O que você contou', descricao.length > 300 ? `${descricao.slice(0, 300)}…` : descricao]] : [],
     assinatura: SETOR_SUPORTE,
   })
 }
@@ -40,7 +42,7 @@ export function emailChamadoResolvido(info: { numero: number; nome: string | nul
   return montarEmail({
     assunto: `Chamado ${numero} resolvido`,
     saudacao: saudacao(info.nome),
-    paragrafos: [`O chamado ${numero} foi resolvido.`],
+    paragrafos: [`Seu chamado ${numero} foi resolvido. Veja a resposta abaixo.`],
     observacoes: [info.resposta, 'Se o problema continuar, é só responder a esta mensagem.'],
     assinatura: SETOR_SUPORTE,
   })
@@ -60,13 +62,13 @@ export function emailChamadoParaPlataforma(info: {
 }): EmailMontado {
   const numero = numeroDoChamado(info.numero)
   const linhas: [string, string][] = [
-    ['De onde', info.origem === 'painel' ? 'Painel (dono do negócio)' : 'Página pública (cliente ou visitante)'],
+    ['Origem', info.origem === 'painel' ? 'Painel (dono do negócio)' : 'Página pública (cliente ou visitante)'],
     ['Negócio', info.negocio ?? 'Calmarca'],
     ['Nome', info.nome ?? 'não informado'],
     ['E-mail', info.email ?? 'não informado'],
     ['Página', info.pagina ?? 'não informada'],
     ['Navegador', info.navegador ?? 'não informado'],
-    ['Imagem da tela', info.temPrint ? 'anexada no painel' : 'não enviada'],
+    ['Imagem da tela', info.temPrint ? 'disponível no painel' : 'não enviada'],
   ]
   return {
     assunto: `Chamado ${numero}: ${info.descricao.replace(/\s+/g, ' ').slice(0, 60)}`,

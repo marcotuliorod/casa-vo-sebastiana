@@ -24,7 +24,8 @@ export function RodapePublico({ className }: { className?: string }) {
   // Lida no clique (o endereço completo do navegador, com o nome do negócio).
   const linkSuporte = (de?: string) => {
     const busca = new URLSearchParams()
-    if (de) busca.set('de', de)
+    // Sem códigos de acesso (tokens dos links de agendamento e do portal) no endereço
+    if (de) busca.set('de', de.split('/').map((t) => (/^(?=.*\d)[A-Za-z0-9_-]{16,}$/.test(t) ? ':codigo' : t)).join('/'))
     if (prefixo) busca.set('negocio', prefixo.slice(1))
     return `/suporte${busca.size ? `?${busca}` : ''}`
   }

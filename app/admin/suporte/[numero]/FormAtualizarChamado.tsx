@@ -43,7 +43,7 @@ export function FormAtualizarChamado({ numero, estado, temEmail }: { numero: num
         <Textarea id="resposta" name="resposta" rows={4} maxLength={3000} aria-describedby="ajuda-resposta" />
         <p id="ajuda-resposta" className="text-xs text-gray-600">
           {temEmail
-            ? 'Ao marcar como resolvido, a resposta vai por e-mail para quem abriu o chamado, assinada pelo Suporte Calmarca.'
+            ? 'A resposta vai por e-mail para quem abriu o chamado, assinada pelo Suporte Calmarca, quando a situação é Resolvido (ao resolver ou ao mudar a resposta de um chamado já resolvido).'
             : 'Quem abriu não deixou e-mail: a resposta fica guardada só aqui.'}
         </p>
       </div>

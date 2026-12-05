@@ -29,14 +29,14 @@ export default async function SaudePage() {
       <div>
         <h1 className="text-2xl font-serif font-bold text-gray-900">Saúde do sistema</h1>
         <p className="text-sm text-gray-600 mt-1">
-          Erros registrados pelo sistema nos últimos 30 dias e chamados de suporte. Quando um erro aparece pela
-          primeira vez, ou volta depois de um dia, chega um aviso por e-mail. Se o site sair do ar, o vigia do
-          servidor e o vigia externo também avisam por e-mail.
+          Erros registrados nos últimos 30 dias e o número de chamados de suporte. Quando um erro aparece pela
+          primeira vez, ou volta a acontecer depois de mais de um dia, chega um aviso por e-mail. Se o site sair do
+          ar, o monitor do servidor e o vigia externo também avisam por e-mail.
         </p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard titulo="Erros a olhar" descricao="últimos 7 dias" valor={resumo.errosPendentes} icone={AlertTriangle} cor="amber" />
+        <StatCard titulo="Erros pendentes" descricao="últimos 30 dias" valor={resumo.errosPendentes} icone={AlertTriangle} cor="amber" />
         <StatCard titulo="Erros na semana" valor={resumo.errosNaSemana} icone={Bug} />
         <StatCard titulo="Chamados em aberto" valor={resumo.chamadosAbertos} icone={LifeBuoy} cor="blue" href="/admin/suporte" />
         <StatCard titulo="Chamados na semana" valor={resumo.chamadosNovos} icone={Inbox} cor="green" />
@@ -55,11 +55,11 @@ export default async function SaudePage() {
                 <AdminCard className="bg-white">
                   <AdminCardBody className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      {e.resolvidoEm ? <Badge variant="success">Resolvido</Badge> : <Badge variant="warning">A olhar</Badge>}
+                      {e.resolvidoEm ? <Badge variant="success">Resolvido</Badge> : <Badge variant="warning">Pendente</Badge>}
                       <Badge variant="outline">{ORIGEM[e.origem] ?? e.origem}</Badge>
                       <span className="text-xs text-gray-600">
-                        {e.contagem} {e.contagem === 1 ? 'vez' : 'vezes'} · última{' '}
-                        {formatInTimeZone(e.ultimoEm, FUSO_HORARIO_BR, 'dd/MM HH:mm')} · primeira{' '}
+                        {e.contagem} {e.contagem === 1 ? 'vez' : 'vezes'} · última em{' '}
+                        {formatInTimeZone(e.ultimoEm, FUSO_HORARIO_BR, 'dd/MM HH:mm')} · primeira em{' '}
                         {formatInTimeZone(e.primeiroEm, FUSO_HORARIO_BR, 'dd/MM HH:mm')}
                       </span>
                     </div>

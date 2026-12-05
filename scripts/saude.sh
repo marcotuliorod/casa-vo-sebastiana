@@ -64,7 +64,7 @@ problemas() {
   local padrao
   padrao=$(url_negocio_padrao)
   if [ -n "$padrao" ] && ! curl -fsS --max-time 15 -o /dev/null "$padrao/api/health"; then
-    echo "O endereço $padrao não respondeu (certificado, DNS ou roteamento)."
+    echo "O endereço $padrao não respondeu (possível problema de certificado, DNS ou roteamento)."
   fi
   for servico in app postgres cron backup; do
     status=$(docker compose ps --format '{{.Health}} {{.State}}' "$servico" 2>/dev/null | head -n 1)
@@ -177,11 +177,11 @@ resumo() {
   if [ "$(TZ=America/Sao_Paulo date +%u)" = "5" ]; then semanal=1; janela="7 days"; rotulo="7 dias"; fi
   local erros_novos erros_abertos chamados_abertos chamados_novos
   erros_novos=$(psql_valor "select count(*) from erros_sistema where ultimo_em > now() - interval '$janela'")
-  erros_abertos=$(psql_valor "select count(*) from erros_sistema where resolvido_em is null and ultimo_em > now() - interval '7 days'")
+  erros_abertos=$(psql_valor "select count(*) from erros_sistema where resolvido_em is null and ultimo_em > now() - interval '30 days'")
   chamados_abertos=$(psql_valor "select count(*) from chamados where estado <> 'resolvido'")
   chamados_novos=$(psql_valor "select count(*) from chamados where criado_em > now() - interval '$janela'")
-  linhas+=("Erros do sistema ($rotulo): ${erros_novos:-?} · a olhar: ${erros_abertos:-?}")
-  [ "${erros_abertos:-0}" != "0" ] && atencao+=("erros a olhar")
+  linhas+=("Erros do sistema ($rotulo): ${erros_novos:-?} · pendentes (30 dias): ${erros_abertos:-?}")
+  [ "${erros_abertos:-0}" != "0" ] && atencao+=("erros pendentes")
   linhas+=("Chamados de suporte novos ($rotulo): ${chamados_novos:-?} · em aberto: ${chamados_abertos:-?}")
   [ "${chamados_abertos:-0}" != "0" ] && atencao+=("chamados em aberto")
 
@@ -190,7 +190,7 @@ resumo() {
     local desde quedas
     desde=$(date -u -d '7 days ago' '+%Y-%m-%dT%H:%M:%SZ')
     quedas=$(awk -v d="$desde" '$1 >= d && $2 == "problema:"' "$HOME/casa-vo-sebastiana-saude.log" 2>/dev/null | wc -l | tr -d ' ')
-    linhas+=("Problemas detectados pelo vigia na semana: ${quedas:-0}")
+    linhas+=("Problemas encontrados pelo monitor na semana: ${quedas:-0}")
     linhas+=("Detalhes no painel: $(url_site)/admin/saude")
   fi
 

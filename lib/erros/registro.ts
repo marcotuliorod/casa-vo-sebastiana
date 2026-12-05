@@ -22,22 +22,33 @@ export interface ErroParaRegistrar {
 
 export const INTERVALO_AVISO_MS = 24 * 60 * 60 * 1000
 export const MAX_AVISOS_POR_HORA = 10
+/**
+ * Erros do navegador chegam por uma rota pública (/api/erros): só geram aviso depois de
+ * repetir algumas vezes e têm um limite à parte, para ninguém esgotar os avisos dos erros
+ * do servidor mandando mensagens inventadas.
+ */
+export const MIN_OCORRENCIAS_NAVEGADOR = 5
+export const MAX_AVISOS_NAVEGADOR_POR_HORA = 3
 
-const avisosRecentes: number[] = []
+const avisosRecentes: Record<'servidor' | 'navegador', number[]> = { servidor: [], navegador: [] }
 // Marca o trecho que está gravando um erro: um console.error lá dentro não é registrado de novo
 const gravando = new AsyncLocalStorage<true>()
 
 /** Pode mandar mais um aviso agora? (limite por hora, na memória do processo) */
-export function podeAvisar(agora = Date.now()): boolean {
-  while (avisosRecentes.length && avisosRecentes[0] <= agora - 60 * 60 * 1000) avisosRecentes.shift()
-  if (avisosRecentes.length >= MAX_AVISOS_POR_HORA) return false
-  avisosRecentes.push(agora)
+export function podeAvisar(agora = Date.now(), origem: OrigemErro = 'servidor'): boolean {
+  const balde = origem === 'navegador' ? 'navegador' : 'servidor'
+  const lista = avisosRecentes[balde]
+  const max = balde === 'navegador' ? MAX_AVISOS_NAVEGADOR_POR_HORA : MAX_AVISOS_POR_HORA
+  while (lista.length && lista[0] <= agora - 60 * 60 * 1000) lista.shift()
+  if (lista.length >= max) return false
+  lista.push(agora)
   return true
 }
 
 /** Esvazia o limite de avisos (testes). */
 export function zerarAvisos(): void {
-  avisosRecentes.length = 0
+  avisosRecentes.servidor.length = 0
+  avisosRecentes.navegador.length = 0
 }
 
 export async function registrarErro(erro: ErroParaRegistrar): Promise<void> {
@@ -74,11 +85,19 @@ async function gravar(erro: ErroParaRegistrar): Promise<void> {
     if (!linha) return
 
     const avisadoEm = linha.avisado_em ? new Date(linha.avisado_em).getTime() : 0
-    if (Date.now() - avisadoEm < INTERVALO_AVISO_MS || !podeAvisar()) return
+    if (Date.now() - avisadoEm < INTERVALO_AVISO_MS) return
+    if (erro.origem === 'navegador' && Number(linha.contagem) < MIN_OCORRENCIAS_NAVEGADOR) return
+    if (!podeAvisar(Date.now(), erro.origem)) return
 
-    await comoOperacaoGeral(() =>
-      db.execute(sql`update erros_sistema set avisado_em = now() where id = ${linha.id}`)
+    // Marca o aviso num passo só: dois erros iguais ao mesmo tempo não geram dois e-mails
+    const marcado = await comoOperacaoGeral(() =>
+      db.execute(sql`
+        update erros_sistema set avisado_em = now()
+        where id = ${linha.id} and (avisado_em is null or avisado_em < now() - interval '24 hours')
+        returning id
+      `)
     )
+    if ((marcado as unknown as unknown[]).length === 0) return
     const { avisarErro } = await import('./aviso')
     await avisarErro({ origem: erro.origem, mensagem, pagina, contagem: Number(linha.contagem), novo: Boolean(linha.novo) })
   } catch (falha) {

@@ -78,13 +78,13 @@ export default function PrivacidadeCalmarcaPage() {
             ],
             ['Mensagens trocadas com o suporte', 'Atender o pedido', 'Legítimo interesse (inciso IX)', '2 anos'],
             [
-              'Chamados abertos pelo botão "Relatar problema", por assinantes ou por clientes dos negócios: descrição, nome e e-mail (opcionais nas páginas públicas), página, navegador e, se a pessoa enviar, a imagem da tela',
+              'Chamados abertos pela opção "Relatar problema", por assinantes, clientes dos negócios ou visitantes: descrição, nome e e-mail (opcionais nas páginas públicas), página de onde veio, navegador e, se a pessoa enviar, a imagem da tela',
               'Resolver o problema e responder a quem abriu',
               'Legítimo interesse (inciso IX)',
-              'Até 1 ano depois de resolvido. A imagem da tela é apagada 30 dias depois de resolvido',
+              'Enquanto estiver aberto e até 1 ano depois de resolvido (a imagem da tela, até 30 dias depois de o chamado ser resolvido, ou 180 dias depois de aberto)',
             ],
             [
-              'Registros de erros do sistema, sem nome, e-mail, telefone ou códigos de acesso',
+              'Registros de erros do sistema (mensagem do erro, página e navegador), com e-mails, telefones, números de documentos e códigos de acesso cobertos antes de gravar',
               'Encontrar e corrigir falhas',
               'Legítimo interesse (inciso IX)',
               '90 dias depois da última ocorrência',
