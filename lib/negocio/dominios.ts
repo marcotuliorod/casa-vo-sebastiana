@@ -23,7 +23,7 @@ export type DecisaoDominio =
   | { tipo: 'redirecionar'; url: string; status: 307 | 308 }
 
 /** Trechos do endereço da Calmarca que o endereço do negócio padrão leva para lá. */
-const DA_CALMARCA = new Set(['admin', 'auth', 'calmarca', 'termos'])
+const DA_CALMARCA = new Set(['admin', 'auth', 'calmarca', 'suporte', 'termos'])
 
 const PUBLICAS: ReadonlySet<string> = new Set(ROTAS_PUBLICAS)
 

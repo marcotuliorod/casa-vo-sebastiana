@@ -652,3 +652,72 @@ export const authVerificationTokens = pgTable(
   },
   (t) => [primaryKey({ columns: [t.identifier, t.token] })],
 );
+
+// ─── Suporte e saúde do sistema (da plataforma, fora da barreira por negócio) ──
+
+// Chamados abertos pelo botão "Relatar problema" (painel e páginas públicas).
+// Só a plataforma lê todos; quem abriu pelo painel vê os próprios (pelo e-mail).
+export const chamados = pgTable(
+  'chamados',
+  {
+    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    /** Número que a pessoa recebe (nº 12); sequencial, nunca reaproveitado */
+    numero: integer('numero').generatedAlwaysAsIdentity().notNull(),
+    /** Negócio da página ou do painel onde o problema apareceu; vazio = página da Calmarca */
+    negocioId: uuid('negocio_id').references(() => negocios.id, { onDelete: 'set null' }),
+    /** painel (dono do negócio) ou pagina (cliente, nas páginas públicas) */
+    origem: text('origem').notNull(),
+    nome: text('nome'),
+    /** Para a resposta; obrigatório no painel, opcional nas páginas públicas */
+    email: text('email'),
+    descricao: text('descricao').notNull(),
+    /** Endereço da página, sem códigos de acesso (lib/suporte/chamados.ts) */
+    pagina: text('pagina'),
+    /** Navegador e sistema, resumidos (ex.: "Chrome 131 · Android") */
+    navegador: text('navegador'),
+    /** Imagem da tela enviada pela pessoa (opcional), em base64 */
+    printImagem: text('print_imagem'),
+    printTipo: text('print_tipo'),
+    /** aberto, andamento ou resolvido */
+    estado: text('estado').notNull().default('aberto'),
+    /** Resposta enviada por e-mail a quem abriu, ao resolver */
+    resposta: text('resposta'),
+    criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
+    atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).notNull().defaultNow(),
+    resolvidoEm: timestamp('resolvido_em', { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex('chamados_numero_unico').on(t.numero),
+    index('chamados_email_idx').on(t.email),
+    check('chamados_origem_valida', sql`${t.origem} in ('painel', 'pagina')`),
+    check('chamados_estado_valido', sql`${t.estado} in ('aberto', 'andamento', 'resolvido')`),
+  ]
+)
+
+// Erros do sistema agrupados por assinatura (mesmo erro, mesma linha, com contagem).
+// Gravados por instrumentation.ts (servidor) e /api/erros (navegador), sem dados
+// pessoais: e-mails, números e códigos são mascarados antes (lib/erros/mascarar.ts).
+export const errosSistema = pgTable(
+  'erros_sistema',
+  {
+    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    assinatura: text('assinatura').notNull(),
+    /** servidor, navegador ou registro (linha de erro nos registros do servidor) */
+    origem: text('origem').notNull(),
+    mensagem: text('mensagem').notNull(),
+    detalhe: text('detalhe'),
+    pagina: text('pagina'),
+    contagem: integer('contagem').notNull().default(1),
+    primeiroEm: timestamp('primeiro_em', { withTimezone: true }).notNull().defaultNow(),
+    ultimoEm: timestamp('ultimo_em', { withTimezone: true }).notNull().defaultNow(),
+    /** Último aviso por e-mail sobre este erro */
+    avisadoEm: timestamp('avisado_em', { withTimezone: true }),
+    /** Marcado como resolvido na tela Saúde do sistema; volta a aparecer se o erro repetir */
+    resolvidoEm: timestamp('resolvido_em', { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex('erros_sistema_assinatura_unica').on(t.assinatura),
+    index('erros_sistema_ultimo_idx').on(t.ultimoEm),
+    check('erros_sistema_origem_valida', sql`${t.origem} in ('servidor', 'navegador', 'registro')`),
+  ]
+)

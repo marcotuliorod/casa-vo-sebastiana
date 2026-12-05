@@ -1,0 +1,81 @@
+# Vigia externo: confere de fora do servidor, a cada 10 minutos, se a Calmarca e a
+# Casa respondem. O vigia interno (scripts/saude.sh) roda no próprio servidor e não
+# consegue avisar se o servidor inteiro cair; este roda nos servidores do GitHub.
+#
+# Quando o site não responde (3 tentativas, com 30 s entre elas), abre uma issue
+# "Site fora do ar" (o dono do repositório recebe o aviso por e-mail do GitHub).
+# Quando volta, comenta e fecha a mesma issue. O GitHub pode atrasar alguns minutos
+# as execuções agendadas.
+name: Vigia externo
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: vigia-externo
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conferir os endereços
+        id: conferir
+        run: |
+          set -u
+          enderecos=(
+            "https://calmarca.com/api/health?deep=1"
+            "https://calmarca.com/"
+            "https://agenda.mtrm.tech/api/health"
+          )
+          falhas=""
+          for url in "${enderecos[@]}"; do
+            ok=""
+            for tentativa in 1 2 3; do
+              codigo=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$url" || echo "000")
+              if [ "$codigo" = "200" ]; then ok=1; break; fi
+              [ "$tentativa" -lt 3 ] && sleep 30
+            done
+            if [ -z "$ok" ]; then
+              echo "Sem resposta: $url (último código: $codigo)"
+              falhas="${falhas}- ${url} (código ${codigo})"$'\n'
+            fi
+          done
+          {
+            echo "falhas<<FIM"
+            printf '%s' "$falhas"
+            echo "FIM"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Abrir ou fechar o aviso
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FALHAS: ${{ steps.conferir.outputs.falhas }}
+        run: |
+          set -u
+          repo="${{ github.repository }}"
+          aberta=$(gh api "repos/$repo/issues?state=open&labels=site-fora-do-ar&per_page=1" --jq '.[0].number // empty')
+          agora=$(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')
+          if [ -n "$FALHAS" ]; then
+            if [ -z "$aberta" ]; then
+              gh api "repos/$repo/labels" -f name=site-fora-do-ar -f color=B60205 -f description="Aviso automático do vigia externo" >/dev/null 2>&1 || true
+              corpo=$(printf 'O vigia externo não conseguiu abrir estes endereços às %s (horário de Brasília):\n\n%s\nEsta issue fecha sozinha quando o site voltar.\n\nGuia: docs/operacao.md' "$agora" "$FALHAS")
+              gh api "repos/$repo/issues" -f title="Site fora do ar ($agora)" -f body="$corpo" -f 'labels[]=site-fora-do-ar' >/dev/null
+              echo "Aviso aberto."
+            else
+              echo "Aviso já aberto: #$aberta"
+            fi
+            exit 1
+          elif [ -n "$aberta" ]; then
+            gh api "repos/$repo/issues/$aberta/comments" -f body="O site voltou a responder às $agora (horário de Brasília)." >/dev/null
+            gh api -X PATCH "repos/$repo/issues/$aberta" -f state=closed >/dev/null
+            echo "Aviso #$aberta fechado."
+          else
+            echo "Tudo no ar."
+          fi

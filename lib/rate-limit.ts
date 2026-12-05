@@ -33,6 +33,10 @@ export const LIMITES = {
   listaEsperaPorIp: { max: 5, janelaMs: 60 * 60 * 1000 },
   // Botão "Enviar e-mail de teste" do painel (vale para a Casa toda, não por pessoa)
   testeEmailContato: { max: 3, janelaMs: 60 * 60 * 1000 },
+  // Botão "Relatar problema": cada chamado avisa a plataforma por e-mail
+  chamadoPorIp: { max: 5, janelaMs: 60 * 60 * 1000 },
+  // Erros vindos do navegador (/api/erros): freia quem tenta encher a tabela
+  erroNavegadorPorIp: { max: 20, janelaMs: 60 * 60 * 1000 },
 } as const
 
 const MAIOR_JANELA_MS = Math.max(...Object.values(LIMITES).map((l) => l.janelaMs))

@@ -54,11 +54,11 @@ export const TIMEOUT_RESEND_MS = 8000
 export async function enviarEmail(
   para: string[],
   email: EmailMontado,
-  opcoes: { responderPara?: string } = {}
+  opcoes: { responderPara?: string; de?: string } = {}
 ): Promise<ResultadoEnvioEmail> {
   const apiKey = process.env.RESEND_API_KEY
-  const from = remetente()
-  if (!apiKey || !from) {
+  const from = opcoes.de || remetente()
+  if (!apiKey || !remetente() || !from) {
     throw new Error('E-mail: configure RESEND_API_KEY e EMAIL_FROM no .env')
   }
 

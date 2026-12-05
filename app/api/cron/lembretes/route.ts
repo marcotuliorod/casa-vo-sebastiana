@@ -17,6 +17,7 @@ import { apagarClienteComHistorico, idsCadastrosVencidos } from '@/lib/db/client
 import { listarIdsNegociosAtivos } from '@/lib/queries/negocios'
 import { encerrarAssinaturasVencidas } from '@/lib/cobranca/assinatura'
 import { apagarNegociosEncerrados } from '@/lib/negocio/exclusao'
+import { limparSuporteAntigo } from '@/lib/suporte/retencao'
 import { comNegocio, comoOperacaoGeral, doNegocio, negocioDaConsulta } from '@/lib/negocio/contexto'
 import { urlDoNegocio } from '@/lib/negocio/atual'
 import { timingSafeEqual } from 'node:crypto'
@@ -152,6 +153,8 @@ export async function GET(request: NextRequest) {
         .returning({ id: emailQueue.id })
       return logs.length + fila.length
     })
+    // Chamados de suporte, imagens da tela e erros antigos (lib/suporte/retencao.ts)
+    registrosApagados += await limparSuporteAntigo(agora)
   } catch (erro) {
     console.error('[Cron lembretes] Falha na limpeza de registros antigos:', erro instanceof Error ? erro.message : erro)
   }

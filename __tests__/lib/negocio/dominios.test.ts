@@ -70,6 +70,7 @@ describe('dois endereços no mesmo servidor', () => {
     expect(decidir('agenda.mtrm.tech', '/admin/agenda')).toMatchObject({ url: 'https://calmarca.com/admin/agenda' })
     expect(decidir('agenda.mtrm.tech', '/auth/login', 'GET', '?x=1')).toMatchObject({ url: 'https://calmarca.com/auth/login?x=1' })
     expect(decidir('agenda.mtrm.tech', '/termos/privacidade')).toMatchObject({ url: 'https://calmarca.com/termos/privacidade' })
+    expect(decidir('agenda.mtrm.tech', '/suporte', 'GET', '?de=/x')).toMatchObject({ url: 'https://calmarca.com/suporte?de=/x' })
     expect(decidir('agenda.mtrm.tech', '/estudio-luz/agendar/2026-12-10')).toMatchObject({
       url: 'https://calmarca.com/estudio-luz/agendar/2026-12-10',
     })
@@ -100,7 +101,7 @@ describe('dois endereços no mesmo servidor', () => {
 
 describe('páginas da própria Calmarca (marca da Calmarca no layout geral)', () => {
   it('painel, login, termos e apresentação são da Calmarca em qualquer endereço', () => {
-    for (const caminho of ['/admin', '/admin/negocio', '/auth/login', '/termos/privacidade', '/calmarca']) {
+    for (const caminho of ['/admin', '/admin/negocio', '/auth/login', '/termos/privacidade', '/calmarca', '/suporte']) {
       expect(paginaDaCalmarca('agenda.mtrm.tech', caminho, dominios)).toBe(true)
       expect(paginaDaCalmarca('localhost:3000', caminho, null)).toBe(true)
     }

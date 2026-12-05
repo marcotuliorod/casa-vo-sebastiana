@@ -26,6 +26,8 @@ vi.mock('@/lib/queries/casa', async (importOriginal) => {
 })
 const idsCadastrosVencidos = vi.fn(async () => [] as string[])
 const apagarClienteComHistorico = vi.fn(async () => {})
+// Retenção dos chamados e erros: testada à parte
+vi.mock('@/lib/suporte/retencao', () => ({ limparSuporteAntigo: vi.fn(async () => 0) }))
 vi.mock('@/lib/db/clientes', () => ({
   idsCadastrosVencidos: (...a: unknown[]) => idsCadastrosVencidos(...(a as [])),
   apagarClienteComHistorico: (...a: unknown[]) => apagarClienteComHistorico(...(a as [])),

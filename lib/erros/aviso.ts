@@ -1,0 +1,56 @@
+// E-mail de aviso à plataforma quando um erro novo aparece (lib/erros/registro.ts).
+
+import { emailConfigurado, enviarEmail, listaDeEmails } from '@/lib/email/cliente'
+import { escapeHtml } from '@/lib/email/templates'
+import { urlDaCalmarca } from '@/lib/negocio/dominios'
+import type { OrigemErro } from './registro'
+
+const ONDE: Record<OrigemErro, string> = {
+  servidor: 'no servidor',
+  navegador: 'no navegador de quem usava o site',
+  registro: 'nos registros do servidor',
+}
+
+/** Quem recebe os avisos técnicos: ADMIN_EMAIL_NOTIFICACOES, ou ADMIN_EMAILS. */
+export function destinatariosDaPlataforma(): string[] {
+  const avisos = listaDeEmails(process.env.ADMIN_EMAIL_NOTIFICACOES)
+  return avisos.length ? avisos : listaDeEmails(process.env.ADMIN_EMAILS)
+}
+
+export async function avisarErro(info: {
+  origem: OrigemErro
+  mensagem: string
+  pagina: string | null
+  contagem: number
+  novo: boolean
+}): Promise<void> {
+  const para = destinatariosDaPlataforma()
+  if (para.length === 0 || !emailConfigurado()) return
+  const link = `${urlDaCalmarca()}/admin/saude`
+  const titulo = info.novo ? 'Erro novo no sistema' : 'Erro voltou a acontecer'
+  const linhas: [string, string][] = [
+    ['Onde', ONDE[info.origem]],
+    ['Página', info.pagina ?? 'não informada'],
+    ['Vezes até agora', String(info.contagem)],
+    ['Mensagem', info.mensagem],
+  ]
+  const resultado = await enviarEmail(para, {
+    assunto: `[Calmarca] ${titulo}: ${info.mensagem.slice(0, 70)}`,
+    texto: [
+      `${titulo}.`,
+      '',
+      ...linhas.map(([r, v]) => `${r}: ${v}`),
+      '',
+      `Detalhes e histórico: ${link}`,
+      'Você recebe no máximo um aviso por dia sobre o mesmo erro.',
+    ].join('\n'),
+    html: `<p><strong>${escapeHtml(titulo)}.</strong></p><table>${linhas
+      .map(
+        ([r, v]) =>
+          `<tr><td style="padding:2px 12px 2px 0;color:#6b7280;vertical-align:top">${escapeHtml(r)}</td><td>${escapeHtml(v)}</td></tr>`
+      )
+      .join('')}</table><p><a href="${escapeHtml(link)}">Ver detalhes na tela Saúde do sistema</a></p><p style="color:#6b7280;font-size:13px">Você recebe no máximo um aviso por dia sobre o mesmo erro.</p>`,
+    remetenteNome: 'Calmarca Monitoramento',
+  })
+  if (!resultado.sucesso) process.stderr.write(`[Erros] Aviso por e-mail recusado: ${resultado.erro}\n`)
+}

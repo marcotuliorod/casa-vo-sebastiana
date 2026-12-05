@@ -4,7 +4,9 @@
 #   ./scripts/saude.sh verificar   (a cada 15 min) site, banco, containers e disco;
 #                                   manda e-mail só quando algo quebra e quando volta ao normal
 #   ./scripts/saude.sh resumo      (1x por dia) e-mail com o resumo de saúde: versão no ar,
-#                                   backups local e no Google Drive, disco, e-mails com falha
+#                                   backups local e no Google Drive, disco, e-mails com falha,
+#                                   erros do sistema e chamados de suporte. Às sextas vira o
+#                                   resumo semanal (quedas, erros e chamados dos últimos 7 dias)
 #
 # Não alerta durante um deploy (o app reinicia por alguns segundos).
 set -uo pipefail
@@ -30,6 +32,15 @@ url_site() {
   printf '%s' "${u%/}"
 }
 
+# Endereço do negócio padrão (a Casa, em agenda.mtrm.tech), se for outro além do principal
+url_negocio_padrao() {
+  local u principal
+  u=$(ler_env URL_NEGOCIO_PADRAO)
+  u="${u%/}"
+  principal=$(url_site)
+  [ -n "$u" ] && [ "$u" != "$principal" ] && printf '%s' "$u"
+}
+
 deploy_em_andamento() {
   exec 8>"${TMPDIR:-/tmp}/casa-vo-sebastiana-deploy.lock"
   if flock -n 8; then flock -u 8; exec 8>&-; return 1; fi
@@ -49,6 +60,11 @@ problemas() {
   url=$(url_site)
   if ! curl -fsS --max-time 15 -o /dev/null "$url/api/health?deep=1"; then
     echo "O site não respondeu ($url/api/health?deep=1): fora do ar ou sem acesso ao banco."
+  fi
+  local padrao
+  padrao=$(url_negocio_padrao)
+  if [ -n "$padrao" ] && ! curl -fsS --max-time 15 -o /dev/null "$padrao/api/health"; then
+    echo "O endereço $padrao não respondeu (certificado, DNS ou roteamento)."
   fi
   for servico in app postgres cron backup; do
     status=$(docker compose ps --format '{{.Health}} {{.State}}' "$servico" 2>/dev/null | head -n 1)
@@ -156,9 +172,33 @@ resumo() {
   [ "${falhos:-0}" != "0" ] && atencao+=("e-mails com falha")
   linhas+=("Agendamentos e inscrições novos (24 h): ${novos:-?}")
 
-  local assunto="Resumo diário: tudo certo"
+  # Erros do sistema e chamados (tela Saúde do sistema no painel). Às sextas, a semana toda.
+  local semanal="" janela="24 hours" rotulo="24 h"
+  if [ "$(TZ=America/Sao_Paulo date +%u)" = "5" ]; then semanal=1; janela="7 days"; rotulo="7 dias"; fi
+  local erros_novos erros_abertos chamados_abertos chamados_novos
+  erros_novos=$(psql_valor "select count(*) from erros_sistema where ultimo_em > now() - interval '$janela'")
+  erros_abertos=$(psql_valor "select count(*) from erros_sistema where resolvido_em is null and ultimo_em > now() - interval '7 days'")
+  chamados_abertos=$(psql_valor "select count(*) from chamados where estado <> 'resolvido'")
+  chamados_novos=$(psql_valor "select count(*) from chamados where criado_em > now() - interval '$janela'")
+  linhas+=("Erros do sistema ($rotulo): ${erros_novos:-?} · a olhar: ${erros_abertos:-?}")
+  [ "${erros_abertos:-0}" != "0" ] && atencao+=("erros a olhar")
+  linhas+=("Chamados de suporte novos ($rotulo): ${chamados_novos:-?} · em aberto: ${chamados_abertos:-?}")
+  [ "${chamados_abertos:-0}" != "0" ] && atencao+=("chamados em aberto")
+
+  if [ -n "$semanal" ]; then
+    # Quedas: vezes em que o vigia (verificar) encontrou problema nos últimos 7 dias
+    local desde quedas
+    desde=$(date -u -d '7 days ago' '+%Y-%m-%dT%H:%M:%SZ')
+    quedas=$(awk -v d="$desde" '$1 >= d && $2 == "problema:"' "$HOME/casa-vo-sebastiana-saude.log" 2>/dev/null | wc -l | tr -d ' ')
+    linhas+=("Problemas detectados pelo vigia na semana: ${quedas:-0}")
+    linhas+=("Detalhes no painel: $(url_site)/admin/saude")
+  fi
+
+  local tipo="Resumo diário"
+  [ -n "$semanal" ] && tipo="Resumo semanal"
+  local assunto="$tipo: tudo certo"
   if [ "${#atencao[@]}" -gt 0 ]; then
-    assunto="Resumo diário: ATENÇÃO ($(IFS=,; echo "${atencao[*]}" | sed 's/,/, /g'))"
+    assunto="$tipo: ATENÇÃO ($(IFS=,; echo "${atencao[*]}" | sed 's/,/, /g'))"
   fi
   echo "$(agora) $assunto"
   printf '%s\n\n' "${linhas[@]}" | ./scripts/alerta.sh "$assunto"

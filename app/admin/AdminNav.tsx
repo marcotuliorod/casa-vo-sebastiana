@@ -19,6 +19,8 @@ import {
   Download,
   BarChart3,
   Menu,
+  LifeBuoy,
+  Activity,
 } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
@@ -40,6 +42,8 @@ const navItems: ItemNav[] = [
   { href: '/admin/assinatura', label: 'Assinatura', icone: CreditCard, exact: false },
 ]
 
+const itemSuporte: ItemNav = { href: '/admin/suporte', label: 'Relatar problema', curto: 'Suporte', icone: LifeBuoy, exact: false }
+const itemSaude: ItemNav = { href: '/admin/saude', label: 'Saúde do sistema', curto: 'Saúde', icone: Activity, exact: false }
 const itemNegocios: ItemNav = { href: '/admin/negocios', label: 'Negócios', icone: Building2, exact: false }
 const itemIndicadores: ItemNav = { href: '/admin/indicadores', label: 'Painel de produto', curto: 'Produto', icone: BarChart3, exact: false }
 
@@ -54,8 +58,8 @@ export type PainelRestrito = 'exportacao' | 'suspenso' | null
 
 function itensDoMenu(plataforma: boolean, restrito: PainelRestrito): ItemNav[] {
   if (restrito === 'exportacao') return [itemExportar]
-  if (restrito === 'suspenso') return [itemAssinatura, itemExportar]
-  return plataforma ? [...navItems, itemNegocios, itemIndicadores] : navItems
+  if (restrito === 'suspenso') return [itemAssinatura, itemExportar, itemSuporte]
+  return plataforma ? [...navItems, itemNegocios, itemIndicadores, itemSaude, itemSuporte] : [...navItems, itemSuporte]
 }
 
 function estaAtivo(item: ItemNav, pathname: string): boolean {

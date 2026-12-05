@@ -5,10 +5,12 @@ import { useEffect } from 'react'
 import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { Logo } from '@/components/shared/Logo'
 import { RodapePublico } from '@/components/shared/RodapePublico'
+import { enviarErroDoNavegador } from '@/lib/erros/enviar-do-navegador'
 
 export default function Erro({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error('[Página] Erro inesperado:', error.digest ?? error.message)
+    enviarErroDoNavegador(error)
   }, [error])
 
   return (
