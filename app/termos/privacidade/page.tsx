@@ -3,7 +3,7 @@
 // substitui a página /privacidade de cada negócio, que é a dos clientes dele.
 // Ao mudar o texto, mude VERSAO_TERMOS e DATA_TERMOS em lib/termos/versao.ts.
 import { PRAZO_EXCLUSAO_DIAS } from '@/lib/negocio/encerramento'
-import { EMAIL_CALMARCA, EMAIL_LGPD } from '@/lib/termos/versao'
+import { EMAIL_CALMARCA, EMAIL_LGPD, ENCARREGADO_LGPD } from '@/lib/termos/versao'
 import { LinkEmail, Lista, Secao, Tabela, Titulo, Versao } from '../_partes'
 import { MudarEscolhaCookies } from '@/components/analise/MudarEscolhaCookies'
 
@@ -135,7 +135,12 @@ export default function PrivacidadeCalmarcaPage() {
               'Estados Unidos',
               'Assinantes e clientes (endereço e texto da mensagem)',
             ],
-            ['Google Drive', 'Cópias de segurança criptografadas', 'Estados Unidos', 'Assinantes e clientes'],
+            [
+              'Google',
+              'Cópias de segurança criptografadas (Google Drive) e caixa de e-mail do suporte e dos pedidos sobre dados pessoais (Gmail)',
+              'Estados Unidos',
+              'Assinantes e clientes (no Gmail, só de quem escreve para a Calmarca)',
+            ],
             ['Asaas', 'Cobrança da assinatura (Pix, cartão, boleto)', 'Brasil', 'Só assinantes'],
             [
               'PostHog',
@@ -152,7 +157,9 @@ export default function PrivacidadeCalmarcaPage() {
           ]}
         />
         <p>
-          Todos tratam os dados apenas para prestar esse serviço à Calmarca. Também podemos entregar dados a
+          Todos tratam os dados apenas para prestar esse serviço à Calmarca. A Vercel cuida só do endereço
+          calmarca.com (o registro do domínio) e não recebe dados de assinantes nem de clientes, por isso não aparece
+          na tabela. Também podemos entregar dados a
           autoridades quando a lei ou uma ordem judicial exigir.
         </p>
       </Secao>
@@ -228,9 +235,10 @@ export default function PrivacidadeCalmarcaPage() {
         </p>
       </Secao>
 
-      <Secao titulo="9. Encarregada e contato">
+      <Secao titulo="9. Encarregado e contato">
         <p>
-          Encarregada pelo tratamento de dados pessoais: Luciene Oliveira. Contato: <LinkEmail email={EMAIL_LGPD} />.
+          Encarregado pelo tratamento de dados pessoais: {ENCARREGADO_LGPD}. Para pedidos sobre seus dados, escreva
+          para <LinkEmail email={EMAIL_LGPD} />.
         </p>
         <p>
           Para outros assuntos, escreva para <LinkEmail email={EMAIL_CALMARCA} />.

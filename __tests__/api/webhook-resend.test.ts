@@ -63,6 +63,21 @@ describe('webhook do Resend (repasse do e-mail de contato)', () => {
     )
   })
 
+  it('repassa o que chega no contato LGPD da Calmarca para o e-mail da Calmarca', async () => {
+    getInfoCasa.mockClear()
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ ...mensagem, to: ['Calmarca <LGPD@calmarca.com>'] }), { status: 200 })
+    )
+    const res = await POST(aviso('calmarca-1'))
+    expect(await res.json()).toEqual({ repassado: true })
+    expect(getInfoCasa).not.toHaveBeenCalled()
+    expect(enviarEmail).toHaveBeenCalledWith(
+      ['calmarca.agenda@gmail.com'],
+      expect.objectContaining({ remetenteNome: 'Calmarca', texto: expect.stringContaining('lgpd@calmarca.com') }),
+      { responderPara: 'consulente@gmail.com' }
+    )
+  })
+
   it('não repassa o mesmo aviso duas vezes', async () => {
     await POST(aviso('repetido'))
     await POST(aviso('repetido'))
