@@ -1,5 +1,5 @@
 {
-  "id": "37f02383-e22d-4a72-b3bf-146c20489e2d",
+  "id": "66d81575-158d-450c-bcbf-0878fb92e365",
   "prevId": "8f3bbece-ee20-407b-96cb-45e10c00eae4",
   "version": "7",
   "dialect": "postgresql",
@@ -720,184 +720,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.chamados": {
-      "name": "chamados",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "numero": {
-          "name": "numero",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "chamados_numero_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "2147483647",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "negocio_id": {
-          "name": "negocio_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "origem": {
-          "name": "origem",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "nome": {
-          "name": "nome",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "descricao": {
-          "name": "descricao",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "pagina": {
-          "name": "pagina",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "navegador": {
-          "name": "navegador",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "print_imagem": {
-          "name": "print_imagem",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "print_tipo": {
-          "name": "print_tipo",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "estado": {
-          "name": "estado",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'aberto'"
-        },
-        "resposta": {
-          "name": "resposta",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "criado_em": {
-          "name": "criado_em",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "atualizado_em": {
-          "name": "atualizado_em",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "resolvido_em": {
-          "name": "resolvido_em",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "chamados_numero_unico": {
-          "name": "chamados_numero_unico",
-          "columns": [
-            {
-              "expression": "numero",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "chamados_email_idx": {
-          "name": "chamados_email_idx",
-          "columns": [
-            {
-              "expression": "email",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "chamados_negocio_id_negocios_id_fk": {
-          "name": "chamados_negocio_id_negocios_id_fk",
-          "tableFrom": "chamados",
-          "tableTo": "negocios",
-          "columnsFrom": [
-            "negocio_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "chamados_origem_valida": {
-          "name": "chamados_origem_valida",
-          "value": "\"chamados\".\"origem\" in ('painel', 'pagina')"
-        },
-        "chamados_estado_valido": {
-          "name": "chamados_estado_valido",
-          "value": "\"chamados\".\"estado\" in ('aberto', 'andamento', 'resolvido')"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.clientes": {
       "name": "clientes",
       "schema": "",
@@ -1393,125 +1215,6 @@
         "email_queue_status_check": {
           "name": "email_queue_status_check",
           "value": "\"email_queue\".\"status\" IN ('pendente', 'enviado', 'falhou')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.erros_sistema": {
-      "name": "erros_sistema",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "assinatura": {
-          "name": "assinatura",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "origem": {
-          "name": "origem",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "mensagem": {
-          "name": "mensagem",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "detalhe": {
-          "name": "detalhe",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "pagina": {
-          "name": "pagina",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "contagem": {
-          "name": "contagem",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "primeiro_em": {
-          "name": "primeiro_em",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "ultimo_em": {
-          "name": "ultimo_em",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "avisado_em": {
-          "name": "avisado_em",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "resolvido_em": {
-          "name": "resolvido_em",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "erros_sistema_assinatura_unica": {
-          "name": "erros_sistema_assinatura_unica",
-          "columns": [
-            {
-              "expression": "assinatura",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "erros_sistema_ultimo_idx": {
-          "name": "erros_sistema_ultimo_idx",
-          "columns": [
-            {
-              "expression": "ultimo_em",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "erros_sistema_origem_valida": {
-          "name": "erros_sistema_origem_valida",
-          "value": "\"erros_sistema\".\"origem\" in ('servidor', 'navegador', 'registro')"
         }
       },
       "isRLSEnabled": false
@@ -2439,6 +2142,131 @@
         "negocios_genero_valido": {
           "name": "negocios_genero_valido",
           "value": "\"negocios\".\"genero\" in ('f', 'm', 'n')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.pedidos_dados": {
+      "name": "pedidos_dados",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "negocio_id": {
+          "name": "negocio_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mensagem": {
+          "name": "mensagem",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "situacao": {
+          "name": "situacao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'aberto'"
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "atendido_em": {
+          "name": "atendido_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "atendido_por": {
+          "name": "atendido_por",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "pedidos_dados_negocio_situacao_idx": {
+          "name": "pedidos_dados_negocio_situacao_idx",
+          "columns": [
+            {
+              "expression": "negocio_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "situacao",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "criado_em",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "pedidos_dados_negocio_id_negocios_id_fk": {
+          "name": "pedidos_dados_negocio_id_negocios_id_fk",
+          "tableFrom": "pedidos_dados",
+          "tableTo": "negocios",
+          "columnsFrom": [
+            "negocio_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "pedidos_dados_tipo_valido": {
+          "name": "pedidos_dados_tipo_valido",
+          "value": "\"pedidos_dados\".\"tipo\" in ('correcao', 'exclusao')"
+        },
+        "pedidos_dados_situacao_valida": {
+          "name": "pedidos_dados_situacao_valida",
+          "value": "\"pedidos_dados\".\"situacao\" in ('aberto', 'atendido')"
+        },
+        "pedidos_dados_email_minusculo": {
+          "name": "pedidos_dados_email_minusculo",
+          "value": "\"pedidos_dados\".\"email\" = lower(\"pedidos_dados\".\"email\")"
         }
       },
       "isRLSEnabled": false

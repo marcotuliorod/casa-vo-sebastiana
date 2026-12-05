@@ -133,6 +133,12 @@ export default function PrivacidadeCalmarcaPage() {
             <strong>Separação:</strong> cada negócio só vê os próprios clientes; o banco de dados bloqueia o acesso
             cruzado.
           </li>
+          <li>
+            <strong>Pedidos sobre os dados:</strong> o cliente vê os próprios dados na página Meus agendamentos do
+            negócio, depois de entrar pelo link enviado ao e-mail dele, e pode pedir a correção ou a exclusão. O pedido
+            fica registrado e vai para o painel do negócio, que decide e responde em até 15 dias. O registro do pedido
+            fica guardado enquanto a conta do negócio existir, como prova do atendimento.
+          </li>
         </Lista>
       </Secao>
 

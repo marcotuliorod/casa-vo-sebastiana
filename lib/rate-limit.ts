@@ -21,6 +21,8 @@ export const LIMITES = {
   eventoPorIp: { max: 10, janelaMs: 60 * 60 * 1000 },
   historicoPorIp: { max: 5, janelaMs: 15 * 60 * 1000 },
   historicoPorEmail: { max: 3, janelaMs: 60 * 60 * 1000 },
+  // Pedidos sobre os próprios dados (lib/actions/pedidos-dados.ts): cada um manda e-mail ao negócio
+  pedidosDadosPorEmail: { max: 5, janelaMs: 24 * 60 * 60 * 1000 },
   // Cada pedido manda e-mail para o endereço digitado: freia o uso do site para
   // disparar e-mails a terceiros (protege a reputação do domínio no Resend).
   pedidosPorEmail: { max: 3, janelaMs: 24 * 60 * 60 * 1000 },

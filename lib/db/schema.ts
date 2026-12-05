@@ -597,6 +597,39 @@ export const recados = pgTable(
   ],
 );
 
+// ─── pedidos_dados ───────────────────────────────────────────
+// Pedidos do cliente para corrigir ou apagar os próprios dados (LGPD, art. 18), feitos
+// pelo "Meus agendamentos" (lib/pedidos-dados). Guarda o e-mail, e não o cadastro, para o
+// registro continuar existindo depois que o negócio apagar os dados a pedido do cliente.
+export const pedidosDados = pgTable(
+  "pedidos_dados",
+  {
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    negocioId: colunaNegocio(),
+    /** e-mail confirmado pelo link de acesso, em minúsculas */
+    email: text("email").notNull(),
+    /** correcao ou exclusao (lib/pedidos-dados/regras.ts) */
+    tipo: text("tipo").notNull(),
+    mensagem: text("mensagem"),
+    /** aberto ou atendido */
+    situacao: text("situacao").notNull().default("aberto"),
+    criadoEm: timestamp("criado_em", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    atendidoEm: timestamp("atendido_em", { withTimezone: true }),
+    /** e-mail de quem marcou como atendido no painel */
+    atendidoPor: text("atendido_por"),
+  },
+  (t) => [
+    index("pedidos_dados_negocio_situacao_idx").on(t.negocioId, t.situacao, t.criadoEm),
+    check("pedidos_dados_tipo_valido", sql`${t.tipo} in ('correcao', 'exclusao')`),
+    check("pedidos_dados_situacao_valida", sql`${t.situacao} in ('aberto', 'atendido')`),
+    check("pedidos_dados_email_minusculo", sql`${t.email} = lower(${t.email})`),
+  ],
+);
+
 // ─── Auth.js (schema padrão do @auth/drizzle-adapter) ────────
 // Sessão é JWT (ver Contexto do plano) — accounts/sessions ficam sem uso em
 // runtime (sem OAuth, sem DB sessions), mas são mantidas para seguir o

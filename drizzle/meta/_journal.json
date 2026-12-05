@@ -162,6 +162,20 @@
       "when": 1796421951931,
       "tag": "0022_novidades_lista_espera",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796432698655,
+      "tag": "0023_pedidos_dados",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796433795410,
+      "tag": "0024_chamados_e_erros",
+      "breakpoints": true
     }
   ]
 }
