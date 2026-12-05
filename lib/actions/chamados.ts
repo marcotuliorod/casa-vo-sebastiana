@@ -37,7 +37,7 @@ import {
 } from '@/lib/suporte/emails'
 
 export type EstadoFormChamado =
-  | { erro: string; valores: { descricao: string; nome: string; email: string } }
+  | { erro: string; campo?: 'descricao'; valores: { descricao: string; nome: string; email: string } }
   | { ok: true; numero: string; comEmail: boolean }
   | null
 
@@ -114,7 +114,10 @@ async function abrir(
   if (campoIscaPreenchido(formData)) return { erro: MENSAGEM_ISCA, valores }
 
   const lido = schemaChamado.safeParse({ ...valores, email: sessao.email ?? valores.email })
-  if (!lido.success) return { erro: lido.error.issues[0].message, valores }
+  if (!lido.success) {
+    const problema = lido.error.issues[0]
+    return { erro: problema.message, campo: problema.path[0] === 'descricao' ? 'descricao' : undefined, valores }
+  }
 
   const print = await lerPrint(formData)
   if (print && 'erro' in print) return { erro: print.erro, valores }

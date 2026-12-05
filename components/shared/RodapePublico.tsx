@@ -30,7 +30,7 @@ export function RodapePublico({ className }: { className?: string }) {
     return `/suporte${busca.size ? `?${busca}` : ''}`
   }
 
-  const classeLink = 'inline-block py-2 underline underline-offset-2 hover:text-gray-700'
+  const classeLink = 'inline-flex min-h-11 items-center px-1 underline underline-offset-2 hover:text-gray-700'
   return (
     <footer className={cn('py-6 text-center text-xs text-gray-500', className)}>
       {nome} ·{segmento ? ` ${segmento} ·` : ''}{' '}

@@ -54,11 +54,11 @@ export default async function ChamadoPage({ params }: Props) {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <Link href="/admin/suporte" className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900">
+      <Link href="/admin/suporte" className="inline-flex min-h-11 items-center gap-1 text-sm text-gray-600 hover:text-gray-900">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar aos chamados
       </Link>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-serif font-bold text-gray-900">Chamado {numeroDoChamado(c.numero)}</h1>
+        <h1 className="text-2xl font-serif font-bold text-gray-900 lining-nums tabular-nums">Chamado {numeroDoChamado(c.numero)}</h1>
         <SeloEstadoChamado estado={c.estado} />
       </div>
 
@@ -86,7 +86,7 @@ export default async function ChamadoPage({ params }: Props) {
           ) : null}
         </AdminCardBody>
         {c.resposta ? (
-          <AdminCardSub>
+          <AdminCardSub className="bg-brand-light/60">
             <p className="text-sm font-medium text-gray-900">Resposta do Suporte Calmarca</p>
             <p className="mt-1 whitespace-pre-line text-sm text-gray-700">{c.resposta}</p>
           </AdminCardSub>
@@ -97,7 +97,7 @@ export default async function ChamadoPage({ params }: Props) {
         <AdminCard className="bg-white">
           <AdminCardBody className="space-y-3">
             <h2 className="font-semibold text-gray-900">Atualizar</h2>
-            <FormAtualizarChamado numero={c.numero} estado={c.estado} temEmail={Boolean(c.email)} />
+            <FormAtualizarChamado numero={c.numero} estado={c.estado} resposta={c.resposta} temEmail={Boolean(c.email)} />
           </AdminCardBody>
         </AdminCard>
       ) : null}

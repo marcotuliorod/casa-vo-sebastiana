@@ -36,10 +36,10 @@ export default async function SaudePage() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard titulo="Erros pendentes" descricao="últimos 30 dias" valor={resumo.errosPendentes} icone={AlertTriangle} cor="amber" />
-        <StatCard titulo="Erros na semana" valor={resumo.errosNaSemana} icone={Bug} />
-        <StatCard titulo="Chamados em aberto" valor={resumo.chamadosAbertos} icone={LifeBuoy} cor="blue" href="/admin/suporte" />
-        <StatCard titulo="Chamados na semana" valor={resumo.chamadosNovos} icone={Inbox} cor="green" />
+        <StatCard titulo="Erros pendentes" descricao="últimos 30 dias" valor={resumo.errosPendentes} icone={AlertTriangle} cor={resumo.errosPendentes ? 'amber' : 'purple'} />
+        <StatCard titulo="Erros" descricao="últimos 7 dias" valor={resumo.errosNaSemana} icone={Bug} />
+        <StatCard titulo="Chamados" descricao="em aberto · ver lista" valor={resumo.chamadosAbertos} icone={LifeBuoy} href="/admin/suporte" />
+        <StatCard titulo="Chamados novos" descricao="últimos 7 dias" valor={resumo.chamadosNovos} icone={Inbox} />
       </div>
 
       <section className="space-y-3" aria-labelledby="titulo-erros">

@@ -67,27 +67,36 @@ export function FormChamado(props: Props) {
 
   if (estado && 'ok' in estado) {
     return (
-      <div role="status" className="space-y-2 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-900">
+      <div role="status" className="space-y-2 rounded-lg border border-brand-muted/30 bg-brand-light p-4 text-sm text-brand-dark">
         <p className="flex items-center gap-2 font-semibold">
           <CheckCircle2 className="h-5 w-5" aria-hidden="true" /> Chamado {estado.numero} aberto
         </p>
         <p>
           {estado.comEmail
-            ? `Enviamos a confirmação para o seu e-mail. A resposta chega em ${PRAZO_RESPOSTA}.`
-            : 'Agradecemos o aviso. Como você não deixou e-mail, não teremos como responder, mas vamos verificar o problema.'}
+            ? `Enviamos a confirmação para o seu e\u2011mail. A resposta chega em ${PRAZO_RESPOSTA}.`
+            : 'Agradecemos o aviso. Como você não deixou e\u2011mail, não teremos como responder, mas vamos verificar o problema.'}
         </p>
+        {props.origem === 'pagina' && props.pagina ? (
+          <p>
+            <a href={props.pagina} className="inline-flex min-h-11 items-center font-medium underline underline-offset-2">
+              Voltar para a página de onde você veio
+            </a>
+          </p>
+        ) : null}
       </div>
     )
   }
 
   const valores = estado && 'erro' in estado ? estado.valores : null
+  // Erro da descrição aparece junto do campo; os outros, no fim do formulário
+  const erroDescricao = estado && 'erro' in estado && estado.campo === 'descricao' ? estado.erro : null
   const ocupado = enviando || preparando
 
   return (
     <form onSubmit={enviar} className="space-y-4" noValidate>
       <CampoIsca />
-      <input type="hidden" name="pagina" value={props.pagina ?? ''} />
-      {props.origem === 'pagina' ? <input type="hidden" name="negocio" value={props.negocio ?? ''} /> : null}
+      <input type="hidden" hidden name="pagina" value={props.pagina ?? ''} />
+      {props.origem === 'pagina' ? <input type="hidden" hidden name="negocio" value={props.negocio ?? ''} /> : null}
 
       <div className="space-y-1.5">
         <Label htmlFor="descricao">O que aconteceu?</Label>
@@ -99,16 +108,25 @@ export function FormChamado(props: Props) {
           maxLength={3000}
           rows={5}
           defaultValue={valores?.descricao}
-          aria-describedby="ajuda-descricao"
+          autoFocus={Boolean(erroDescricao)}
+          aria-invalid={erroDescricao ? true : undefined}
+          className={erroDescricao ? 'border-red-600 focus-visible:ring-red-600' : undefined}
+          aria-describedby={erroDescricao ? 'erro-descricao ajuda-descricao' : 'ajuda-descricao'}
           placeholder="Ex.: cliquei em “Confirmar horário” e a página não parou de carregar."
         />
         <p id="ajuda-descricao" className="text-xs text-gray-600">
-          Conte o que você tentou fazer e o que apareceu na tela. Não inclua dados de saúde nem informações de outras pessoas.
+          Conte o que você tentou fazer e o que apareceu na tela (mínimo de 10 caracteres). Não inclua dados de saúde
+          nem informações de outras pessoas.
         </p>
+        {erroDescricao ? (
+          <p id="erro-descricao" role="alert" className="text-sm text-red-700">
+            {erroDescricao}
+          </p>
+        ) : null}
       </div>
 
       {props.origem === 'pagina' ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="nome">Seu nome (opcional)</Label>
             <Input id="nome" name="nome" maxLength={120} autoComplete="name" defaultValue={valores?.nome} />
@@ -142,12 +160,12 @@ export function FormChamado(props: Props) {
           <div className="flex items-start gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={imagem.url} alt="Imagem da tela escolhida" className="h-24 w-auto rounded border object-contain" />
-            <Button type="button" variant="outline" size="sm" onClick={() => setImagem(null)}>
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => setImagem(null)}>
               <X className="mr-1 h-4 w-4" aria-hidden="true" /> Remover imagem
             </Button>
           </div>
         ) : (
-          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-dashed border-gray-400 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 focus-within:ring-2 focus-within:ring-ring">
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-dashed border-brand-muted/60 px-4 py-2 text-sm text-brand-dark hover:bg-brand-light focus-within:ring-2 focus-within:ring-ring">
             {preparando ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
@@ -174,7 +192,7 @@ export function FormChamado(props: Props) {
         ) : null}
       </div>
 
-      {estado && 'erro' in estado ? (
+      {estado && 'erro' in estado && !erroDescricao ? (
         <p role="alert" className="text-sm text-red-700">
           {estado.erro}
         </p>

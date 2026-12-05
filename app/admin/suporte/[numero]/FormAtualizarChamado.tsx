@@ -19,7 +19,17 @@ function Botao() {
   )
 }
 
-export function FormAtualizarChamado({ numero, estado, temEmail }: { numero: number; estado: string; temEmail: boolean }) {
+export function FormAtualizarChamado({
+  numero,
+  estado,
+  resposta,
+  temEmail,
+}: {
+  numero: number
+  estado: string
+  resposta: string | null
+  temEmail: boolean
+}) {
   const [resultado, enviar] = useActionState(atualizarChamado, null)
   return (
     <FormSemReset action={enviar} className="space-y-4">
@@ -32,7 +42,7 @@ export function FormAtualizarChamado({ numero, estado, temEmail }: { numero: num
               key={valor}
               className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-light"
             >
-              <input type="radio" name="estado" value={valor} defaultChecked={estado === valor} />
+              <input type="radio" name="estado" value={valor} defaultChecked={estado === valor} className="accent-brand" />
               {rotulo}
             </label>
           ))}
@@ -40,7 +50,14 @@ export function FormAtualizarChamado({ numero, estado, temEmail }: { numero: num
       </fieldset>
       <div className="space-y-1.5">
         <Label htmlFor="resposta">Resposta (opcional)</Label>
-        <Textarea id="resposta" name="resposta" rows={4} maxLength={3000} aria-describedby="ajuda-resposta" />
+        <Textarea
+          id="resposta"
+          name="resposta"
+          rows={4}
+          maxLength={3000}
+          defaultValue={resposta ?? undefined}
+          aria-describedby="ajuda-resposta"
+        />
         <p id="ajuda-resposta" className="text-xs text-gray-600">
           {temEmail
             ? 'A resposta vai por e-mail para quem abriu o chamado, assinada pelo Suporte Calmarca, quando a situação é Resolvido (ao resolver ou ao mudar a resposta de um chamado já resolvido).'
