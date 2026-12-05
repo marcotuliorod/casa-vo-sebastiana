@@ -19,10 +19,12 @@ const STATUS_OPTIONS = [
 ]
 
 const PERIODO_OPTIONS = [
+  { valor: 'proximos', rotulo: 'Próximos' },
   { valor: 'hoje', rotulo: 'Hoje' },
   { valor: 'semana', rotulo: 'Esta semana' },
-  { valor: '7dias', rotulo: '7 dias' },
   { valor: 'mes', rotulo: 'Este mês' },
+  { valor: 'anteriores', rotulo: 'Anteriores' },
+  { valor: 'todos', rotulo: 'Todos' },
 ]
 
 const TIPO_OPTIONS = [
@@ -43,7 +45,8 @@ export function FiltrosAgendamentos({ mediuns = [] }: FiltrosAgendamentosProps) 
 
   const statusAtual = searchParams.get('status') ?? ''
   const dataAtual = searchParams.get('data') ?? ''
-  const periodoAtual = searchParams.get('periodo') ?? ''
+  // Sem período nem data escolhidos, a lista mostra os próximos
+  const periodoAtual = searchParams.get('periodo') ?? (searchParams.get('data') ? '' : 'proximos')
   const buscaAtual = searchParams.get('busca') ?? ''
   const mediumIdAtual = searchParams.get('medium_id') ?? ''
   const tipoAtual = searchParams.get('tipo') ?? ''
@@ -90,20 +93,23 @@ export function FiltrosAgendamentos({ mediuns = [] }: FiltrosAgendamentosProps) 
     router.push('/admin/agendamentos')
   }
 
-  const temFiltros = statusAtual || dataAtual || buscaAtual || periodoAtual || mediumIdAtual || tipoAtual
+  const temFiltros = statusAtual || dataAtual || buscaAtual || searchParams.get('periodo') || mediumIdAtual || tipoAtual
+  // Situação, busca, profissional e tipo ficam recolhidos até alguém abrir (ou usar)
+  const outrosFiltros = !!(statusAtual || buscaAtual || mediumIdAtual || tipoAtual)
 
   return (
     <div className="space-y-3 bg-white rounded-xl p-4 border">
 
       {/* Linha 1: Atalhos de período + data específica */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-gray-400 uppercase tracking-wide w-14 shrink-0">Período</span>
+        <span className="text-xs font-medium text-gray-600 uppercase tracking-wide w-14 shrink-0">Período</span>
         <div className="flex flex-wrap gap-1.5">
           {PERIODO_OPTIONS.map((opt) => (
             <button
               key={opt.valor}
-              onClick={() => aplicarPeriodo(periodoAtual === opt.valor ? '' : opt.valor)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+              onClick={() => aplicarPeriodo(opt.valor)}
+              aria-pressed={periodoAtual === opt.valor}
+              className={`rounded-full min-h-11 px-4 text-sm md:min-h-0 md:px-3 md:py-1.5 md:text-xs font-medium transition-colors ${
                 periodoAtual === opt.valor
                   ? 'bg-brand text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -113,18 +119,24 @@ export function FiltrosAgendamentos({ mediuns = [] }: FiltrosAgendamentosProps) 
             </button>
           ))}
         </div>
-        <CampoData value={dataAtual} onChange={aplicarData} aria-label="Data" className="h-9 w-40" />
+        <CampoData value={dataAtual} onChange={aplicarData} aria-label="Data" className="h-11 md:h-9 w-40" />
       </div>
 
+      <details open={outrosFiltros || undefined} className="group">
+        <summary className="cursor-pointer list-none select-none flex min-h-11 items-center text-sm md:min-h-0 md:py-1.5 font-medium text-brand">
+          <span className="group-open:hidden">Mais filtros</span>
+          <span className="hidden group-open:inline">Menos filtros</span>
+        </summary>
+        <div className="space-y-3 pt-2">
       {/* Linha 2: Filtro por status */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-gray-400 uppercase tracking-wide w-14 shrink-0">Status</span>
+        <span className="text-xs font-medium text-gray-600 uppercase tracking-wide w-14 shrink-0">Situação</span>
         <div className="flex flex-wrap gap-1.5">
           {STATUS_OPTIONS.map((opt) => (
             <button
               key={opt.valor}
               onClick={() => aplicarFiltro('status', opt.valor)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`rounded-full min-h-11 px-4 text-sm md:min-h-0 md:px-3 md:py-1.5 md:text-xs font-medium transition-colors ${
                 statusAtual === opt.valor
                   ? 'bg-brand text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -145,7 +157,7 @@ export function FiltrosAgendamentos({ mediuns = [] }: FiltrosAgendamentosProps) 
               ref={buscaRef}
               defaultValue={buscaAtual}
               placeholder="Nome ou telefone..."
-              className="pl-8 h-9 w-48 text-sm"
+              className="pl-8 h-11 md:h-9 w-48 text-sm"
             />
           </div>
           <Button type="submit" size="sm" variant="outline">Buscar</Button>
@@ -169,7 +181,7 @@ export function FiltrosAgendamentos({ mediuns = [] }: FiltrosAgendamentosProps) 
             <button
               key={opt.valor}
               onClick={() => aplicarFiltro('tipo', opt.valor)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`rounded-full min-h-11 px-4 text-sm md:min-h-0 md:px-3 md:py-1.5 md:text-xs font-medium transition-colors ${
                 tipoAtual === opt.valor
                   ? 'bg-brand text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -187,6 +199,8 @@ export function FiltrosAgendamentos({ mediuns = [] }: FiltrosAgendamentosProps) 
           </Button>
         )}
       </div>
+        </div>
+      </details>
     </div>
   )
 }

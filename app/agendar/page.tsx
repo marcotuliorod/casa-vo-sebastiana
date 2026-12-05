@@ -65,9 +65,9 @@ export default async function AgendarPage({ searchParams }: Props) {
             </Link>
           </p>
         )}
-        <h2 className="text-xl font-serif font-semibold text-brand-dark mb-1">
+        <h1 className="text-xl font-serif font-semibold text-brand-dark mb-1">
           Escolha uma data
-        </h2>
+        </h1>
         <p className="text-sm text-gray-500 mb-6">
           Selecione o dia em que deseja ser atendido(a).
         </p>

@@ -91,7 +91,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           {/* Nav mobile */}
           <AdminNavCelular plataforma={user.plataforma} restrito={restrito} />
 
-          <main className="flex-1 p-4 sm:p-6">
+          <main className="flex-1 p-4 pb-28 sm:p-6 sm:pb-28 md:pb-6">
             {soExportacao ? null : <AvisoCobranca cobranca={cobranca} naAssinatura={caminho === '/admin/assinatura'} />}
             {restrito ? null : <AvisoPrivacidade info={infoCasa} />}
             {children}

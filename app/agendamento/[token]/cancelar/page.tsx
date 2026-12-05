@@ -47,17 +47,17 @@ export default function CancelarPage({ params }: Props) {
             {cancelado ? (
               <>
                 <CheckCircle2 className="mx-auto h-8 w-8 text-brand" aria-hidden="true" />
-                <h2 className="text-xl font-semibold text-gray-800">
+                <h1 className="text-xl font-semibold text-gray-800">
                   Agendamento cancelado
-                </h2>
+                </h1>
                 <p className="text-sm text-gray-500">Redirecionando...</p>
               </>
             ) : (
               <>
                 <AlertTriangle className="h-12 w-12 text-brand-warning mx-auto" />
-                <h2 className="text-xl font-serif font-semibold text-brand-dark">
+                <h1 className="text-xl font-serif font-semibold text-brand-dark">
                   Cancelar agendamento?
-                </h2>
+                </h1>
                 <p className="text-sm text-gray-500">
                   Esta ação não pode ser desfeita. Você receberá a confirmação
                   do cancelamento por e-mail.

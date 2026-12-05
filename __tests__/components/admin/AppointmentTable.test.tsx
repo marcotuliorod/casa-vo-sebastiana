@@ -103,7 +103,7 @@ describe('AppointmentTable', () => {
       render(<AppointmentTable agendamentos={[makeAgendamento()]} />)
       // Layout é de cards — verifica nome, data, horário e telefone
       expect(screen.getByText('Marco Tulio')).toBeInTheDocument()
-      expect(screen.getByText('10/07/2027')).toBeInTheDocument()
+      expect(screen.getByText('sáb., 10/07/2027')).toBeInTheDocument()
       expect(screen.getByText('09:00 — 10:00')).toBeInTheDocument()
       expect(screen.getByText('(11) 99999-8888')).toBeInTheDocument()
     })
@@ -119,10 +119,9 @@ describe('AppointmentTable', () => {
       expect(screen.getByText('(11) 99999-8888')).toBeInTheDocument()
     })
 
-    it('exibe data formatada no padrão brasileiro', () => {
+    it('exibe data com o dia da semana (e o ano, fora do ano atual)', () => {
       render(<AppointmentTable agendamentos={[makeAgendamento()]} />)
-      // formatarData('2027-07-10') = '10/07/2027'
-      expect(screen.getByText('10/07/2027')).toBeInTheDocument()
+      expect(screen.getByText('sáb., 10/07/2027')).toBeInTheDocument()
     })
 
     it('exibe horário de início e fim', () => {
@@ -130,9 +129,9 @@ describe('AppointmentTable', () => {
       expect(screen.getByText('09:00 — 10:00')).toBeInTheDocument()
     })
 
-    it('exibe link de WhatsApp com href correto', () => {
+    it('exibe link de WhatsApp com href correto em Mais ações', () => {
       render(<AppointmentTable agendamentos={[makeAgendamento()]} />)
-      // Link do WhatsApp usa ícone (title="Abrir WhatsApp"), sem texto visível
+      fireEvent.click(screen.getByText('Mais ações'))
       const link = document.querySelector('a[href^="https://wa.me/"]') as HTMLAnchorElement
       expect(link).toBeInTheDocument()
       expect(link).toHaveAttribute('href', 'https://wa.me/11999998888')
@@ -140,13 +139,25 @@ describe('AppointmentTable', () => {
 
     it('link de WhatsApp abre em nova aba', () => {
       render(<AppointmentTable agendamentos={[makeAgendamento()]} />)
+      fireEvent.click(screen.getByText('Mais ações'))
       const link = document.querySelector('a[href^="https://wa.me/"]') as HTMLAnchorElement
       expect(link).toHaveAttribute('target', '_blank')
     })
 
-    it('exibe botão "Exportar CSV"', () => {
-      render(<AppointmentTable agendamentos={[makeAgendamento()]} />)
+    it('exibe botão "Exportar CSV" só quando pedido', () => {
+      const { unmount } = render(<AppointmentTable agendamentos={[makeAgendamento()]} mostrarExportar />)
       expect(screen.getByText('Exportar CSV')).toBeInTheDocument()
+      unmount()
+      render(<AppointmentTable agendamentos={[makeAgendamento()]} />)
+      expect(screen.queryByText('Exportar CSV')).not.toBeInTheDocument()
+    })
+
+    it('agrupa por dia com o título de cada dia', () => {
+      const ag1 = makeAgendamento({ id: 'ag-1', data_agendada: '2027-07-10' })
+      const ag2 = makeAgendamento({ id: 'ag-2', data_agendada: '2027-07-12' })
+      render(<AppointmentTable agendamentos={[ag1, ag2]} agruparPorDia hoje="2027-07-01" />)
+      expect(screen.getByRole('heading', { name: 'Sáb., 10 de jul.' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Seg., 12 de jul.' })).toBeInTheDocument()
     })
 
     it('renderiza múltiplos agendamentos', () => {
@@ -165,9 +176,10 @@ describe('AppointmentTable', () => {
       expect(screen.getByText('Confirmar')).toBeInTheDocument()
     })
 
-    it('exibe botão "Cancelar" para agendamento pendente', () => {
+    it('exibe "Cancelar e avisar" em Mais ações para agendamento pendente', () => {
       render(<AppointmentTable agendamentos={[makeAgendamento({ status: 'pendente' })]} />)
-      expect(screen.getByText('Cancelar')).toBeInTheDocument()
+      fireEvent.click(screen.getByText('Mais ações'))
+      expect(screen.getByText('Cancelar e avisar')).toBeInTheDocument()
     })
 
     it('NÃO exibe botão "Realizado" para pendente', () => {
@@ -177,14 +189,20 @@ describe('AppointmentTable', () => {
   })
 
   describe('Botões de ação — status confirmado', () => {
-    it('exibe botão "Realizado" para agendamento confirmado', () => {
-      render(<AppointmentTable agendamentos={[makeAgendamento({ status: 'confirmado' })]} />)
-      expect(screen.getByText('Realizado')).toBeInTheDocument()
+    it('exibe "Marcar como realizado" para agendamento confirmado a partir do dia', () => {
+      render(<AppointmentTable agendamentos={[makeAgendamento({ status: 'confirmado' })]} hoje="2027-07-10" />)
+      expect(screen.getByText('Marcar como realizado')).toBeInTheDocument()
     })
 
-    it('exibe botão "Cancelar" para agendamento confirmado', () => {
+    it('não oferece "Marcar como realizado" antes do dia do atendimento', () => {
+      render(<AppointmentTable agendamentos={[makeAgendamento({ status: 'confirmado' })]} hoje="2027-07-09" />)
+      expect(screen.queryByText('Marcar como realizado')).not.toBeInTheDocument()
+    })
+
+    it('exibe "Cancelar e avisar" em Mais ações para agendamento confirmado', () => {
       render(<AppointmentTable agendamentos={[makeAgendamento({ status: 'confirmado' })]} />)
-      expect(screen.getByText('Cancelar')).toBeInTheDocument()
+      fireEvent.click(screen.getByText('Mais ações'))
+      expect(screen.getByText('Cancelar e avisar')).toBeInTheDocument()
     })
 
     it('NÃO exibe botão "Confirmar" para confirmado', () => {
@@ -220,30 +238,33 @@ describe('AppointmentTable', () => {
   describe('Fluxo de cancelamento em 2 etapas', () => {
     it('ao clicar em Cancelar pede o motivo (opcional) e a confirmação', () => {
       render(<AppointmentTable agendamentos={[makeAgendamento({ status: 'pendente' })]} />)
-      fireEvent.click(screen.getByText('Cancelar'))
+      fireEvent.click(screen.getByText('Mais ações'))
+      fireEvent.click(screen.getByText('Cancelar e avisar'))
       expect(screen.getByPlaceholderText('Motivo (opcional, vai no e-mail)')).toBeInTheDocument()
-      expect(screen.getByText('Cancelar agendamento')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Cancelar e avisar' })).toBeInTheDocument()
       expect(screen.getByText('Voltar')).toBeInTheDocument()
     })
 
     it('clicar em "Voltar" volta ao estado normal sem cancelar', async () => {
       const { atualizarStatusAgendamento } = await import('@/lib/actions/admin')
       render(<AppointmentTable agendamentos={[makeAgendamento({ status: 'pendente' })]} />)
-      fireEvent.click(screen.getByText('Cancelar'))
+      fireEvent.click(screen.getByText('Mais ações'))
+      fireEvent.click(screen.getByText('Cancelar e avisar'))
       fireEvent.click(screen.getByText('Voltar'))
-      expect(screen.getByText('Cancelar')).toBeInTheDocument()
-      expect(screen.queryByText('Cancelar agendamento')).not.toBeInTheDocument()
+      expect(screen.getByText('Cancelar e avisar')).toBeInTheDocument()
+      expect(screen.queryByPlaceholderText('Motivo (opcional, vai no e-mail)')).not.toBeInTheDocument()
       expect(atualizarStatusAgendamento).not.toHaveBeenCalled()
     })
 
     it('confirmar o cancelamento chama a action com o motivo digitado', async () => {
       const { atualizarStatusAgendamento } = await import('@/lib/actions/admin')
       render(<AppointmentTable agendamentos={[makeAgendamento({ id: 'ag-42', status: 'pendente' })]} />)
-      fireEvent.click(screen.getByText('Cancelar'))
+      fireEvent.click(screen.getByText('Mais ações'))
+      fireEvent.click(screen.getByText('Cancelar e avisar'))
       fireEvent.change(screen.getByPlaceholderText('Motivo (opcional, vai no e-mail)'), {
         target: { value: 'A Casa estará fechada' },
       })
-      fireEvent.click(screen.getByText('Cancelar agendamento'))
+      fireEvent.click(screen.getByRole('button', { name: 'Cancelar e avisar' }))
       expect(atualizarStatusAgendamento).toHaveBeenCalledWith('ag-42', 'cancelado', 'A Casa estará fechada')
     })
   })
@@ -252,12 +273,14 @@ describe('AppointmentTable', () => {
     it('aparece para agendamento confirmado e chama a action', async () => {
       const { atualizarStatusAgendamento } = await import('@/lib/actions/admin')
       render(<AppointmentTable agendamentos={[makeAgendamento({ id: 'ag-7', status: 'confirmado' })]} />)
+      fireEvent.click(screen.getByText('Mais ações'))
       fireEvent.click(screen.getByText('Não compareceu'))
       expect(atualizarStatusAgendamento).toHaveBeenCalledWith('ag-7', 'nao_compareceu', undefined)
     })
 
     it('não aparece para agendamento pendente', () => {
       render(<AppointmentTable agendamentos={[makeAgendamento({ status: 'pendente' })]} />)
+      fireEvent.click(screen.getByText('Mais ações'))
       expect(screen.queryByText('Não compareceu')).not.toBeInTheDocument()
     })
   })

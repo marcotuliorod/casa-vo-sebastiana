@@ -71,7 +71,8 @@ export function variaveisDaCor(cor: string): Record<string, string> {
     '--brand-light': tom(h, s, 96),
     '--brand-suave': tom(h, s * 0.4, 90),
     '--primary': marca,
-    '--ring': tom(h, s, 78),
+    // Contorno de foco na própria cor (o tom claro ficava com 1,5:1 sobre o branco)
+    '--ring': marca,
     '--border': tom(h, Math.min(s, 35), 87),
     '--input': tom(h, Math.min(s, 35), 87),
     '--muted': tom(h, Math.min(s, 30), 95),

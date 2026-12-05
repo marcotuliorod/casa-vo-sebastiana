@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils/cn'
 import {
@@ -17,6 +18,7 @@ import {
   LogOut,
   Download,
   BarChart3,
+  Menu,
 } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
@@ -32,7 +34,7 @@ const navItems: ItemNav[] = [
   { href: '/admin/eventos', label: 'Eventos', icone: CalendarRange, exact: false },
   { href: '/admin/clientes', label: 'clientes', icone: Users, exact: false },
   { href: '/admin/profissionais', label: 'profissionais', icone: Sparkles, exact: false },
-  { href: '/admin/recados', label: 'Mural de Recados', curto: 'Mural', icone: MessageSquare, exact: false },
+  { href: '/admin/recados', label: 'Mural de recados', curto: 'Mural', icone: MessageSquare, exact: false },
   { href: '/admin/negocio', label: 'Informações do negócio', curto: 'Informações', icone: Home, exact: false },
   { href: '/admin/exportar', label: 'Exportar dados', icone: Download, exact: false },
   { href: '/admin/assinatura', label: 'Assinatura', icone: CreditCard, exact: false },
@@ -117,7 +119,21 @@ export function AdminNav({ plataforma = false, restrito = null }: { plataforma?:
   )
 }
 
-/** Menu do celular: uma faixa que rola para o lado, com o item da página atual marcado. */
+/** Atalhos fixos da barra de baixo, no celular; o resto do menu fica em "Mais". */
+const ATALHOS_CELULAR: { href: string; rotulo: string }[] = [
+  { href: '/admin', rotulo: 'Início' },
+  { href: '/admin/agendamentos', rotulo: 'Agendamentos' },
+  { href: '/admin/disponibilidade', rotulo: 'Horários' },
+]
+
+const classeItemBarra =
+  'flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-xs transition-colors'
+
+/**
+ * Menu do celular: barra fixa embaixo com Início, Agenda, Horários e Mais. "Mais" abre
+ * uma lista com as outras telas e o Sair. Com o painel restrito (suspenso ou só
+ * exportação), a barra mostra direto as poucas telas liberadas.
+ */
 export function AdminNavCelular({
   plataforma = false,
   restrito = null,
@@ -128,31 +144,140 @@ export function AdminNavCelular({
   const pathname = usePathname()
   const rotulo = useRotulo()
   const handleLogout = useSair()
+  // A lista guarda a tela em que foi aberta: ao trocar de tela, ela se fecha sozinha
+  const [abertoEm, setAbertoEm] = useState<string | null>(null)
+  const maisAberto = abertoEm === pathname
+  const setMaisAberto = (aberto: boolean) => setAbertoEm(aberto ? pathname : null)
+  const botaoMaisRef = useRef<HTMLButtonElement>(null)
+  const folhaRef = useRef<HTMLDivElement>(null)
+
+  const itens = itensDoMenu(plataforma, restrito)
+  const atalhos = restrito
+    ? []
+    : ATALHOS_CELULAR.map((a) => ({ ...a, item: itens.find((i) => i.href === a.href)! })).filter((a) => a.item)
+  const hrefsAtalhos = new Set(atalhos.map((a) => a.href))
+  const outros = itens.filter((i) => !hrefsAtalhos.has(i.href))
+  const maisAtivo = outros.some((i) => estaAtivo(i, pathname))
+
+  // Esc fecha a lista e devolve o foco ao botão "Mais"; ao abrir, o foco vai para a lista
+  useEffect(() => {
+    if (!maisAberto) return
+    folhaRef.current?.querySelector<HTMLElement>('a, button')?.focus()
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMaisAberto(false)
+        botaoMaisRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', aoTeclar)
+    return () => document.removeEventListener('keydown', aoTeclar)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [maisAberto])
 
   return (
-    <nav aria-label="Menu do painel" className="md:hidden bg-white border-b px-4 py-2 flex gap-2 overflow-x-auto">
-      {itensDoMenu(plataforma, restrito).map((item) => {
-        const ativo = estaAtivo(item, pathname)
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={ativo ? 'page' : undefined}
-            className={cn(
-              'text-xs whitespace-nowrap px-3 py-1.5 rounded-full transition-colors',
-              ativo ? 'bg-brand-light text-brand font-medium' : 'text-gray-600 hover:bg-gray-100'
-            )}
-          >
-            {rotulo(item.curto ?? item.label)}
-          </Link>
-        )
-      })}
-      <button
-        onClick={handleLogout}
-        className="text-xs text-gray-500 whitespace-nowrap px-3 py-1.5 rounded-full hover:bg-red-50 hover:text-red-600"
+    <>
+      <nav
+        aria-label="Menu do painel"
+        className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t bg-white px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex gap-1"
       >
-        Sair
-      </button>
-    </nav>
+        {restrito
+          ? itens.map((item) => {
+              const ativo = estaAtivo(item, pathname)
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={ativo ? 'page' : undefined}
+                  className={cn(classeItemBarra, ativo ? 'text-brand font-semibold' : 'text-gray-600')}
+                >
+                  <item.icone className="h-5 w-5" aria-hidden="true" />
+                  {rotulo(item.curto ?? item.label)}
+                </Link>
+              )
+            })
+          : atalhos.map(({ href, rotulo: texto, item }) => {
+              const ativo = estaAtivo(item, pathname)
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={ativo ? 'page' : undefined}
+                  className={cn(classeItemBarra, ativo ? 'text-brand font-semibold' : 'text-gray-600')}
+                >
+                  <item.icone className="h-5 w-5" aria-hidden="true" />
+                  {texto}
+                </Link>
+              )
+            })}
+        {restrito ? (
+          <button type="button" onClick={handleLogout} className={cn(classeItemBarra, 'text-gray-600')}>
+            <LogOut className="h-5 w-5" aria-hidden="true" />
+            Sair
+          </button>
+        ) : (
+          <button
+            ref={botaoMaisRef}
+            type="button"
+            aria-expanded={maisAberto}
+            aria-controls="menu-mais"
+            onClick={() => setMaisAberto(!maisAberto)}
+            className={cn(classeItemBarra, maisAtivo || maisAberto ? 'text-brand font-semibold' : 'text-gray-600')}
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+            Mais
+          </button>
+        )}
+      </nav>
+
+      {maisAberto && (
+        <div
+          className="md:hidden fixed inset-0 z-30 flex flex-col justify-end bg-[#1F3B36]/40"
+          onClick={() => {
+            setMaisAberto(false)
+            botaoMaisRef.current?.focus()
+          }}
+        >
+          <div
+            ref={folhaRef}
+            id="menu-mais"
+            role="dialog"
+            aria-label="Mais opções do painel"
+            onClick={(e) => e.stopPropagation()}
+            className="rounded-t-2xl bg-white px-2 pt-3 pb-24 shadow-lg"
+          >
+            <ul className="space-y-0.5">
+              {outros.map((item) => {
+                const ativo = estaAtivo(item, pathname)
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={ativo ? 'page' : undefined}
+                      className={cn(
+                        'flex min-h-12 items-center gap-3 rounded-lg px-4 text-base',
+                        ativo ? 'bg-brand-light text-brand font-semibold' : 'text-gray-800 hover:bg-gray-50'
+                      )}
+                    >
+                      <item.icone className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
+                      {rotulo(item.label)}
+                    </Link>
+                  </li>
+                )
+              })}
+              <li className="border-t pt-1 mt-1">
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex min-h-12 w-full items-center gap-3 rounded-lg px-4 text-base text-gray-800 hover:bg-red-50 hover:text-red-700"
+                >
+                  <LogOut className="h-5 w-5" aria-hidden="true" />
+                  Sair
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      )}
+    </>
   )
 }

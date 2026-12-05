@@ -69,9 +69,9 @@ export default async function HorariosPage({ params, searchParams }: Props) {
           Voltar
         </Link>
 
-        <h2 className="text-xl font-serif font-semibold text-brand-dark mb-1">
+        <h1 className="text-xl font-serif font-semibold text-brand-dark mb-1">
           Escolha um horário
-        </h2>
+        </h1>
         <p className="text-sm text-gray-500 mb-6">
           <CalendarDays className="mr-1 inline-block h-4 w-4 align-[-0.15em]" aria-hidden="true" />
           {formatarDataExtensoTitulo(data)}

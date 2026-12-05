@@ -26,7 +26,7 @@ function CardRecado({ recado }: { recado: Recado }) {
           </span>
         )}
         {ehNovo && (
-          <span className="inline-flex items-center rounded-full bg-purple-50 text-purple-700 text-xs font-medium px-2 py-0.5">
+          <span className="inline-flex items-center rounded-full bg-brand-light text-brand-dark text-xs font-medium px-2 py-0.5">
             Novo
           </span>
         )}
@@ -52,7 +52,7 @@ export function MuralRecados({ recados }: { recados: Recado[] }) {
 
   return (
     <section>
-      <h2 className="text-base font-semibold text-gray-800 mb-3">Mural de Recados</h2>
+      <h2 className="text-base font-semibold text-gray-800 mb-3">Mural de recados</h2>
       <div className="space-y-3">
         {recados.map((r) => (
           <CardRecado key={r.id} recado={r} />

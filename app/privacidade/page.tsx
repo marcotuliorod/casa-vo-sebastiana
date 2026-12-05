@@ -110,7 +110,7 @@ export default async function PrivacidadePage() {
                 : 'A autorização'}{' '}
               vale <strong>somente</strong> para organizar o seu atendimento ou inscrição:
               registrar o pedido, avisar {r.oCurto}, enviar a confirmação, o lembrete e os avisos de
-              mudança, e mostrar seu histórico em &quot;Meus Agendamentos&quot;. Não usamos seus dados
+              mudança, e mostrar seu histórico em &quot;Meus agendamentos&quot;. Não usamos seus dados
               para nenhuma outra coisa.
             </p>
             <p>

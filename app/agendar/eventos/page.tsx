@@ -2,8 +2,7 @@ import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { CalendarDays, CalendarRange, ChevronRight, Clock, Users } from 'lucide-react'
 import { listarEventosAtivos, getOcorrenciasEvento } from '@/lib/queries/eventos'
 import { removerFormatacao } from '@/lib/utils/texto-formatado'
-import { format, parseISO } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
+import { formatarDiaCurto } from '@/lib/utils/date'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import { referencias } from '@/lib/negocio/identidade'
 
@@ -34,7 +33,7 @@ export default async function EventosPublicosPage() {
       <div className="rounded-2xl bg-white p-6 shadow-sm border">
         <div className="flex items-center gap-3 mb-1">
           <CalendarRange className="h-6 w-6 text-brand flex-shrink-0" />
-          <h2 className="text-xl font-serif font-semibold text-brand-dark">Eventos</h2>
+          <h1 className="text-xl font-serif font-semibold text-brand-dark">Eventos</h1>
         </div>
         <p className="text-sm text-gray-500 mb-6">
           Inscreva-se nos eventos abertos {referencias(identidade).daNome}.
@@ -49,8 +48,9 @@ export default async function EventosPublicosPage() {
         ) : (
           <div className="space-y-3">
             {eventosDisponiveis.map(({ evento, ocorrencias }) => {
-              const proximaOcorrencia = ocorrencias[0]
-              const totalVagas = ocorrencias.reduce((s, o) => s + o.vagasRestantes, 0)
+              // Vagas da próxima data que ainda tem lugar (a soma de todas as datas confundia)
+              const proximaComVaga = ocorrencias.find((o) => o.vagasRestantes > 0)
+              const vagas = proximaComVaga?.vagasRestantes ?? 0
 
               return (
                 <Link
@@ -62,28 +62,25 @@ export default async function EventosPublicosPage() {
                     <p className="font-semibold text-gray-900">{evento.titulo}</p>
 
                     {evento.descricao && (
-                      <p className="text-sm text-gray-500 mt-0.5 line-clamp-2">
+                      <p className="text-sm text-gray-600 mt-0.5 line-clamp-2">
                         {removerFormatacao(evento.descricao)}
                       </p>
                     )}
 
-                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                         {evento.hora_inicio.slice(0, 5)} — {evento.hora_fim.slice(0, 5)}
                       </span>
-                      {proximaOcorrencia && (
+                      {proximaComVaga && (
                         <span className="inline-flex items-center gap-1">
                           <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-                          Próximo:{' '}
-                          {format(parseISO(proximaOcorrencia.data), "dd/MM/yyyy", { locale: ptBR })}
+                          Próxima data: {formatarDiaCurto(proximaComVaga.data)}
                         </span>
                       )}
-                      <span className={totalVagas === 0 ? 'text-brand-error' : 'text-brand-success'}>
-                        <Users className="inline h-3 w-3 mr-0.5" />
-                        {totalVagas === 0
-                          ? 'Esgotado'
-                          : totalVagas === 1 ? '1 vaga disponível' : `${totalVagas} vagas disponíveis`}
+                      <span className={vagas === 0 ? 'text-brand-error' : 'text-brand-success'}>
+                        <Users className="inline h-3 w-3 mr-0.5" aria-hidden="true" />
+                        {vagas === 0 ? 'Esgotado' : vagas === 1 ? '1 vaga nessa data' : `${vagas} vagas nessa data`}
                       </span>
                     </div>
                   </div>

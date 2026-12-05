@@ -20,6 +20,7 @@ export default async function Home() {
 
         {/* Identidade visual */}
         <div className="text-center space-y-3">
+          <h1 className="sr-only">{identidade.nome}</h1>
           <Logo size="lg" className="mx-auto" />
           {identidade.descricao && (
             <p className="text-base text-gray-600 leading-relaxed mt-4">{identidade.descricao}</p>

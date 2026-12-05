@@ -5,7 +5,7 @@ import { RecadosManager } from './RecadosManager'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 
 export const metadata = {
-  title: 'Mural de Recados',
+  title: 'Mural de recados',
 }
 
 export default async function RecadosPage() {
@@ -14,7 +14,7 @@ export default async function RecadosPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-serif font-bold text-gray-900">Mural de Recados</h1>
+        <h1 className="text-2xl font-serif font-bold text-gray-900">Mural de recados</h1>
         <p className="text-sm text-gray-500 mt-1">
           Gerencie avisos exibidos na área dos {termos.profissionais}.
         </p>

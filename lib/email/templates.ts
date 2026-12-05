@@ -31,6 +31,8 @@ interface PartesEmail {
   /** Parágrafos depois dos detalhes (ex.: orientações da Casa) */
   observacoes?: string[]
   botao?: { texto: string; url: string }
+  /** Link discreto logo abaixo do botão (ex.: adicionar à agenda) */
+  linkExtra?: { texto: string; url: string }
   despedida?: string | null
   /** Nome do negócio, no fim do e-mail */
   assinatura: string
@@ -59,11 +61,43 @@ function blocoCasa(
   return { detalhes, observacoes }
 }
 
+const ROTULOS_DATA = new Set(['Data', 'Nova data'])
+const ROTULOS_HORARIO = new Set(['Horário', 'Novo horário'])
+
+/**
+ * Separa dos detalhes o que vai no cartão em destaque: data e horário (e o evento, se
+ * vier junto), que é o que a pessoa procura no e-mail. O resto fica na tabela.
+ */
+export function separarDestaque(detalhes: Array<[string, string]>): {
+  destaque: Array<[string, string]>
+  resto: Array<[string, string]>
+} {
+  const iData = detalhes.findIndex(([r]) => ROTULOS_DATA.has(r))
+  const iHora = detalhes.findIndex(([r]) => ROTULOS_HORARIO.has(r))
+  if (iData < 0 || iHora < 0) return { destaque: [], resto: detalhes }
+  const indices = new Set([iData, iHora])
+  const iEvento = detalhes.findIndex(([r]) => r === 'Evento')
+  if (iEvento >= 0) indices.add(iEvento)
+  return {
+    destaque: detalhes.filter((_, i) => indices.has(i)),
+    resto: detalhes.filter((_, i) => !indices.has(i)),
+  }
+}
+
+function linhaDetalhe([r, v]: [string, string], cor: string): string {
+  return `    <tr><td style="padding:2px 12px 2px 0;color:#4b5563;vertical-align:top">${escapeHtml(r)}</td><td style="padding:2px 0">${
+    /^https:\/\/\S+$/.test(v)
+      ? `<a href="${escapeHtml(v)}" style="color:${cor}">Abrir no mapa</a>`
+      : `<strong>${escapeHtml(v)}</strong>`
+  }</td></tr>`
+}
+
 /** Monta texto e HTML a partir das mesmas partes, para os dois saírem iguais. */
 export function montarEmail(p: PartesEmail): EmailMontado {
   const corBotao = normalizarCor(p.cor) ?? COR_CALMARCA
   const detalhes = p.detalhes ?? []
   const observacoes = p.observacoes ?? []
+  const { destaque, resto } = separarDestaque(detalhes)
 
   const texto = [
     p.saudacao,
@@ -72,37 +106,48 @@ export function montarEmail(p: PartesEmail): EmailMontado {
     ...(detalhes.length ? [...detalhes.map(([r, v]) => `${r}: ${v}`), ''] : []),
     ...observacoes.flatMap((par) => [par, '']),
     ...(p.botao ? [`${p.botao.texto}: ${p.botao.url}`, ''] : []),
+    ...(p.linkExtra ? [`${p.linkExtra.texto}: ${p.linkExtra.url}`, ''] : []),
     ...(p.despedida ? [p.despedida, ''] : []),
     p.assinatura,
   ].join('\n')
 
-  const html = `<div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#1f2937">
-  <p style="margin:0 0 16px">${escapeHtml(p.saudacao)}</p>
-${p.paragrafos.map((par) => `  <p style="margin:0 0 16px">${escapeHtml(par)}</p>`).join('\n')}
-${
-  detalhes.length
-    ? `  <table style="margin:0 0 16px;border-collapse:collapse">
-${detalhes
+  // Cartão em destaque: a primeira linha (evento ou data) maior, as outras logo abaixo
+  const cartaoDestaque = destaque.length
+    ? `  <div style="margin:0 0 16px;padding:16px;border:1px solid #d1e0db;border-radius:12px;background:#f3f7f5">
+${destaque
   .map(
-    ([r, v]) =>
-      `    <tr><td style="padding:2px 12px 2px 0;color:#6b7280;vertical-align:top">${escapeHtml(r)}</td><td style="padding:2px 0">${
-        /^https:\/\/\S+$/.test(v)
-          ? `<a href="${escapeHtml(v)}" style="color:${corBotao}">Abrir no mapa</a>`
-          : `<strong>${escapeHtml(v)}</strong>`
-      }</td></tr>`
+    ([, v], i) =>
+      `    <p style="margin:${i ? '4px' : '0'} 0 0;${i ? 'font-size:16px;color:#1f2937' : `font-family:Georgia,'Times New Roman',serif;font-size:20px;color:${corBotao}`}">${escapeHtml(v)}</p>`
   )
   .join('\n')}
+  </div>`
+    : ''
+
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#1f2937;font-size:15px;line-height:1.5">
+  <p style="margin:0 0 20px;font-family:Georgia,'Times New Roman',serif;font-size:22px;color:${corBotao}">${escapeHtml(p.assinatura)}</p>
+  <p style="margin:0 0 16px">${escapeHtml(p.saudacao)}</p>
+${p.paragrafos.map((par) => `  <p style="margin:0 0 16px">${escapeHtml(par)}</p>`).join('\n')}
+${cartaoDestaque}
+${
+  resto.length
+    ? `  <table style="margin:0 0 16px;border-collapse:collapse">
+${resto.map((d) => linhaDetalhe(d, corBotao)).join('\n')}
   </table>`
     : ''
 }
 ${observacoes.map((par) => `  <p style="margin:0 0 16px;white-space:pre-line">${escapeHtml(par)}</p>`).join('\n')}
 ${
   p.botao
-    ? `  <p style="margin:24px 0"><a href="${escapeHtml(p.botao.url)}" style="background:${corBotao};color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">${escapeHtml(p.botao.texto)}</a></p>`
+    ? `  <p style="margin:24px 0 ${p.linkExtra ? '12px' : '24px'}"><a href="${escapeHtml(p.botao.url)}" style="background:${corBotao};color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">${escapeHtml(p.botao.texto)}</a></p>`
+    : ''
+}
+${
+  p.linkExtra
+    ? `  <p style="margin:0 0 24px"><a href="${escapeHtml(p.linkExtra.url)}" style="color:${corBotao};border:1px solid ${corBotao};padding:10px 18px;border-radius:8px;text-decoration:none;display:inline-block">${escapeHtml(p.linkExtra.texto)}</a></p>`
     : ''
 }
 ${p.despedida ? `  <p style="margin:0 0 16px">${escapeHtml(p.despedida)}</p>` : ''}
-  <p style="margin:24px 0 0;color:#6b7280;font-size:13px">${escapeHtml(p.assinatura)}</p>
+  <p style="margin:24px 0 0;padding-top:12px;border-top:1px solid #e5e7eb;color:#4b5563;font-size:13px">${escapeHtml(p.assinatura)}</p>
 </div>`
 
   // A assinatura é sempre o nome do negócio: é também o nome do remetente
@@ -147,14 +192,14 @@ export function emailConfirmacao(info: InfoAgendamento): EmailMontado {
       ...casa.detalhes,
     ],
     observacoes: casa.observacoes,
-    botao: { texto: 'Ver ou cancelar agendamento', url: linkAgendamento(info) },
+    botao: { texto: 'Ver, remarcar ou cancelar', url: linkAgendamento(info) },
     despedida: id.despedida,
     assinatura: r.nome,
   })
 }
 
 export function emailAgendamentoConfirmado(info: InfoAgendamento & { tituloEvento?: string }): EmailMontado {
-  const oque = info.tituloEvento ? `Sua inscrição em ${info.tituloEvento}` : 'Seu atendimento'
+  const oque = info.tituloEvento ? `Sua inscrição em ${info.tituloEvento}` : 'Seu agendamento'
   const casa = blocoCasa(info.casa, { politica: true })
   const id = identidadeDe(info.casa)
   const r = referencias(id)
@@ -166,7 +211,7 @@ export function emailAgendamentoConfirmado(info: InfoAgendamento & { tituloEvent
     saudacao: `Olá, ${info.nomeCliente}!`,
     paragrafos: [
       `${oque} ${r.naNome} está confirmado.`,
-      'Você vai receber um lembrete antes da data.',
+      'Você vai receber um lembrete na véspera.',
     ],
     detalhes: [
       ...(info.tituloEvento ? ([['Evento', info.tituloEvento]] as Array<[string, string]>) : []),
@@ -175,7 +220,8 @@ export function emailAgendamentoConfirmado(info: InfoAgendamento & { tituloEvent
       ...casa.detalhes,
     ],
     observacoes: casa.observacoes,
-    botao: { texto: 'Ver ou cancelar', url: linkAgendamento(info) },
+    botao: { texto: info.tituloEvento ? 'Ver ou cancelar inscrição' : 'Ver, remarcar ou cancelar', url: linkAgendamento(info) },
+    linkExtra: { texto: 'Adicionar à minha agenda', url: `${linkAgendamento(info)}#minha-agenda` },
     despedida: id.despedida,
     assinatura: r.nome,
   })
@@ -202,7 +248,7 @@ export function emailAgendamentoAlterado(
       info.porCliente
         ? `Você remarcou seu agendamento, que era em ${anterior}.`
         : `${maiuscula(r.oNome)} alterou seu agendamento, que era em ${anterior}.`,
-      'Confira a nova data e o novo horário abaixo. Se não puder comparecer, cancele pelo botão.',
+      'Confira a nova data e o novo horário abaixo. Se não puder comparecer, remarque ou cancele pelo botão.',
     ],
     detalhes: [
       ['Nova data', dataExtenso(info.dataAgendada)],
@@ -210,7 +256,7 @@ export function emailAgendamentoAlterado(
       ...casa.detalhes,
     ],
     observacoes: casa.observacoes,
-    botao: { texto: 'Ver ou cancelar agendamento', url: linkAgendamento(info) },
+    botao: { texto: 'Ver, remarcar ou cancelar', url: linkAgendamento(info) },
     assinatura: r.nome,
   })
 }
@@ -229,7 +275,7 @@ export function emailLembrete24h(info: InfoAgendamento): EmailMontado {
       ...casa.detalhes,
     ],
     observacoes: casa.observacoes,
-    botao: { texto: 'Ver ou cancelar agendamento', url: linkAgendamento(info) },
+    botao: { texto: 'Ver, remarcar ou cancelar', url: linkAgendamento(info) },
     despedida: 'Nos vemos em breve!',
     assinatura: r.nome,
   })
@@ -242,7 +288,7 @@ export function emailCancelamento(info: InfoAgendamento & { motivo?: string | nu
     assunto: `Agendamento cancelado — ${r.nome}`,
     saudacao: `Olá, ${info.nomeCliente}.`,
     paragrafos: [
-      `Seu agendamento ${r.naNome} para ${dataExtenso(info.dataAgendada)} às ${info.horaInicio} foi cancelado.`,
+      `Seu agendamento ${r.naNome} para ${dataExtenso(info.dataAgendada)}, às ${info.horaInicio}, foi cancelado.`,
       ...(info.motivo ? [`Motivo: ${info.motivo}`] : []),
       'Quando quiser agendar de novo, estamos aqui.',
     ],

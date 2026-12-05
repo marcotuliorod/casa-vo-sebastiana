@@ -37,7 +37,7 @@
 
     --border: 170 33% 87%;
     --input: 170 33% 87%;
-    --ring: 170 33% 78%;
+    --ring: 170 33% 27%;              /* foco visível: a cor da marca, não o tom claro */
 
     --radius: 0.75rem;
   }
@@ -50,5 +50,14 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  /* Quem navega pelo teclado vê onde está: contorno de 2 px na cor da marca em links e
+     botões que não têm um anel de foco próprio (as classes focus-visible:* têm prioridade). */
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 }

@@ -31,35 +31,35 @@ function CardAgendamento({
   completo: boolean
 }) {
   return (
-    <div className="bg-white rounded-xl border p-4 flex items-start justify-between gap-4">
+    <div className="bg-white rounded-xl border p-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
       <div className="space-y-1">
         <p className="font-semibold text-gray-900">
           {formatarDataExtensoTitulo(ag.data_agendada)}
         </p>
-        <p className="text-sm text-purple-700 font-medium">
+        <p className="text-sm text-brand font-medium">
           {ag.hora_inicio.slice(0, 5)} — {ag.hora_fim.slice(0, 5)}
         </p>
         <p className="text-sm text-gray-600">
           {completo ? ag.clientes.nome : primeiroNome(ag.clientes.nome)}
         </p>
         {completo && (
-          <div className="flex items-center gap-2">
-            <p className="text-sm text-gray-500">{formatarTelefone(ag.clientes.telefone)}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="text-sm text-gray-600 whitespace-nowrap">{formatarTelefone(ag.clientes.telefone)}</p>
             <a
               href={`https://wa.me/${ag.clientes.telefone.replace(/\D/g, '')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-green-600 hover:underline"
+              className="text-sm font-medium text-brand underline-offset-2 hover:underline"
             >
               WhatsApp ↗
             </a>
           </div>
         )}
         {completo && ag.notas && (
-          <p className="text-xs text-gray-400 italic">{ag.notas}</p>
+          <p className="text-xs text-gray-600 italic">{ag.notas}</p>
         )}
       </div>
-      <div className="flex-shrink-0">{acao}</div>
+      <div className="sm:flex-shrink-0">{acao}</div>
     </div>
   )
 }
@@ -82,7 +82,7 @@ export default async function MediumPage({ params }: Props) {
       {/* Header */}
       <header className="bg-white border-b">
         <div className="max-w-2xl mx-auto px-4 py-5">
-          <p className="text-xs text-purple-600 font-medium uppercase tracking-wide mb-1">
+          <p className="text-xs text-brand font-medium uppercase tracking-wide mb-1">
             {identidade.nome}
           </p>
           <h1 className="text-xl font-serif font-bold text-gray-900">
@@ -104,14 +104,14 @@ export default async function MediumPage({ params }: Props) {
             <h2 className="text-base font-semibold text-gray-800">
               Meus atendimentos
             </h2>
-            <span className="text-xs text-gray-400 bg-gray-100 rounded-full px-2 py-0.5">
+            <span className="text-xs text-gray-600 bg-gray-100 rounded-full px-2 py-0.5">
               {meus.length} próximo{meus.length !== 1 ? 's' : ''}
             </span>
           </div>
 
           {meus.length === 0 ? (
             <div className="rounded-xl border-2 border-dashed border-gray-200 py-10 text-center">
-              <p className="text-gray-400 text-sm">Nenhum atendimento assumido ainda.</p>
+              <p className="text-gray-600 text-sm">Nenhum atendimento assumido ainda.</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -139,14 +139,14 @@ export default async function MediumPage({ params }: Props) {
             <h2 className="text-base font-semibold text-gray-800">
               Disponíveis para assumir
             </h2>
-            <span className="text-xs text-gray-400 bg-gray-100 rounded-full px-2 py-0.5">
+            <span className="text-xs text-gray-600 bg-gray-100 rounded-full px-2 py-0.5">
               {disponiveis.length} disponível{disponiveis.length !== 1 ? 'is' : ''}
             </span>
           </div>
 
           {disponiveis.length === 0 ? (
             <div className="rounded-xl border-2 border-dashed border-gray-200 py-10 text-center">
-              <p className="text-gray-400 text-sm">Nenhum atendimento disponível no momento.</p>
+              <p className="text-gray-600 text-sm">Nenhum atendimento disponível no momento.</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -169,7 +169,7 @@ export default async function MediumPage({ params }: Props) {
         </section>
       </main>
 
-      <footer className="max-w-2xl mx-auto px-4 py-6 text-center text-xs text-gray-400">
+      <footer className="max-w-2xl mx-auto px-4 py-6 text-center text-xs text-gray-600">
         Guarde este link com cuidado — ele é seu acesso pessoal.
       </footer>
     </div>

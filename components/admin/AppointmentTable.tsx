@@ -16,16 +16,30 @@ import {
   excluirAgendamento,
   type EstadoFormAgendamento,
 } from '@/lib/actions/admin'
-import { formatarData } from '@/lib/utils/date'
+import { formatarDiaCurto as dataCurta, hojeBr, tituloDoDia } from '@/lib/utils/date'
 import { formatarTelefone as fmtPhone } from '@/lib/utils/phone'
 import type { AgendamentoComCliente, AppointmentStatus, Medium } from '@/types/database'
-import { Check, X, Loader2, Download, MessageCircle, Clock, Pencil, Trash2, CalendarX } from 'lucide-react'
+import { Check, X, Loader2, Download, MessageCircle, Clock, Pencil, Trash2, CalendarX, ChevronDown, UserX } from 'lucide-react'
 import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
 import { maiuscula } from '@/lib/negocio/identidade'
+
+/** Item da lista Mais ações: linha inteira tocável no celular, botão no computador. */
+const itemAcao =
+  'flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-sm text-gray-800 hover:bg-gray-50 sm:w-auto sm:border sm:px-3'
 
 interface AppointmentTableProps {
   agendamentos: AgendamentoComCliente[]
   mediuns?: Medium[]
+  /** Separa a lista por dia, com o título de cada dia ("Hoje · sex., 4 de dez.") */
+  agruparPorDia?: boolean
+  /** Botão de baixar a lista em planilha (só na tela Agendamentos) */
+  mostrarExportar?: boolean
+  /** Texto quando a lista está vazia */
+  vazio?: string
+  /** Lista completa que vai para a planilha (padrão: a própria lista) */
+  exportar?: AgendamentoComCliente[]
+  /** Hoje ('YYYY-MM-DD', fuso de Brasília), calculado no servidor para o texto não mudar no navegador */
+  hoje?: string
 }
 
 function MediumSelect({
@@ -52,7 +66,8 @@ function MediumSelect({
     <select
       value={mediumId ?? ''}
       onChange={handleChange}
-      className="text-xs rounded border border-gray-200 px-2 py-1 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-brand-muted max-w-[140px]"
+      aria-label={`${maiuscula(termos.profissional)} do atendimento`}
+      className="h-11 md:h-8 w-full sm:w-auto sm:max-w-[180px] text-sm md:text-xs rounded-md border border-gray-300 px-2 bg-white text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <option value="">— sem {termos.profissional}</option>
       {mediuns.filter((m) => m.ativo).map((m) => (
@@ -120,11 +135,16 @@ function CardAgendamento({
   mediuns,
   onStatusChange,
   atualizando,
+  hoje,
+  ocultarData,
 }: {
   ag: AgendamentoComCliente
   mediuns: Medium[]
   onStatusChange: (id: string, status: AppointmentStatus, motivo?: string) => void
   atualizando: string | null
+  hoje: string
+  /** Na lista separada por dia, o título do grupo já mostra a data */
+  ocultarData: boolean
 }) {
   const router = useRouter()
   const { termos } = useIdentidade()
@@ -132,6 +152,7 @@ function CardAgendamento({
   const [motivoCancelamento, setMotivoCancelamento] = useState('')
   const [confirmandoExcluir, setConfirmandoExcluir] = useState(false)
   const [editando, setEditando] = useState(false)
+  const [maisAcoes, setMaisAcoes] = useState(false)
   const [erroExcluir, setErroExcluir] = useState<string | null>(null)
 
   const editarComId = editarAgendamento.bind(null, ag.id)
@@ -159,7 +180,7 @@ function CardAgendamento({
   }
 
   return (
-    <AdminCard>
+    <AdminCard className={ag.status === 'pendente' ? 'bg-white border-amber-300' : 'bg-white'}>
       <AdminCardBody>
         {/* No celular as ações ficam embaixo das informações, para não espremer o nome */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -169,162 +190,200 @@ function CardAgendamento({
               <span className="font-semibold text-gray-900">{ag.clientes.nome}</span>
               <StatusBadge status={ag.status} />
             </div>
-            <div className="mt-1.5 text-sm text-gray-500 flex flex-wrap gap-x-4 gap-y-1.5 items-center">
-              <span>{formatarData(ag.data_agendada)}</span>
+            <div className="mt-1.5 text-sm text-gray-600 flex flex-wrap gap-x-4 gap-y-1.5 items-center">
+              {!ocultarData && <span>{dataCurta(ag.data_agendada, hoje)}</span>}
               <span className="flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5 flex-shrink-0" />
                 {ag.hora_inicio.slice(0, 5)} — {ag.hora_fim.slice(0, 5)}
               </span>
-              <span>{fmtPhone(ag.clientes.telefone)}</span>
+              <span className="whitespace-nowrap">{fmtPhone(ag.clientes.telefone)}</span>
               {mediuns.length > 0 && (
-                <MediumSelect
-                  agendamentoId={ag.id}
-                  mediumId={ag.medium_id}
-                  mediuns={mediuns}
-                />
+                <span className="basis-full sm:basis-auto">
+                  <MediumSelect
+                    agendamentoId={ag.id}
+                    mediumId={ag.medium_id}
+                    mediuns={mediuns}
+                  />
+                </span>
               )}
             </div>
           </div>
 
-          {/* Ações */}
-          <div className="flex flex-wrap items-center gap-1 sm:flex-shrink-0 sm:justify-end">
+          {/* Ação principal da situação; as outras ficam em "Mais ações" */}
+          <div className="flex flex-wrap items-center gap-2 sm:flex-shrink-0 sm:justify-end">
             {atualizando === ag.id ? (
-              <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
+              <Loader2 className="h-4 w-4 animate-spin text-gray-400" aria-label="Atualizando" />
             ) : (
               <>
-                <a
-                  href={`https://wa.me/${ag.clientes.telefone.replace(/\D/g, '')}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="Abrir WhatsApp"
-                >
-                  <Button size="sm" variant="ghost" className="text-green-600 hover:text-green-700 hover:bg-green-50">
-                    <MessageCircle className="h-4 w-4" />
-                  </Button>
-                </a>
-
-                {/* Editar */}
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setEditando(!editando)}
-                  title="Editar agendamento"
-                  className="text-gray-500 hover:text-brand hover:bg-brand-light"
-                >
-                  {editando ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
-                </Button>
-
                 {ag.status === 'pendente' && (
                   <Button
                     size="sm"
-                    variant="outline"
-                    className="text-green-700 border-green-200 hover:bg-green-50"
+                    className="flex-1 sm:flex-none bg-brand hover:bg-brand-hover text-white"
                     onClick={() => onStatusChange(ag.id, 'confirmado')}
                   >
-                    <Check className="h-3 w-3 mr-1" />
+                    <Check className="h-4 w-4 mr-1" aria-hidden="true" />
                     Confirmar
                   </Button>
                 )}
-
-                {ag.status === 'confirmado' && (
-                  <>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => onStatusChange(ag.id, 'realizado')}
-                    >
-                      Realizado
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="text-gray-600"
-                      onClick={() => onStatusChange(ag.id, 'nao_compareceu')}
-                    >
-                      Não compareceu
-                    </Button>
-                  </>
-                )}
-
-                {(ag.status === 'pendente' || ag.status === 'confirmado') && (
-                  confirmandoCancelamento ? (
-                    <div className="flex flex-wrap items-center gap-1">
-                      <Input
-                        aria-label={`Motivo do cancelamento (opcional, vai no e-mail ao ${termos.cliente})`}
-                        placeholder="Motivo (opcional, vai no e-mail)"
-                        value={motivoCancelamento}
-                        maxLength={300}
-                        onChange={(e) => setMotivoCancelamento(e.target.value)}
-                        className="h-8 w-full sm:w-56 text-sm"
-                      />
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="text-red-700 border-red-200 hover:bg-red-50"
-                        onClick={() => {
-                          onStatusChange(ag.id, 'cancelado', motivoCancelamento)
-                          setConfirmandoCancelamento(false)
-                          setMotivoCancelamento('')
-                        }}
-                      >
-                        Cancelar agendamento
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setConfirmandoCancelamento(false)}
-                      >
-                        Voltar
-                      </Button>
-                    </div>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="text-red-700 border-red-200 hover:bg-red-50"
-                      onClick={() => setConfirmandoCancelamento(true)}
-                    >
-                      <X className="h-3 w-3 mr-1" />
-                      Cancelar
-                    </Button>
-                  )
-                )}
-
-                {/* Excluir */}
-                {confirmandoExcluir ? (
-                  <div className="flex items-center gap-1">
-                    <span className="text-xs text-gray-500 whitespace-nowrap">Excluir?</span>
-                    <Button
-                      size="sm"
-                      className="bg-red-600 hover:bg-red-700 text-white h-7 px-2 text-xs"
-                      onClick={handleExcluir}
-                    >
-                      Sim
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-7 px-2 text-xs"
-                      onClick={() => setConfirmandoExcluir(false)}
-                    >
-                      Não
-                    </Button>
-                  </div>
-                ) : (
+                {/* "Realizado" só a partir do dia do atendimento */}
+                {ag.status === 'confirmado' && ag.data_agendada <= hoje && (
                   <Button
                     size="sm"
-                    variant="ghost"
-                    onClick={() => setConfirmandoExcluir(true)}
-                    title="Excluir agendamento"
-                    className="text-red-400 hover:text-red-600 hover:bg-red-50"
+                    variant="outline"
+                    className="flex-1 sm:flex-none border-brand text-brand hover:bg-brand-light"
+                    onClick={() => onStatusChange(ag.id, 'realizado')}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    Marcar como realizado
                   </Button>
                 )}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  aria-expanded={maisAcoes}
+                  aria-controls={`acoes-${ag.id}`}
+                  onClick={() => {
+                    setMaisAcoes((v) => !v)
+                    setConfirmandoCancelamento(false)
+                    setConfirmandoExcluir(false)
+                  }}
+                  className="text-gray-700"
+                >
+                  {maisAcoes ? 'Menos ações' : 'Mais ações'}
+                  <ChevronDown
+                    className={`h-4 w-4 ml-1 transition-transform ${maisAcoes ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
+                </Button>
               </>
             )}
           </div>
         </div>
+
+        {maisAcoes && atualizando !== ag.id && (
+          <div
+            id={`acoes-${ag.id}`}
+            className="mt-3 border-t pt-2"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                setMaisAcoes(false)
+                setConfirmandoCancelamento(false)
+                setConfirmandoExcluir(false)
+              }
+            }}
+          >
+            {confirmandoCancelamento ? (
+              <div className="space-y-2">
+                <p className="text-sm text-gray-700">
+                  Quem marcou recebe um e-mail avisando do cancelamento.
+                </p>
+                <Input
+                  aria-label={`Motivo do cancelamento (opcional, vai no e-mail ao ${termos.cliente})`}
+                  placeholder="Motivo (opcional, vai no e-mail)"
+                  value={motivoCancelamento}
+                  autoFocus
+                  maxLength={300}
+                  onChange={(e) => setMotivoCancelamento(e.target.value)}
+                  className="w-full sm:w-80 text-sm"
+                />
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    className="bg-red-700 hover:bg-red-800 text-white"
+                    onClick={() => {
+                      onStatusChange(ag.id, 'cancelado', motivoCancelamento)
+                      setConfirmandoCancelamento(false)
+                      setMotivoCancelamento('')
+                      setMaisAcoes(false)
+                    }}
+                  >
+                    Cancelar e avisar
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => setConfirmandoCancelamento(false)}>
+                    Voltar
+                  </Button>
+                </div>
+              </div>
+            ) : confirmandoExcluir ? (
+              <div className="space-y-2">
+                <p className="text-sm text-gray-700">
+                  Apagar este registro do histórico? Ninguém recebe aviso, e não dá para desfazer.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" className="bg-red-700 hover:bg-red-800 text-white" onClick={handleExcluir}>
+                    Apagar
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => setConfirmandoExcluir(false)}>
+                    Voltar
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <ul className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-2">
+                <li>
+                  <a
+                    href={`https://wa.me/${ag.clientes.telefone.replace(/\D/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={itemAcao}
+                  >
+                    <MessageCircle className="h-4 w-4 text-green-700" aria-hidden="true" />
+                    Abrir o WhatsApp
+                  </a>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className={itemAcao}
+                    onClick={() => {
+                      setEditando(true)
+                      setMaisAcoes(false)
+                    }}
+                  >
+                    <Pencil className="h-4 w-4" aria-hidden="true" />
+                    Editar data ou horário
+                  </button>
+                </li>
+                {ag.status === 'confirmado' && (
+                  <li>
+                    <button
+                      type="button"
+                      className={itemAcao}
+                      onClick={() => {
+                        onStatusChange(ag.id, 'nao_compareceu')
+                        setMaisAcoes(false)
+                      }}
+                    >
+                      <UserX className="h-4 w-4" aria-hidden="true" />
+                      Não compareceu
+                    </button>
+                  </li>
+                )}
+                {(ag.status === 'pendente' || ag.status === 'confirmado') && (
+                  <li>
+                    <button
+                      type="button"
+                      className={`${itemAcao} text-red-700`}
+                      onClick={() => setConfirmandoCancelamento(true)}
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                      Cancelar e avisar
+                    </button>
+                  </li>
+                )}
+                <li>
+                  <button
+                    type="button"
+                    className={`${itemAcao} text-red-700`}
+                    onClick={() => setConfirmandoExcluir(true)}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    Apagar do histórico
+                  </button>
+                </li>
+              </ul>
+            )}
+          </div>
+        )}
 
         {erroExcluir && (
           <p className="mt-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
@@ -387,7 +446,15 @@ function CardAgendamento({
   )
 }
 
-export function AppointmentTable({ agendamentos, mediuns = [] }: AppointmentTableProps) {
+export function AppointmentTable({
+  agendamentos,
+  mediuns = [],
+  agruparPorDia = false,
+  mostrarExportar = false,
+  vazio = 'Nenhum agendamento encontrado.',
+  exportar,
+  hoje = hojeBr(),
+}: AppointmentTableProps) {
   const router = useRouter()
   const [atualizando, setAtualizando] = useState<string | null>(null)
   const [erroStatus, setErroStatus] = useState<string | null>(null)
@@ -406,18 +473,41 @@ export function AppointmentTable({ agendamentos, mediuns = [] }: AppointmentTabl
 
   if (agendamentos.length === 0) {
     return (
-      <div className="rounded-xl border-2 border-dashed border-gray-200 py-16 text-center">
-        <CalendarX className="mx-auto h-8 w-8 text-gray-300" aria-hidden="true" />
-        <p className="mt-2 text-gray-500">Nenhum agendamento encontrado.</p>
+      <div className="rounded-xl border-2 border-dashed border-gray-200 py-12 text-center">
+        <CalendarX className="mx-auto h-8 w-8 text-gray-400" aria-hidden="true" />
+        <p className="mt-2 text-gray-600">{vazio}</p>
       </div>
     )
   }
 
+  // Dias na ordem em que vieram da consulta
+  const grupos: { dia: string; itens: AgendamentoComCliente[] }[] = []
+  for (const ag of agendamentos) {
+    const ultimo = grupos[grupos.length - 1]
+    if (agruparPorDia && ultimo?.dia === ag.data_agendada) ultimo.itens.push(ag)
+    else if (agruparPorDia || grupos.length === 0) grupos.push({ dia: ag.data_agendada, itens: [ag] })
+    else ultimo.itens.push(ag)
+  }
+
+  const cartao = (ag: AgendamentoComCliente) => (
+    <CardAgendamento
+      key={ag.id}
+      ag={ag}
+      mediuns={mediuns}
+      onStatusChange={handleStatus}
+      atualizando={atualizando}
+      hoje={hoje}
+      ocultarData={agruparPorDia}
+    />
+  )
+
   return (
     <div className="space-y-3">
-      <div className="flex justify-end">
-        <ExportarCSVButton agendamentos={agendamentos} mediuns={mediuns} />
-      </div>
+      {mostrarExportar && (
+        <div className="flex justify-end">
+          <ExportarCSVButton agendamentos={exportar ?? agendamentos} mediuns={mediuns} />
+        </div>
+      )}
 
       {erroStatus && (
         <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
@@ -425,17 +515,18 @@ export function AppointmentTable({ agendamentos, mediuns = [] }: AppointmentTabl
         </p>
       )}
 
-      <div className="space-y-2">
-        {agendamentos.map((ag) => (
-          <CardAgendamento
-            key={ag.id}
-            ag={ag}
-            mediuns={mediuns}
-            onStatusChange={handleStatus}
-            atualizando={atualizando}
-          />
-        ))}
-      </div>
+      {agruparPorDia ? (
+        grupos.map((g) => (
+          <section key={g.dia} aria-labelledby={`dia-${g.dia}`} className="space-y-2">
+            <h3 id={`dia-${g.dia}`} className="pt-2 text-xs font-semibold uppercase tracking-wide text-brand-dark">
+              {tituloDoDia(g.dia, hoje)}
+            </h3>
+            {g.itens.map(cartao)}
+          </section>
+        ))
+      ) : (
+        <div className="space-y-2">{agendamentos.map(cartao)}</div>
+      )}
     </div>
   )
 }
