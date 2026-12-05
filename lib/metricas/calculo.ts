@@ -1,7 +1,7 @@
 // Indicadores de crescimento da Calmarca, calculados com os dados do próprio sistema.
 // Metas da proposta aprovada pelo Marco em 04/12/2026 (Claude Doc "Métricas de
 // crescimento e ferramentas de usabilidade da Calmarca"). Funções puras: os dados
-// chegam prontos de lib/metricas/dados.ts, sem o negócio padrão e sem a demonstração.
+// chegam prontos de lib/metricas/dados.ts, sem o negócio padrão e sem os negócios internos.
 // Hoje todo agendamento nasce do link público (lib/actions/booking.ts): o painel não
 // cria agendamentos, então contar agendamentos = contar marcações feitas pelos clientes.
 
