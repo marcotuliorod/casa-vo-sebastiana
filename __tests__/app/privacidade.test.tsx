@@ -42,7 +42,7 @@ describe('página de privacidade', () => {
   it('sem e-mail de contato, orienta a falar com a Casa pessoalmente', async () => {
     delete process.env.EMAIL_REPLY_TO
     await renderPagina()
-    expect(screen.getByText(/fale com a Casa pessoalmente/)).toBeInTheDocument()
+    expect(screen.getByText(/fazer o pedido pessoalmente, com a Casa/)).toBeInTheDocument()
   })
 
   it('mostra o responsável pelos dados quando preenchido', async () => {
@@ -64,7 +64,7 @@ describe('página de privacidade', () => {
     expect(screen.getByText(/até 2 anos depois do seu último/)).toBeInTheDocument()
     expect(screen.getByText(/maiores de 18 anos/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'gov.br/anpd' })).toHaveAttribute('href', 'https://www.gov.br/anpd')
-    expect(screen.getByText(/Versão 1\.4, de 04\/12\/2026/)).toBeInTheDocument()
+    expect(screen.getByText(/Versão 1\.5, de 05\/12\/2026/)).toBeInTheDocument()
   })
 
   it('cita o WhatsApp (Meta) só quando o negócio usa os avisos por lá', async () => {
@@ -96,7 +96,7 @@ describe('página de privacidade', () => {
     const links = screen.getAllByRole('link', { name: '+55 31 9299-2852' })
     expect(links).toHaveLength(2)
     for (const link of links) expect(link).toHaveAttribute('href', 'https://wa.me/553192992852')
-    expect(screen.getByText(/ou mande mensagem pelo WhatsApp/)).toBeInTheDocument()
+    expect(screen.getByText(/ou mandar mensagem pelo WhatsApp/)).toBeInTheDocument()
   })
 
   it('não mostra WhatsApp para telefone fixo', async () => {
@@ -107,6 +107,8 @@ describe('página de privacidade', () => {
 
   it('lista os direitos e o prazo de resposta', async () => {
     await renderPagina()
+    expect(screen.getByRole('link', { name: 'Meus agendamentos' })).toHaveAttribute('href', expect.stringContaining('/historico'))
+    expect(screen.getByText(/pode pedir que sejam\s+corrigidos ou apagados/)).toBeInTheDocument()
     expect(screen.getByText(/saber se temos dados seus/)).toBeInTheDocument()
     expect(screen.getByText(/pedir uma cópia dos seus dados/)).toBeInTheDocument()
     expect(screen.getByText(/retirar a autorização e pedir que tudo seja apagado/)).toBeInTheDocument()

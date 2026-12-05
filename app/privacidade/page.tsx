@@ -237,14 +237,22 @@ export default async function PrivacidadePage() {
               cópias de segurança feitas antes do pedido somem sozinhas em até 30 dias.
             </p>
             <p>
+              Pelo site: entre em{' '}
+              <Link href="/historico" className="text-brand-dark underline">
+                Meus agendamentos
+              </Link>{' '}
+              com o link que enviamos ao seu e-mail. Lá você vê os dados que temos sobre você e pode pedir que sejam
+              corrigidos ou apagados. O pedido fica registrado, e a resposta chega por e-mail.
+            </p>
+            <p>
               {linkContato && linkWhats ? (
-                <>Para fazer o pedido, escreva para {linkContato} ou mande mensagem pelo WhatsApp {linkWhats}.</>
+                <>Você também pode escrever para {linkContato} ou mandar mensagem pelo WhatsApp {linkWhats}.</>
               ) : linkContato ? (
-                <>Para fazer o pedido, escreva para {linkContato}.</>
+                <>Você também pode escrever para {linkContato}.</>
               ) : linkWhats ? (
-                <>Para fazer o pedido, mande mensagem pelo WhatsApp {linkWhats}.</>
+                <>Você também pode mandar mensagem pelo WhatsApp {linkWhats}.</>
               ) : (
-                <>Para fazer o pedido, fale com {r.oCurto} pessoalmente.</>
+                <>Você também pode fazer o pedido pessoalmente, com {r.oCurto}.</>
               )}{' '}
               Respondemos em até 15 dias. Se não ficar satisfeito, você pode reclamar à Autoridade
               Nacional de Proteção de Dados (ANPD), em{' '}

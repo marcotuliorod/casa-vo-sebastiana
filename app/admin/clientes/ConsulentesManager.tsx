@@ -205,7 +205,11 @@ function LinhaConsulente({ cliente }: { cliente: ClienteComContagem }) {
                   defaultValue={cliente.notas ?? ''}
                   placeholder="Observações"
                   className="h-8 text-sm"
+                  aria-describedby={`notas-ajuda-${cliente.id}`}
                 />
+                <p id={`notas-ajuda-${cliente.id}`} className="text-xs text-gray-500">
+                  A pessoa vê estas notas em Meus agendamentos, junto com os dados dela.
+                </p>
               </div>
             </div>
             {estadoEditar?.erro && !estadoEditar.campo && (

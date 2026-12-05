@@ -19,6 +19,7 @@ import {
   Download,
   BarChart3,
   Menu,
+  ShieldCheck,
 } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
@@ -36,6 +37,7 @@ const navItems: ItemNav[] = [
   { href: '/admin/profissionais', label: 'profissionais', icone: Sparkles, exact: false },
   { href: '/admin/recados', label: 'Mural de recados', curto: 'Mural', icone: MessageSquare, exact: false },
   { href: '/admin/negocio', label: 'Informações do negócio', curto: 'Informações', icone: Home, exact: false },
+  { href: '/admin/pedidos-dados', label: 'Pedidos sobre dados', curto: 'Pedidos de dados', icone: ShieldCheck, exact: false },
   { href: '/admin/exportar', label: 'Exportar dados', icone: Download, exact: false },
   { href: '/admin/assinatura', label: 'Assinatura', icone: CreditCard, exact: false },
 ]

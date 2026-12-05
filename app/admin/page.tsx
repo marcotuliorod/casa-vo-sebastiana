@@ -8,6 +8,7 @@ import { CalendarioMes } from './_components/CalendarioMes'
 import { SeuLink } from './_components/SeuLink'
 import { PrimeirosPassos } from './_components/PrimeirosPassos'
 import { getPrimeirosPassos } from '@/lib/queries/primeiros-passos'
+import { contarPedidosAbertos } from '@/lib/queries/pedidos-dados'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { getEstatisticas, listarAgendamentos } from '@/lib/queries/appointments'
 import { listarMediuns } from '@/lib/queries/mediuns'
@@ -16,7 +17,7 @@ import { urlDoNegocio } from '@/lib/negocio/atual'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import { referencias } from '@/lib/negocio/identidade'
 import { formatarDataExtensoTitulo } from '@/lib/utils/date'
-import { Calendar, AlertCircle, Clock, TrendingUp } from 'lucide-react'
+import { Calendar, AlertCircle, AlertTriangle, Clock, TrendingUp } from 'lucide-react'
 import Link from 'next/link'
 
 export const metadata = {
@@ -34,7 +35,7 @@ export default async function AdminVisaoGeral() {
   const dataInicio = format(startOfMonth(hoje), 'yyyy-MM-dd')
   const dataFim = format(endOfMonth(addMonths(hoje, 1)), 'yyyy-MM-dd')
 
-  const [stats, agendamentosHoje, pendentes, mediuns, contagens, url, identidade, passos] = await Promise.all([
+  const [stats, agendamentosHoje, pendentes, mediuns, contagens, url, identidade, passos, pedidosDados] = await Promise.all([
     getEstatisticas(),
     listarAgendamentos({ data: hojeStr }),
     listarAgendamentos({ periodo: 'proximos', status: 'pendente' }),
@@ -43,6 +44,7 @@ export default async function AdminVisaoGeral() {
     urlDoNegocio(),
     getIdentidade(),
     getInfoCasa().then(getPrimeirosPassos),
+    contarPedidosAbertos(),
   ])
   const hojeSemPendentes = agendamentosHoje.filter((a) => a.status !== 'pendente')
 
@@ -54,6 +56,21 @@ export default async function AdminVisaoGeral() {
       </div>
 
       <PrimeirosPassos passos={passos} />
+
+      {pedidosDados > 0 && (
+        <Link
+          href="/admin/pedidos-dados"
+          className="flex items-start gap-3 rounded-lg border border-amber-200 border-l-4 border-l-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-800 hover:bg-amber-100 transition-colors"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            {pedidosDados === 1
+              ? 'Há 1 pedido sobre dados pessoais esperando resposta.'
+              : `Há ${pedidosDados} pedidos sobre dados pessoais esperando resposta.`}{' '}
+            <span className="font-medium underline underline-offset-2">Ver pedidos</span>
+          </span>
+        </Link>
+      )}
 
       {pendentes.length > 0 && (
         <section aria-labelledby="aguardando" className="space-y-2">

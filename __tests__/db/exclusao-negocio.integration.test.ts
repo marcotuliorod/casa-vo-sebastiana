@@ -41,6 +41,7 @@ describe.skipIf(!DATABASE_URL)('exclusão de negócio encerrado — integração
       status: 'confirmado',
     })
     await db.insert(schema.membrosNegocio).values({ negocioId: negocio.id, email: `dono-${slug}@exemplo.com` })
+    await db.insert(schema.pedidosDados).values({ negocioId: negocio.id, email: `${slug}@exemplo.com`, tipo: 'exclusao' })
     await db
       .insert(schema.assinaturas)
       .values({ negocioId: negocio.id, plano: 'solo', valorCentavos: 4990, situacao: 'cancelada', pagoAte: '2026-01-01' })
@@ -56,6 +57,7 @@ describe.skipIf(!DATABASE_URL)('exclusão de negócio encerrado — integração
 
   afterAll(async () => {
     const ids = [vencidoId, noPrazoId]
+    await db.delete(schema.pedidosDados).where(inArray(schema.pedidosDados.negocioId, ids))
     await db.delete(schema.agendamentos).where(inArray(schema.agendamentos.negocioId, ids))
     await db.delete(schema.clientes).where(inArray(schema.clientes.negocioId, ids))
     await db.delete(schema.mediuns).where(inArray(schema.mediuns.negocioId, ids))
@@ -66,7 +68,7 @@ describe.skipIf(!DATABASE_URL)('exclusão de negócio encerrado — integração
   it('apaga só o negócio desligado há mais de 90 dias, com todos os dados', async () => {
     expect(await apagarNegociosEncerrados()).toBeGreaterThanOrEqual(1)
 
-    for (const tabela of [schema.agendamentos, schema.clientes, schema.mediuns, schema.membrosNegocio, schema.assinaturas]) {
+    for (const tabela of [schema.agendamentos, schema.clientes, schema.mediuns, schema.membrosNegocio, schema.assinaturas, schema.pedidosDados]) {
       expect(await db.select().from(tabela).where(eq(tabela.negocioId, vencidoId))).toHaveLength(0)
       expect(await db.select().from(tabela).where(eq(tabela.negocioId, noPrazoId))).toHaveLength(1)
     }
