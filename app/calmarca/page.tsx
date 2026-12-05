@@ -26,7 +26,7 @@ import {
 } from '@/lib/negocio/calmarca'
 import { EMAIL_CALMARCA } from '@/lib/termos/versao'
 import { dominiosConfigurados, urlDaCalmarca } from '@/lib/negocio/dominios'
-import { PLANOS, reais } from '@/lib/cobranca/planos'
+import { LIMITES, PLANOS, PROFISSIONAL_EXTRA_CENTAVOS, reais } from '@/lib/cobranca/planos'
 import { FormListaEspera } from './FormListaEspera'
 
 const TITULO = 'Calmarca · Agenda online para quem cuida'
@@ -273,22 +273,33 @@ export default function CalmarcaPage() {
               nome={solo.nome}
               valor={reais(solo.valorCentavos)}
               para="Para quem atende sozinho."
-              itens={['Seu link de agendamento', 'Confirmação e lembrete por e-mail', 'Grupos e vivências com vagas', 'Painel no celular e no computador']}
+              itens={[
+                'Seu link de agendamento, sem limite de agendamentos',
+                'Confirmação e lembrete por e-mail',
+                'Grupos e vivências com vagas',
+                `Painel no celular e no computador, com acesso para até ${LIMITES.solo.acessosPainel} pessoas`,
+              ]}
             />
             <Plano
               destaque
               nome={espaco.nome}
               valor={reais(espaco.valorCentavos)}
               para="Para espaços com mais de uma pessoa atendendo."
-              itens={['Tudo do Solo', 'Cadastro de quem atende no espaço', 'Cada profissional vê os próprios atendimentos', 'Tudo num só painel']}
+              itens={[
+                'Tudo do Solo',
+                `${LIMITES.espaco.profissionaisIncluidas} profissionais incluídas, cada uma com a própria agenda`,
+                `Profissional extra: ${reais(PROFISSIONAL_EXTRA_CENTAVOS)} por mês cada, até ${LIMITES.espaco.profissionaisMax} no total`,
+                'Cada profissional vê os próprios atendimentos',
+                `Tudo num só painel, com acesso para até ${LIMITES.espaco.acessosPainel} pessoas`,
+              ]}
             />
           </div>
           <div className="mt-6 rounded-2xl border border-dashed border-[#5E8A7E] bg-[#EEF4F1] p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
             <div>
               <p className="font-semibold">Preço de fundador: {reais(fundador.valorCentavos)} por mês</p>
               <p className="mt-1 text-sm text-[#4A6660]">
-                Para os 30 primeiros negócios, enquanto a assinatura estiver em dia. Quem está na lista de espera tem
-                prioridade.
+                O plano Solo com preço especial para os 30 primeiros negócios, enquanto a assinatura estiver em dia.
+                Quem está na lista de espera tem prioridade.
               </p>
             </div>
             <a

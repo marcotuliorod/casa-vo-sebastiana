@@ -11,6 +11,13 @@ vi.mock('@/lib/negocio/membros', async (importOriginal) => ({
   emailsDosDonos: vi.fn(async () => []),
 }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
+// Limites do plano: por padrão a mudança passa (negócio sem assinatura); testes próprios em limites.test.ts
+vi.mock('@/lib/negocio/limites', () => ({
+  mudarProfissionaisAtivas: vi.fn(async (_diferenca: number, mudanca: () => Promise<void>) => {
+    await mudanca()
+    return {}
+  }),
+}))
 vi.mock('@/lib/db', () => {
   const db: Record<string, unknown> = {
     select: vi.fn(),
@@ -47,6 +54,7 @@ vi.mock('@/lib/email/templates', () => ({
 
 import { db } from '@/lib/db'
 import { auth } from '@/lib/auth/config'
+import { mudarProfissionaisAtivas } from '@/lib/negocio/limites'
 import { enviarEmail } from '@/lib/email/cliente'
 import {
   emailAgendamentoAlterado,
@@ -630,6 +638,21 @@ describe('criarMedium', () => {
     expect(resultado).toEqual({ erro: 'E-mail inválido' })
   })
 
+  it('não cadastra quando o plano não comporta mais uma profissional', async () => {
+    vi.mocked(mudarProfissionaisAtivas).mockResolvedValueOnce({ erro: 'limite do plano' })
+    const fd = makeFormData({ nome: 'Maria Silva' })
+    const resultado = await criarMedium(null, fd)
+    expect(resultado).toEqual({ erro: 'limite do plano' })
+    expect(mockDb.insert).not.toHaveBeenCalled()
+  })
+
+  it('repassa a confirmação da profissional extra', async () => {
+    mockDb.insert.mockReturnValue(mkInsertChain())
+    const fd = makeFormData({ nome: 'Maria Silva', confirmar_extra: 'sim' })
+    await criarMedium(null, fd)
+    expect(mudarProfissionaisAtivas).toHaveBeenLastCalledWith(1, expect.any(Function), true)
+  })
+
   it('cria médium sem especialidade e telefone (campos opcionais)', async () => {
     mockDb.insert.mockReturnValue(mkInsertChain())
     const fd = makeFormData({ nome: 'Carlos Lima' })
@@ -642,22 +665,55 @@ describe('criarMedium', () => {
 // toggleMediumAtivo
 // ─────────────────────────────────────────────────────────────────────────────
 describe('toggleMediumAtivo', () => {
+  beforeEach(() => {
+    mockDb.query.mediuns.findFirst.mockImplementation(async () => ({ ativo: !ultimoAtivoPedido }))
+  })
+  let ultimoAtivoPedido = true
+
   it('ativa médium com sucesso', async () => {
+    ultimoAtivoPedido = true
     mockDb.update.mockReturnValue(mkUpdateChain())
     const resultado = await toggleMediumAtivo('med-1', true)
     expect(resultado).toEqual({})
   })
 
   it('desativa médium com sucesso', async () => {
+    ultimoAtivoPedido = false
     mockDb.update.mockReturnValue(mkUpdateChain())
     const resultado = await toggleMediumAtivo('med-1', false)
     expect(resultado).toEqual({})
   })
 
   it('retorna erro de DB', async () => {
+    ultimoAtivoPedido = true
     mockDb.update.mockReturnValue(mkUpdateChain(new Error('update fail')))
     const resultado = await toggleMediumAtivo('med-1', true)
     expect(resultado).toEqual({ erro: 'update fail' })
+  })
+
+  it('reativar conta mais uma ativa e desativar, uma a menos', async () => {
+    ultimoAtivoPedido = true
+    mockDb.update.mockReturnValue(mkUpdateChain())
+    await toggleMediumAtivo('med-1', true, true)
+    expect(mudarProfissionaisAtivas).toHaveBeenLastCalledWith(1, expect.any(Function), true)
+    ultimoAtivoPedido = false
+    await toggleMediumAtivo('med-1', false)
+    expect(mudarProfissionaisAtivas).toHaveBeenLastCalledWith(-1, expect.any(Function), false)
+  })
+
+  it('não mexe em quem já está no estado pedido', async () => {
+    mockDb.query.mediuns.findFirst.mockResolvedValueOnce({ ativo: true })
+    vi.mocked(mudarProfissionaisAtivas).mockClear()
+    const resultado = await toggleMediumAtivo('med-1', true)
+    expect(resultado).toEqual({})
+    expect(mudarProfissionaisAtivas).not.toHaveBeenCalled()
+  })
+
+  it('devolve o erro do limite do plano', async () => {
+    ultimoAtivoPedido = true
+    vi.mocked(mudarProfissionaisAtivas).mockResolvedValueOnce({ erro: 'limite do plano' })
+    const resultado = await toggleMediumAtivo('med-1', true)
+    expect(resultado).toEqual({ erro: 'limite do plano' })
   })
 })
 
@@ -1193,6 +1249,16 @@ describe('excluirMedium', () => {
     mockDb.delete.mockReturnValue(mkDeleteChain(new Error('delete fail')))
     const resultado = await excluirMedium('med-1')
     expect(resultado).toEqual({ erro: 'delete fail' })
+  })
+
+  it('excluir alguém ativo passa pelo ajuste da mensalidade', async () => {
+    mockDb.query.mediuns.findFirst.mockResolvedValueOnce({ ativo: true })
+    mockDb.update.mockReturnValue(mkUpdateChain())
+    mockDb.delete.mockReturnValue(mkDeleteChain())
+    const resultado = await excluirMedium('med-1')
+    expect(resultado).toEqual({})
+    expect(mudarProfissionaisAtivas).toHaveBeenLastCalledWith(-1, expect.any(Function))
+    expect(mockDb.delete).toHaveBeenCalled()
   })
 
   it('retorna erro quando não autenticado', async () => {

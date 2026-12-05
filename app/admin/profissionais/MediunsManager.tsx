@@ -3,6 +3,7 @@
 import { FormSemReset, useFormPending } from '@/components/shared/FormSemReset'
 import { useActionState, useTransition, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import {
   criarMedium,
   toggleMediumAtivo,
@@ -20,17 +21,26 @@ import type { Medium } from '@/types/database'
 import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
 import { maiuscula } from '@/lib/negocio/identidade'
 
+/** Limite do plano para ter mais alguém ativo (app/admin/profissionais/page.tsx) */
+export interface LimiteDoPlano {
+  /** Plano cheio: explica por que não dá para cadastrar nem reativar */
+  cheio: string | null
+  /** Mais alguém ativo é profissional extra: o valor por mês a confirmar */
+  extra: string | null
+}
+
 interface MediunsManagerProps {
   /** Endereço completo do negócio aberto no painel, sem barra no fim */
   enderecoDoNegocio: string
   mediuns: Medium[]
+  limite: LimiteDoPlano
 }
 
-function SubmitButton({ label }: { label?: string }) {
+function SubmitButton({ label, disabled = false }: { label?: string; disabled?: boolean }) {
   const pending = useFormPending()
   const { termos } = useIdentidade()
   return (
-    <Button type="submit" disabled={pending} className="bg-brand hover:bg-brand-hover">
+    <Button type="submit" disabled={pending || disabled} className="bg-brand hover:bg-brand-hover">
       {pending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
       {label ?? `Cadastrar ${termos.profissional}`}
     </Button>
@@ -56,13 +66,22 @@ function CopiarLink({ token, base }: { token: string; base: string }) {
   )
 }
 
-function LinhaMedium({ medium, enderecoDoNegocio }: { medium: Medium; enderecoDoNegocio: string }) {
+function LinhaMedium({
+  medium,
+  enderecoDoNegocio,
+  limite,
+}: {
+  medium: Medium
+  enderecoDoNegocio: string
+  limite: LimiteDoPlano
+}) {
   const router = useRouter()
   const { termos } = useIdentidade()
-  const [, startTransition] = useTransition()
+  const [mudando, startTransition] = useTransition()
   const [editando, setEditando] = useState(false)
   const [confirmandoExcluir, setConfirmandoExcluir] = useState(false)
-  const [erroExcluir, setErroExcluir] = useState<string | null>(null)
+  const [erroAcao, setErroAcao] = useState<string | null>(null)
+  const [confirmandoExtra, setConfirmandoExtra] = useState(false)
 
   const editarComId = editarMedium.bind(null, medium.id)
   // Fecha o formulário e atualiza a lista na própria ação, quando salvar dá certo
@@ -78,17 +97,25 @@ function LinhaMedium({ medium, enderecoDoNegocio }: { medium: Medium; enderecoDo
     null
   )
 
-  const handleToggle = () => {
+  const handleToggle = (confirmouExtra = false) => {
+    setErroAcao(null)
+    // Reativar alguém acima das incluídas no plano: o dono confirma o acréscimo antes
+    if (!medium.ativo && limite.extra && !confirmouExtra) {
+      setConfirmandoExtra(true)
+      return
+    }
+    setConfirmandoExtra(false)
     startTransition(async () => {
-      await toggleMediumAtivo(medium.id, !medium.ativo)
-      router.refresh()
+      const resultado = await toggleMediumAtivo(medium.id, !medium.ativo, confirmouExtra)
+      if (resultado.erro) setErroAcao(resultado.erro)
+      else router.refresh()
     })
   }
 
   const handleExcluir = async () => {
     const resultado = await excluirMedium(medium.id)
     if (resultado.erro) {
-      setErroExcluir(resultado.erro)
+      setErroAcao(resultado.erro)
       setConfirmandoExcluir(false)
     } else {
       router.refresh()
@@ -96,11 +123,11 @@ function LinhaMedium({ medium, enderecoDoNegocio }: { medium: Medium; enderecoDo
   }
 
   return (
-    <div className={cn('border-b last:border-b-0', !medium.ativo && 'opacity-60')}>
+    <div className="border-b last:border-b-0">
       <div className="p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           {/* Informações */}
-          <div className="min-w-0 flex-1">
+          <div className={cn('min-w-0 flex-1', !medium.ativo && 'opacity-60')}>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-semibold text-gray-900">{medium.nome}</span>
               <span
@@ -142,13 +169,16 @@ function LinhaMedium({ medium, enderecoDoNegocio }: { medium: Medium; enderecoDo
 
             {/* Toggle ativo */}
             <button
-              onClick={handleToggle}
-              title={`${medium.ativo ? 'Desativar' : 'Reativar'} ${termos.profissional}`}
+              onClick={() => handleToggle()}
+              disabled={mudando || confirmandoExtra || (!medium.ativo && Boolean(limite.cheio))}
+              title={
+                !medium.ativo && limite.cheio
+                  ? 'Todas as vagas do plano estão em uso'
+                  : `${medium.ativo ? 'Desativar' : 'Reativar'} ${termos.profissional}`
+              }
               className={cn(
-                'flex items-center gap-1.5 text-xs font-medium',
-                medium.ativo
-                  ? 'text-red-500 hover:text-red-700'
-                  : 'text-green-600 hover:text-green-800'
+                'flex items-center gap-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50',
+                medium.ativo ? 'text-red-600 hover:text-red-700' : 'text-green-700 hover:text-green-800'
               )}
             >
               {medium.ativo ? (
@@ -194,9 +224,35 @@ function LinhaMedium({ medium, enderecoDoNegocio }: { medium: Medium; enderecoDo
           </div>
         </div>
 
-        {erroExcluir && (
+        {confirmandoExtra && (
+          <div
+            role="group"
+            aria-label="Confirmar vaga extra"
+            className="mt-3 flex flex-col gap-3 rounded-xl border border-brand-muted bg-brand-light p-3 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <p className="text-sm text-gray-800">
+              Reativar ocupa uma vaga extra: a mensalidade aumenta <strong>{limite.extra} por mês</strong>.
+            </p>
+            <div className="flex shrink-0 gap-2">
+              <Button
+                type="button"
+                size="sm"
+                disabled={mudando}
+                onClick={() => handleToggle(true)}
+                className="h-9 bg-brand hover:bg-brand-hover"
+              >
+                Sim, reativar
+              </Button>
+              <Button type="button" size="sm" variant="outline" className="h-9" onClick={() => setConfirmandoExtra(false)}>
+                Não
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {erroAcao && (
           <p className="mt-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
-            {erroExcluir}
+            {erroAcao}
           </p>
         )}
       </div>
@@ -274,7 +330,7 @@ function LinhaMedium({ medium, enderecoDoNegocio }: { medium: Medium; enderecoDo
   )
 }
 
-export function MediunsManager({ mediuns, enderecoDoNegocio }: MediunsManagerProps) {
+export function MediunsManager({ mediuns, enderecoDoNegocio, limite }: MediunsManagerProps) {
   const router = useRouter()
   const { termos } = useIdentidade()
   const [estado, action] = useActionState(
@@ -291,44 +347,64 @@ export function MediunsManager({ mediuns, enderecoDoNegocio }: MediunsManagerPro
       {/* Formulário de cadastro */}
       <div className="bg-white rounded-xl border p-5">
         <h2 className="text-base font-semibold text-gray-800 mb-4">Adicionar {termos.profissional}</h2>
+        {limite.cheio ? (
+          <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            {limite.cheio}{' '}
+            <Link href="/admin/assinatura" className="font-medium underline">
+              Ver assinatura
+            </Link>
+          </p>
+        ) : null}
         <FormSemReset action={action} limparApos={estado && !estado.erro ? estado : null} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="nome">Nome completo *</Label>
-              <Input id="nome" name="nome" placeholder="Ex.: Maria Silva" required />
+          <fieldset disabled={Boolean(limite.cheio)} className="space-y-4 disabled:opacity-60">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="nome">Nome completo *</Label>
+                <Input id="nome" name="nome" placeholder="Ex.: Maria Silva" required />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="especialidade">
+                  Especialidade{' '}
+                  <span className="font-normal text-gray-400 text-xs">(opcional)</span>
+                </Label>
+                <Input
+                  id="especialidade"
+                  name="especialidade"
+                  placeholder="Ex: Atendimento individual, Grupo"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="telefone">
+                  Telefone{' '}
+                  <span className="font-normal text-gray-400 text-xs">(opcional)</span>
+                </Label>
+                <Input id="telefone" name="telefone" type="tel" placeholder="(11) 99999-9999" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="email">
+                  E-mail{' '}
+                  <span className="font-normal text-gray-400 text-xs">(recebe avisos de atendimento)</span>
+                </Label>
+                <Input id="email" name="email" type="email" placeholder="nome@email.com" />
+              </div>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="especialidade">
-                Especialidade{' '}
-                <span className="font-normal text-gray-400 text-xs">(opcional)</span>
-              </Label>
-              <Input
-                id="especialidade"
-                name="especialidade"
-                placeholder="Ex: Atendimento individual, Grupo"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="telefone">
-                Telefone{' '}
-                <span className="font-normal text-gray-400 text-xs">(opcional)</span>
-              </Label>
-              <Input id="telefone" name="telefone" type="tel" placeholder="(11) 99999-9999" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="email">
-                E-mail{' '}
-                <span className="font-normal text-gray-400 text-xs">(recebe avisos de atendimento)</span>
-              </Label>
-              <Input id="email" name="email" type="email" placeholder="nome@email.com" />
-            </div>
-          </div>
 
-          {estado?.erro && (
-            <p className="text-sm text-red-600">{estado.erro}</p>
-          )}
+            {limite.extra ? (
+              <label className="flex items-start gap-3 rounded-xl border border-brand-muted bg-brand-light p-4 text-sm text-gray-800">
+                <input type="checkbox" name="confirmar_extra" value="sim" required className="mt-0.5 h-5 w-5 shrink-0 accent-brand-dark" />
+                <span>
+                  Este cadastro ocupa uma vaga extra de {termos.profissional}. Confirmo o acréscimo de{' '}
+                  <strong>{limite.extra} por mês</strong> na mensalidade.
+                </span>
+              </label>
+            ) : null}
 
-          <SubmitButton />
+            {estado?.erro && (
+              <p className="text-sm text-red-600">{estado.erro}</p>
+            )}
+
+            <SubmitButton disabled={Boolean(limite.cheio)} />
+          </fieldset>
         </FormSemReset>
       </div>
 
@@ -348,7 +424,7 @@ export function MediunsManager({ mediuns, enderecoDoNegocio }: MediunsManagerPro
         ) : (
           <div>
             {mediuns.map((m) => (
-              <LinhaMedium key={m.id} medium={m} enderecoDoNegocio={enderecoDoNegocio} />
+              <LinhaMedium key={m.id} medium={m} enderecoDoNegocio={enderecoDoNegocio} limite={limite} />
             ))}
           </div>
         )}

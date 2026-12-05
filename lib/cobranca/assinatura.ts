@@ -3,10 +3,10 @@
 // qualquer negócio, por isso roda como operação geral; quem chama decide de qual
 // negócio se trata (o do painel, conferido contra o acesso de quem entrou).
 
-import { and, eq, inArray, isNull } from 'drizzle-orm'
+import { and, count, eq, inArray, isNull } from 'drizzle-orm'
 import { addMonths, format, parseISO } from 'date-fns'
 import { db } from '@/lib/db'
-import { assinaturas, eventosAsaas, negocios } from '@/lib/db/schema'
+import { assinaturas, eventosAsaas, mediuns, membrosNegocio, negocios } from '@/lib/db/schema'
 import { comoOperacaoGeral, negocioPadraoId } from '@/lib/negocio/contexto'
 import { assinaturaTerminou } from '@/lib/negocio/encerramento'
 import { esquecerEnderecos } from '@/lib/negocio/atual'
@@ -18,7 +18,7 @@ import {
   criarCliente,
   ErroAsaas,
 } from './asaas'
-import { PLANOS, type Plano } from './planos'
+import { LIMITES, PLANOS, profissionaisExtras, valorDaMensalidade, type Plano } from './planos'
 
 export type Assinatura = typeof assinaturas.$inferSelect
 
@@ -32,6 +32,20 @@ export function assinaturaDoNegocio(negocioId: string): Promise<Assinatura | nul
 /** Assinaturas de todos os negócios (tela Negócios da plataforma). */
 export function todasAsAssinaturas(): Promise<Assinatura[]> {
   return comoOperacaoGeral(() => db.select().from(assinaturas))
+}
+
+/** Profissionais ativas e pessoas com acesso ao painel do negócio. */
+async function usoDoNegocio(negocioId: string): Promise<{ ativas: number; acessos: number }> {
+  return comoOperacaoGeral(async () => {
+    const [[ativas], [acessos]] = await Promise.all([
+      db
+        .select({ value: count() })
+        .from(mediuns)
+        .where(and(eq(mediuns.negocioId, negocioId), eq(mediuns.ativo, true))),
+      db.select({ value: count() }).from(membrosNegocio).where(eq(membrosNegocio.negocioId, negocioId)),
+    ])
+    return { ativas: Number(ativas?.value ?? 0), acessos: Number(acessos?.value ?? 0) }
+  })
 }
 
 function maisUmMes(dia: string): string {
@@ -54,20 +68,43 @@ export async function contratar(dados: {
   nome: string
   documento: string
   email: string
+  /** O dono confirmou as vagas extras do Espaço somadas à mensalidade */
+  confirmouExtra?: boolean
 }): Promise<Assinatura> {
   const atual = await assinaturaDoNegocio(dados.negocioId)
   if (atual?.asaasAssinaturaId && atual.situacao !== 'cancelada') {
     throw new ErroAsaas('Este negócio já tem uma assinatura. Cancele a atual antes de trocar de plano.')
   }
 
+  // O plano escolhido precisa comportar o que o negócio já usa: nada é desativado sem o dono decidir
+  const { ativas, acessos } = await usoDoNegocio(dados.negocioId)
+  const limites = LIMITES[dados.plano]
   const plano = PLANOS[dados.plano]
+  // (ErroAsaas é o erro com mensagem para a tela; estes não vêm do Asaas, mas seguem o mesmo caminho)
+  if (ativas > limites.profissionaisMax) {
+    throw new ErroAsaas(
+      `O plano ${plano.nome} tem ${limites.profissionaisMax === 1 ? '1 vaga' : `${limites.profissionaisMax} vagas`} de profissional, e hoje há ${ativas} pessoas ativas. Na tela Profissionais, desative quem não vai mais atender (nada é apagado e os atendimentos marcados continuam) e tente de novo.`
+    )
+  }
+  if (acessos > limites.acessosPainel) {
+    throw new ErroAsaas(
+      `O plano ${plano.nome} permite ${limites.acessosPainel} pessoas com acesso ao painel, e hoje são ${acessos}. Peça à Calmarca para retirar os acessos a mais e tente de novo.`
+    )
+  }
+  const extras = profissionaisExtras(dados.plano, ativas)
+  if (extras > 0 && !dados.confirmouExtra) {
+    throw new ErroAsaas(
+      `Hoje há ${ativas} pessoas ativas: ${extras} ${extras === 1 ? 'vaga extra' : 'vagas extras'} além das ${limites.profissionaisIncluidas} incluídas. Confirme o acréscimo na mensalidade para continuar.`
+    )
+  }
+  const valorCentavos = valorDaMensalidade(dados.plano, ativas)
   const clienteId =
     atual?.asaasClienteId ??
     (await criarCliente({ nome: dados.nome, documento: dados.documento, email: dados.email, negocioId: dados.negocioId }))
   const vencimento = hojeBr()
   const assinaturaId = await criarAssinatura({
     clienteId,
-    valorCentavos: plano.valorCentavos,
+    valorCentavos,
     primeiroVencimento: vencimento,
     descricao: `Agenda online, plano ${plano.nome}`,
     negocioId: dados.negocioId,
@@ -77,7 +114,7 @@ export async function contratar(dados: {
 
   const valores = {
     plano: dados.plano,
-    valorCentavos: plano.valorCentavos,
+    valorCentavos,
     situacao: 'aguardando',
     asaasClienteId: clienteId,
     asaasAssinaturaId: assinaturaId,

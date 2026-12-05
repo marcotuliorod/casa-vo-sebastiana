@@ -21,7 +21,7 @@ export function cobrancaDeTeste(): boolean {
 
 export class ErroAsaas extends Error {}
 
-async function chamar<T>(metodo: 'GET' | 'POST' | 'DELETE', caminho: string, corpo?: unknown): Promise<T> {
+async function chamar<T>(metodo: 'GET' | 'POST' | 'PUT' | 'DELETE', caminho: string, corpo?: unknown): Promise<T> {
   const chave = process.env.ASAAS_API_KEY
   if (!chave) throw new ErroAsaas('Cobrança não configurada (ASAAS_API_KEY).')
 
@@ -76,6 +76,17 @@ export async function criarAssinatura(dados: {
     externalReference: dados.negocioId,
   })
   return assinatura.id
+}
+
+/**
+ * Muda o valor mensal da assinatura (profissional extra no plano Espaço). Vale também
+ * para a cobrança já gerada e ainda não paga, que passa a ser a próxima a pagar.
+ */
+export async function atualizarValorAssinatura(assinaturaId: string, valorCentavos: number): Promise<void> {
+  await chamar('PUT', `/subscriptions/${encodeURIComponent(assinaturaId)}`, {
+    value: valorCentavos / 100,
+    updatePendingPayments: true,
+  })
 }
 
 export async function cancelarAssinatura(assinaturaId: string): Promise<void> {

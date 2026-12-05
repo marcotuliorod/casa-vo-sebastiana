@@ -102,6 +102,10 @@ não conhece a Casa: nada de nome, cor ou imagem dela fica fixo fora do banco.
 - **Assinatura** (Asaas, em modo de teste até o lançamento pago): mensalidade com mais de 15 dias de
   atraso deixa só Assinatura, Exportar dados e Relatar problema. Fim da conta: 30 dias para exportar,
   exclusão automática de tudo 90 dias após o fim da conta (`lib/negocio/encerramento.ts`, `lib/negocio/exclusao.ts`).
+- **Limites dos planos** (`lib/cobranca/planos.ts`, `lib/negocio/limites.ts`): Solo e Fundador com 1
+  vaga de profissional e 2 acessos ao painel; Espaço com 5 vagas e 10 acessos, e cada vaga extra custa
+  R$ 19,90 por mês, até 15 no total (o painel pede confirmação e a mensalidade muda no Asaas). Quem
+  atende entra pelo próprio link e não ocupa acesso. Negócio sem assinatura (como a Casa) não tem limite.
 - **Relatar problema** (`/admin/suporte`) — o dono abre chamados e acompanha os seus.
 - Aceite dos termos no primeiro acesso (`/admin/aceite`, data e versão).
 

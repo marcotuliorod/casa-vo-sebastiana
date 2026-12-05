@@ -61,6 +61,7 @@ export async function contratarPlano(_estado: EstadoAssinatura, formData: FormDa
       nome: v.nome,
       documento: v.documento,
       email: usuario.email,
+      confirmouExtra: formData.get('confirmar_extra') === 'sim',
     })
   } catch (erro) {
     if (erro instanceof ErroAsaas) return { erro: erro.message }

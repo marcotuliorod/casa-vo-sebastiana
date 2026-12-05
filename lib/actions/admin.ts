@@ -23,6 +23,7 @@ import { apagarClienteComHistorico } from '@/lib/db/clientes'
 import type { AppointmentStatus } from '@/types/database'
 import { doNegocio, negocioDaConsulta } from '@/lib/negocio/contexto'
 import { urlDoNegocio } from '@/lib/negocio/atual'
+import { mudarProfissionaisAtivas } from '@/lib/negocio/limites'
 import { erroDasFaixas, FORMATO_HORA, horariosDasFaixas, NOMES_DIAS, type Faixa } from '@/lib/agendamento/faixas'
 
 
@@ -395,34 +396,64 @@ export async function criarMedium(
   }
 
   const { nome, especialidade, telefone, email } = resultado.data
+  // Profissional acima das incluídas no plano Espaço: o dono confirma o acréscimo
+  const confirmouExtra = formData.get('confirmar_extra') === 'sim'
 
   try {
-    await db.insert(mediuns).values({
-      negocioId: negocioDaConsulta(),
-      nome,
-      especialidade: especialidade || null,
-      telefone: telefone || null,
-      email: email || null,
-    })
+    const limite = await mudarProfissionaisAtivas(
+      1,
+      async () => {
+        await db.insert(mediuns).values({
+          negocioId: negocioDaConsulta(),
+          nome,
+          especialidade: especialidade || null,
+          telefone: telefone || null,
+          email: email || null,
+        })
+      },
+      confirmouExtra
+    )
+    if (limite.erro) return limite
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
 
   revalidatePath('/admin/profissionais')
+  revalidatePath('/admin/assinatura')
   return {}
 }
 
-export async function toggleMediumAtivo(id: string, ativo: boolean): Promise<{ erro?: string }> {
+export async function toggleMediumAtivo(
+  id: string,
+  ativo: boolean,
+  confirmouExtra = false
+): Promise<{ erro?: string }> {
   const erroAuth = await verificarAdmin()
   if (erroAuth) return { erro: erroAuth }
 
   try {
-    await db.update(mediuns).set({ ativo }).where(and(doNegocio(mediuns), eq(mediuns.id, id)))
+    // Só muda quem está no estado oposto, para a conta de ativas (e a mensalidade) bater
+    const atual = await db.query.mediuns.findFirst({
+      where: and(doNegocio(mediuns), eq(mediuns.id, id)),
+      columns: { ativo: true },
+    })
+    if (!atual) return { erro: 'Profissional não encontrado.' }
+    if (atual.ativo === ativo) return {}
+
+    const limite = await mudarProfissionaisAtivas(
+      ativo ? 1 : -1,
+      async () => {
+        await db.update(mediuns).set({ ativo }).where(and(doNegocio(mediuns), eq(mediuns.id, id)))
+      },
+      confirmouExtra
+    )
+    if (limite.erro) return limite
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
 
   revalidatePath('/admin/profissionais')
+  revalidatePath('/admin/assinatura')
   return {}
 }
 
@@ -896,14 +927,28 @@ export async function excluirMedium(id: string): Promise<{ erro?: string }> {
   if (erroAuth) return { erro: erroAuth }
 
   try {
-    // Remove vínculo de agendamentos antes de excluir
-    await db.update(agendamentos).set({ mediumId: null }).where(and(doNegocio(agendamentos), eq(agendamentos.mediumId, id)))
-    await db.delete(mediuns).where(and(doNegocio(mediuns), eq(mediuns.id, id)))
+    const excluir = async () => {
+      // Remove vínculo de agendamentos antes de excluir
+      await db.update(agendamentos).set({ mediumId: null }).where(and(doNegocio(agendamentos), eq(agendamentos.mediumId, id)))
+      await db.delete(mediuns).where(and(doNegocio(mediuns), eq(mediuns.id, id)))
+    }
+    const atual = await db.query.mediuns.findFirst({
+      where: and(doNegocio(mediuns), eq(mediuns.id, id)),
+      columns: { ativo: true },
+    })
+    // Excluir alguém ativo pode tirar uma profissional extra da mensalidade
+    if (atual?.ativo) {
+      const limite = await mudarProfissionaisAtivas(-1, excluir)
+      if (limite.erro) return limite
+    } else {
+      await excluir()
+    }
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
 
   revalidatePath('/admin/profissionais')
   revalidatePath('/admin/agendamentos')
+  revalidatePath('/admin/assinatura')
   return {}
 }

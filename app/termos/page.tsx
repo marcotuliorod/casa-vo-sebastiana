@@ -1,11 +1,11 @@
 // Termos de uso da Calmarca, a partir do rascunho aprovado pelo Marco em 04/12/2026.
 // Versão provisória até a revisão do advogado. Ao mudar o texto, mude VERSAO_TERMOS e
 // DATA_TERMOS em lib/termos/versao.ts: quem administra um negócio aceita de novo.
-import { PLANOS, reais } from '@/lib/cobranca/planos'
+import { LIMITES, PACOTE_WHATSAPP, PLANOS, PROFISSIONAL_EXTRA_CENTAVOS, reais } from '@/lib/cobranca/planos'
 import { PRAZO_EXCLUSAO_DIAS, PRAZO_EXPORTACAO_DIAS } from '@/lib/negocio/encerramento'
 import { PRAZO_SUSPENSAO_DIAS } from '@/lib/negocio/suspensao'
 import { EMAIL_CALMARCA } from '@/lib/termos/versao'
-import { LinkEmail, Lista, Secao, Tabela, Titulo, Versao } from './_partes'
+import { LinkEmail, Lista, Secao, Titulo, Versao } from './_partes'
 
 export const metadata = {
   title: 'Termos de uso',
@@ -70,22 +70,52 @@ export default function TermosPage() {
       </Secao>
 
       <Secao titulo="4. Planos, preço e cobrança">
-        <Tabela
-          colunas={['Plano', 'Mensalidade', 'Para quem']}
-          linhas={[
-            [PLANOS.solo.nome, reais(PLANOS.solo.valorCentavos), 'Um profissional'],
-            [PLANOS.espaco.nome, reais(PLANOS.espaco.valorCentavos), 'Espaço com vários profissionais'],
-            [
-              PLANOS.fundador.nome,
-              reais(PLANOS.fundador.valorCentavos),
-              'Primeiros 30 assinantes, enquanto a assinatura estiver ativa',
-            ],
-          ]}
-        />
+        {/* Lista em vez de tabela: no celular, o que cada plano inclui cabe sem rolar para o lado */}
+        <ul className="divide-y rounded-lg border">
+          {[
+            {
+              plano: PLANOS.solo,
+              inclui: `1 vaga de profissional e acesso ao painel para até ${LIMITES.solo.acessosPainel} pessoas.`,
+            },
+            {
+              plano: PLANOS.espaco,
+              inclui: `${LIMITES.espaco.profissionaisIncluidas} vagas de profissional e acesso ao painel para até ${LIMITES.espaco.acessosPainel} pessoas. Vaga extra: ${reais(PROFISSIONAL_EXTRA_CENTAVOS)} por mês cada, até ${LIMITES.espaco.profissionaisMax} no total.`,
+            },
+            {
+              plano: PLANOS.fundador,
+              inclui: `O mesmo que o ${PLANOS.solo.nome}, para os 30 primeiros assinantes, enquanto a assinatura estiver em dia.`,
+            },
+          ].map(({ plano, inclui }) => (
+            <li key={plano.nome} className="p-3">
+              <p className="font-semibold">
+                {plano.nome}: <span className="whitespace-nowrap">{reais(plano.valorCentavos)}</span> por mês
+              </p>
+              <p className="mt-0.5">{inclui}</p>
+            </li>
+          ))}
+        </ul>
         <Lista>
           <li>
             A cobrança é mensal e antecipada, feita pelo Asaas, empresa de pagamentos (Pix, cartão ou boleto). Para emitir a cobrança, o Asaas
             recebe seu nome, e-mail e CPF ou CNPJ.
+          </li>
+          <li>
+            Os planos não limitam agendamentos, eventos nem e-mails de confirmação e lembrete, desde que o uso seja o
+            normal de um negócio (sem envio em massa).
+          </li>
+          <li>
+            Vaga extra no plano {PLANOS.espaco.nome}: ao cadastrar ou reativar alguém que atende além das{' '}
+            {LIMITES.espaco.profissionaisIncluidas} vagas incluídas, o painel pede a sua confirmação, e o valor entra
+            na mensalidade a partir da próxima cobrança ainda não paga. Ao desativar ou excluir quem ocupa uma vaga
+            extra, o valor sai da mensalidade. Mudar de plano nunca apaga dados nem cancela atendimentos já marcados.
+          </li>
+          <li>
+            Quando os avisos por WhatsApp estiverem disponíveis, cada plano terá uma cota mensal (
+            {LIMITES.solo.avisosWhatsapp} avisos no {PLANOS.solo.nome} e no {PLANOS.fundador.nome};{' '}
+            {LIMITES.espaco.avisosWhatsapp.toLocaleString('pt-BR')} no {PLANOS.espaco.nome}, mais{' '}
+            {LIMITES.espaco.avisosPorExtra} por profissional extra). Acabada a cota, os avisos seguem por e-mail até o
+            mês seguinte, ou você compra um pacote de {PACOTE_WHATSAPP.avisos} avisos por{' '}
+            {reais(PACOTE_WHATSAPP.valorCentavos)}. Nada é cobrado sem a sua confirmação.
           </li>
           <li>Não há fidelidade nem multa de cancelamento.</li>
           <li>
