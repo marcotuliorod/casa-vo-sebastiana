@@ -99,7 +99,7 @@ const RECURSOS = [
   {
     icone: Clock,
     titulo: 'Horários do seu jeito',
-    texto: 'Horários por dia da semana e bloqueio de datas para férias, feriados e imprevistos.',
+    texto: 'Diga de que horas a que horas atende em cada dia, como das 9h às 12h, e bloqueie datas para férias, feriados e imprevistos.',
   },
   {
     icone: MailCheck,
@@ -109,7 +109,7 @@ const RECURSOS = [
   {
     icone: BellRing,
     titulo: 'Lembrete antes da sessão',
-    texto: 'Na véspera, o cliente recebe um lembrete por e-mail, o que reduz as faltas. Se não puder ir, cancela pelo próprio link.',
+    texto: 'Na véspera, o cliente recebe um lembrete por e-mail, o que reduz as faltas. Se não puder ir, remarca ou cancela pelo próprio link.',
   },
   {
     icone: CalendarRange,
@@ -129,7 +129,7 @@ const RECURSOS = [
   {
     icone: ShieldCheck,
     titulo: 'Privacidade levada a sério',
-    texto: 'Cada negócio só enxerga os próprios dados, com proteção no próprio banco. Feito seguindo a LGPD.',
+    texto: 'Cada negócio só enxerga os próprios dados, com proteção no próprio banco. Seus clientes veem os dados deles e pedem correção ou exclusão pelo site, como manda a LGPD.',
   },
 ]
 
@@ -149,6 +149,10 @@ const PERGUNTAS = [
   {
     p: 'Como funciona o pagamento?',
     r: 'Assinatura mensal por Pix, cartão ou boleto. Você pode cancelar quando quiser.',
+  },
+  {
+    p: 'E se eu precisar de ajuda?',
+    r: 'Use "Relatar problema", no painel ou no fim desta página, ou escreva para o nosso e-mail ou WhatsApp. A gente responde em até 2 dias úteis.',
   },
   {
     p: 'E o WhatsApp?',
@@ -363,6 +367,9 @@ export default function CalmarcaPage() {
             </a>
             <a href="/termos/privacidade" className="inline-block py-2 hover:underline">
               Privacidade
+            </a>
+            <a href="/suporte" className="inline-block py-2 hover:underline">
+              Relatar problema
             </a>
           </nav>
         </div>

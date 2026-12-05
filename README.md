@@ -48,42 +48,92 @@ não conhece a Casa: nada de nome, cor ou imagem dela fica fixo fora do banco.
 
 ## Funcionalidades
 
-### Área Pública
-- **Fluxo de agendamento em 3 passos** (mobile-first):
-  1. Escolher data — calendário interativo (dias com horários ativos na grade, até 60 dias)
-  2. Escolher horário — grid de slots de 30 min disponíveis
-  3. Preencher dados — nome, telefone, e-mail (obrigatório — é o canal de contato), observações e a
-     **autorização de uso dos dados** (obrigatória; quando o negócio indica que o pedido revela dado sensível
-     pela LGPD, como saúde ou religião — a data fica em `clientes.consentimento_em`)
-- **Página do agendamento** acessível por link público via token (sem login), com endereço, mapa,
-  orientações e contato do negócio (tela "Informações do negócio")
-- **Auto-cancelamento** via link público
-- **Privacidade** (`/privacidade`) — base legal, o que é coletado, para quê, quem tem acesso, por quanto tempo e como pedir acesso, correção ou exclusão (LGPD). Responsável e contato vêm da tela "Informações do negócio" (na Casa, o `EMAIL_REPLY_TO` é a reserva)
-- **Meus Agendamentos** (`/historico`) — o cliente informa o e-mail e recebe um link de acesso válido por 1 hora (ver "Histórico do cliente")
+> Estado em 05/12/2026. Detalhes de operação (remetentes, chamados, saúde, logs, backups) em
+> `docs/operacao.md`; privacidade e LGPD em `docs/lgpd.md`.
 
-### Painel Admin (protegido por login)
-- Dashboard com estatísticas (hoje, semana, mês, total de clientes)
-- Lista de agendamentos com filtros (data, status, busca por nome/telefone)
-- Gerenciamento de disponibilidade:
-  - Ativar/desativar slots da grade semanal
-  - Bloquear datas ou horários específicos
-- Confirmar (avisa o cliente por e-mail), marcar como realizado ou "não compareceu", cancelar com motivo (vai no e-mail) e editar data/horário (recusa dia bloqueado e choque de horário; avisa o cliente)
-- **Informações do negócio** (`/admin/negocio`) — endereço, link do mapa, contato, orientações, política de cancelamento e responsável pelos dados; aparecem no site e nos e-mails
-- Lista de clientes (clientes) — excluir um cliente apaga também todo o histórico de agendamentos e os registros de e-mail (pedido de exclusão de dados, LGPD); só é bloqueado se houver agendamento pendente ou confirmado
+### Página da Calmarca (`calmarca.com`)
+- Página de apresentação (`/calmarca`, raiz de calmarca.com) com planos (`lib/cobranca/planos.ts`),
+  perguntas frequentes e **lista de espera**, com caixa opcional "novidades por e-mail" (consentimento
+  com data, selo no painel). Inscrições aparecem em Negócios (plataforma) e geram aviso por e-mail.
+- Aviso de cookies: a análise de uso (PostHog, servidores na Europa) só grava a sessão depois do aceite,
+  com todo texto coberto. Nas páginas dos negócios só conta as etapas do agendamento, sem cookies.
+- **Termos de uso** (`/termos`) e **Privacidade** (`/termos/privacidade`) da plataforma (versão
+  provisória até a revisão do advogado). Canal "Privacidade e Proteção de Dados da Calmarca",
+  `lgpd@calmarca.com`, sem nome de pessoa.
+- **Relatar problema** (`/suporte`): qualquer visitante ou cliente abre um chamado, com imagem
+  opcional. Link no rodapé das páginas da Calmarca e dos negócios (nunca na Casa).
+
+### Área pública de cada negócio (`calmarca.com/<nome-do-negocio>`)
+- **Fluxo de agendamento em 3 passos** (pensado para o celular), com os **próximos horários livres**
+  já na primeira tela:
+  1. Escolher data — calendário (dias com horários ativos, até 60 dias)
+  2. Escolher horário — horários livres do dia
+  3. Preencher dados — nome, telefone, e-mail (obrigatório, é o canal de contato), observações e a
+     **autorização de uso dos dados** (obrigatória quando o pedido revela dado sensível pela LGPD,
+     como saúde ou religião; a data fica em `clientes.consentimento_em`)
+- **Página do agendamento** por link público (token, sem login), com endereço, mapa, orientações e
+  contato do negócio; depois de confirmado, **adicionar à agenda** (Google ou arquivo `.ics`).
+- **Remarcação** e **cancelamento** pelo próprio cliente, no link (até 3 remarcações por dia;
+  eventos não remarcam).
+- **Eventos com vagas** (rodas, workshops) com inscrição na mesma página.
+- **Privacidade do negócio** (`/privacidade`) — o negócio é o controlador e a Calmarca, a operadora.
+  Responsável e contato vêm da tela "Informações do negócio" (nome de setor, não de pessoa).
+- **Meus agendamentos** (`/historico`) — o cliente recebe um link de acesso por e-mail (1 hora), vê os
+  próprios dados e agendamentos e **pede correção ou exclusão** dos dados (tabela `pedidos_dados`).
+- Endereço que não existe dentro de um negócio (`/<nome>/xyz`) mostra a página de erro com a cara dele.
+
+### Painel do negócio (login por link no e-mail, sem senha)
+- No celular, **barra inferior** com Início, Agendamentos, Horários e Mais.
+- **Visão geral** com números do dia, da semana e do mês, cartão **Seu link**, **Primeiros passos**
+  (some quando a agenda está pronta) e aviso de pedidos sobre dados em aberto.
+- **Agendamentos** com "Aguardando você" no topo e "Mais ações": confirmar (avisa o cliente), marcar
+  como realizado (a partir do dia) ou "não compareceu", cancelar com motivo, mudar data ou horário
+  (avisa o cliente), abrir conversa no WhatsApp (link `wa.me`) e apagar.
+- **Horários de atendimento** por faixa (por exemplo, das 9h às 12h e das 14h às 18h em cada dia) e
+  bloqueio de datas ou horários.
+- **Eventos**, **clientes**, **profissionais** (com agenda separada por profissional nos planos que
+  incluem) e **Mural de recados**; portal de quem atende em `/portal/<token>`.
+- **Informações do negócio** — identidade (nome, logo, cor, ícone, textos, como chamar quem atende e
+  quem é atendido), endereço, mapa, contato, orientações, política de cancelamento, responsável pelos
+  dados e termos de quem atende.
+- **Pedidos sobre dados** (`/admin/pedidos-dados`) — pedidos dos clientes, com prazo de 15 dias e
+  "marcar como atendido".
+- **Exportar dados** em planilha (agendamentos, clientes, profissionais, eventos).
+- **Assinatura** (Asaas, em modo de teste até o lançamento pago): mensalidade com mais de 15 dias de
+  atraso deixa só Assinatura, Exportar dados e Relatar problema. Fim da conta: 30 dias para exportar,
+  exclusão automática de tudo 90 dias depois (`lib/negocio/encerramento.ts`, `lib/negocio/exclusao.ts`).
+- **Relatar problema** (`/admin/suporte`) — o dono abre chamados e acompanha os seus.
+- Aceite dos termos no primeiro acesso (`/admin/aceite`, data e versão).
+
+### Painel da plataforma (só `ADMIN_EMAILS`)
+- **Negócios** — convites (entrada só por convite até o lançamento), lista de espera e troca de negócio.
+- **Painel de produto** (`/admin/indicadores`) — agendamentos feitos pelos clientes por semana (o
+  indicador principal), ativação, funil dos clientes, retenção de 8 semanas, receita e páginas mais
+  vistas (partes do PostHog com cache de 15 min).
+- **Chamados de suporte** (`/admin/suporte`) — todos os chamados, com resposta e situação.
+- **Saúde do sistema** (`/admin/saude`) — erros registrados (tabela `erros_sistema`), com aviso por
+  e-mail a cada erro novo. Um vigia externo (GitHub Actions, a cada 10 min) abre um aviso se o site cair.
 
 ### Comunicação por e-mail
+- Remetentes: a Calmarca e os negócios dela enviam de `contato@calmarca.com` (com o nome do negócio);
+  a resposta vai para o contato do negócio. O suporte envia como "Suporte Calmarca"
+  (`suporte@calmarca.com`). Só a Casa segue com `EMAIL_FROM`. Tabela completa em `docs/operacao.md`.
 - **Pedido recebido** — ao criar um agendamento ou inscrição; diz que ainda falta a confirmação do negócio
-- **Confirmado** — quando o negócio confirma no painel
-- **Alteração** — quando o negócio muda a data ou o horário
+- **Confirmado** — quando o negócio confirma no painel, com cartão de data
+- **Alteração** — quando o negócio muda a data ou o horário, ou o cliente remarca
 - **Lembrete** — na véspera (a partir das 09:00 BRT) para agendamentos confirmados; para eventos, `lembrete_horas` antes
 - **Cancelamento** — enviado ao cliente quando ele ou o negócio cancela (com o motivo, se o negócio informar)
 - Os e-mails ao cliente levam endereço, mapa, contato e orientações da tela "Informações do negócio"
-- **Avisos ao negócio** — novos agendamentos, inscrições e cancelamentos para `ADMIN_EMAIL_NOTIFICACOES`
-- **Aviso a quem atende** — quando o admin atribui um atendimento a um profissional com e-mail cadastrado
+- **Avisos ao negócio** — novos agendamentos, inscrições, cancelamentos e pedidos sobre dados
+- **Aviso a quem atende** — quando um atendimento é atribuído a um profissional com e-mail cadastrado
 - Falhas de envio vão para a fila `email_queue` e o cron reenvia (até 3 tentativas, validade de 48h)
 - Registros de e-mail (`logs_email` e fila resolvida) são apagados depois de 90 dias
+- `lgpd@calmarca.com` e `contato@calmarca.com` não têm caixa: o Resend recebe e repassa ao e-mail da
+  Calmarca (`calmarca.agenda@gmail.com`).
+- Novidades por e-mail só para quem aceitou, pelos Broadcasts do Resend (com descadastro).
 
-> O WhatsApp foi removido (custo das APIs). Os botões "Abrir WhatsApp" do painel são só links `wa.me` para contato manual.
+> WhatsApp: os avisos pela API oficial da Meta estão prontos no código, mas desligados até a Calmarca
+> ter um número próprio (`docs/whatsapp.md`). Os botões "Abrir WhatsApp" do painel são links `wa.me`.
 
 ---
 
@@ -370,28 +420,45 @@ Diferente do Supabase, este Postgres não usa Row Level Security. Toda autoriza�
 
 | Rota | Tipo | Descrição |
 |------|------|-----------|
-| `/` | Server Component | Redireciona para `/agendar` |
-| `/agendar` | Server Component | Passo 1 — calendário (`dynamic = 'force-dynamic'`: disponibilidade muda a cada agendamento) |
-| `/agendar/[data]` | Server Component | Passo 2 — slots disponíveis |
+| `/` | Server Component | Em calmarca.com, a página da Calmarca; em agenda.mtrm.tech, a Casa (negócio padrão). Com `/<nome>` antes, cada rota abaixo vale para aquele negócio |
+| `/calmarca` | Server Component | Página da Calmarca com lista de espera |
+| `/termos`, `/termos/privacidade` | Server Component | Termos de uso e privacidade da Calmarca |
+| `/suporte` | Server Component | Relatar problema (chamado público) |
+| `/agendar` | Server Component | Passo 1 — calendário e próximos horários livres (`dynamic = 'force-dynamic'`) |
+| `/agendar/[data]` | Server Component | Passo 2 — horários livres do dia |
 | `/agendar/confirmar` | Server Component | Passo 3 — formulário |
 | `/agendar/eventos` | Server Component | Lista de eventos com inscrição aberta (`force-dynamic`) |
 | `/agendar/eventos/[id]` | Server Component | Inscrição em um evento |
 | `/agendamento/[token]` | Server Component | Detalhe público (sem login) |
+| `/agendamento/[token]/remarcar` | Server Component | Remarcação pelo cliente |
 | `/agendamento/[token]/cancelar` | Client Component | Confirmação de cancelamento |
-| `/historico` | Server Component | Histórico do cliente — pede o link por e-mail ou mostra os agendamentos se o acesso for válido |
-| `/privacidade` | Server Component | Política de privacidade (LGPD) |
+| `/agendamento/[token]/agenda` | Route Handler | Arquivo `.ics` para adicionar à agenda |
+| `/historico` | Server Component | Meus agendamentos — pede o link por e-mail ou mostra dados e agendamentos, com pedido de correção ou exclusão |
 | `/historico/acesso` | Route Handler | Destino do link do e-mail: valida o token, grava o cookie e redireciona |
+| `/privacidade` | Server Component | Política de privacidade do negócio (LGPD) |
 | `/portal/[token]` | Server Component | Portal de quem atende (assumir/liberar agendamentos, mural de recados) |
-| `/auth/login` | Client Component | Login admin (magic link via Auth.js) |
+| `/auth/login` | Client Component | Login (link de acesso via Auth.js) |
 | `/api/auth/[...nextauth]` | API Route | Rotas nativas do Auth.js (signin, callback, session, csrf…) |
-| `/admin` | Server Component | Dashboard (protegido) |
+| `/admin` | Server Component | Visão geral (protegido) |
+| `/admin/aceite` | Server Component | Aceite dos termos no primeiro acesso |
 | `/admin/agendamentos` | Server Component | Lista com filtros |
-| `/admin/disponibilidade` | Server Component | Grade e bloqueios |
+| `/admin/disponibilidade` | Server Component | Horários de atendimento por faixa e bloqueios |
 | `/admin/clientes` | Server Component | Lista de clientes |
 | `/admin/profissionais` | Server Component | Cadastro de profissionais |
 | `/admin/eventos` | Server Component | Cadastro/edição de eventos recorrentes |
 | `/admin/recados` | Server Component | Mural de recados para profissionais |
-| `/api/cron/lembretes` | API Route | Disparado pelo container `cron`: lembretes (horário + evento) e retry da fila de e-mail |
+| `/admin/negocio` | Server Component | Informações do negócio |
+| `/admin/pedidos-dados` | Server Component | Pedidos sobre dados dos clientes |
+| `/admin/exportar` | Server Component | Exportar dados em planilha (`/admin/exportar/[planilha]`) |
+| `/admin/assinatura` | Server Component | Assinatura (Asaas) |
+| `/admin/suporte` | Server Component | Relatar problema (dono) ou Chamados de suporte (plataforma) |
+| `/admin/negocios` | Server Component | Negócios, convites e lista de espera (plataforma) |
+| `/admin/indicadores` | Server Component | Painel de produto (plataforma) |
+| `/admin/saude` | Server Component | Saúde do sistema (plataforma) |
+| `/api/cron/lembretes` | API Route | Disparado pelo container `cron`: lembretes (horário + evento), retry da fila de e-mail, encerramento e exclusão de contas |
+| `/api/erros` | API Route | Recebe erros do navegador para a Saúde do sistema |
+| `/api/health` | API Route | Verificação de saúde do container (deploy) |
+| `/api/webhooks/asaas`, `/api/webhooks/resend` | API Route | Pagamentos e repasse de e-mails recebidos |
 
 ### Estrutura de Arquivos
 
@@ -512,8 +579,10 @@ casa-vo-sebastiana/
 ## E-mails
 
 Todos os e-mails saem pelo Resend (`lib/email/cliente.ts`), com o mesmo `RESEND_API_KEY` do login.
-O remetente (`EMAIL_FROM`, ou `AUTH_EMAIL_FROM`) precisa ser de um **domínio verificado** no
-Resend: com `onboarding@resend.dev` o Resend só entrega para o e-mail do dono da conta.
+A Calmarca e os negócios dela enviam de `contato@calmarca.com` (`EMAIL_FROM_CALMARCA` troca); só a
+Casa usa `EMAIL_FROM` (ou `AUTH_EMAIL_FROM`). Todo remetente precisa ser de um **domínio verificado**
+no Resend: com `onboarding@resend.dev` o Resend só entrega para o e-mail do dono da conta. Quem envia
+o quê, e para onde vão as respostas, está na tabela de `docs/operacao.md`.
 
 As actions usam `enviarEmailComFila()` (`lib/email/envio.ts`), que nunca lança:
 - envio ok → log `enviado` em `logs_email` (só e-mails ao cliente);
