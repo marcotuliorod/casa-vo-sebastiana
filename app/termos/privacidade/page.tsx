@@ -78,6 +78,18 @@ export default function PrivacidadeCalmarcaPage() {
             ],
             ['Mensagens trocadas com o suporte', 'Atender o pedido', 'Legítimo interesse (inciso IX)', '2 anos'],
             [
+              'Chamados abertos pelo botão "Relatar problema", por assinantes ou por clientes dos negócios: descrição, nome e e-mail (opcionais nas páginas públicas), página, navegador e, se a pessoa enviar, a imagem da tela',
+              'Resolver o problema e responder a quem abriu',
+              'Legítimo interesse (inciso IX)',
+              'Até 1 ano depois de resolvido. A imagem da tela é apagada 30 dias depois de resolvido',
+            ],
+            [
+              'Registros de erros do sistema, sem nome, e-mail, telefone ou códigos de acesso',
+              'Encontrar e corrigir falhas',
+              'Legítimo interesse (inciso IX)',
+              '90 dias depois da última ocorrência',
+            ],
+            [
               'Como o site e o painel são usados: páginas visitadas e, só com o seu aceite no aviso de cookies, cliques e gravações da tela com todos os textos e campos cobertos',
               'Entender onde as pessoas têm dificuldade e melhorar a Calmarca',
               'Consentimento (inciso I) para cookies, cliques e gravações; legítimo interesse (inciso IX) para a contagem de visitas sem cookies',
