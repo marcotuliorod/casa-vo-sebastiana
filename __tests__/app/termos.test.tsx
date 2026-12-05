@@ -24,13 +24,14 @@ describe('páginas legais da Calmarca', () => {
     expect(document.body.textContent).not.toMatch(/\[|⚖|Advogado/)
   })
 
-  it('política de privacidade: os dois papéis, fornecedores e encarregado', () => {
+  it('política de privacidade: os dois papéis, fornecedores e canal de privacidade', () => {
     render(<PrivacidadeCalmarcaPage />)
     expect(screen.getByRole('heading', { level: 1, name: 'Política de privacidade da Calmarca' })).toBeInTheDocument()
     expect(screen.getByText('Operadora: segue as instruções do negócio')).toBeInTheDocument()
     expect(screen.getByText('Asaas')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'lgpd@calmarca.com' })).toHaveAttribute('href', 'mailto:lgpd@calmarca.com')
-    expect(screen.getByText(/Encarregado pelo tratamento de dados pessoais: Marco Túlio Rodrigues de Medeiros/)).toBeInTheDocument()
+    expect(screen.getByText(/atendidos pelo setor de Privacidade e Proteção de Dados da Calmarca/)).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/Marco Túlio|Luciene/)
     expect(document.body.textContent).not.toMatch(/\[|⚖|Advogado/)
   })
 })

@@ -20,8 +20,13 @@ export const EMAIL_CALMARCA = 'calmarca.agenda@gmail.com'
  */
 export const EMAIL_LGPD = 'lgpd@calmarca.com'
 
-/** Encarregado pelo tratamento de dados pessoais da Calmarca (decidido pelo Marco em 05/12/2026). */
-export const ENCARREGADO_LGPD = 'Marco Túlio Rodrigues de Medeiros'
+/**
+ * Setor que atende os pedidos sobre dados pessoais. O Marco pediu nome de setor, e não de
+ * pessoa (05/12/2026): como agente de pequeno porte, a Calmarca está dispensada de indicar
+ * encarregado (Resolução CD/ANPD nº 2/2022, art. 11) e mantém só o canal. Se um dia indicar
+ * um encarregado, a Resolução CD/ANPD nº 18/2024 exige publicar o nome dele.
+ */
+export const SETOR_PRIVACIDADE = 'Privacidade e Proteção de Dados da Calmarca'
 
 export const MENSAGEM_ACEITE =
   'Para continuar, marque a caixa confirmando que você leu e aceita os termos de uso e a política de privacidade.'
