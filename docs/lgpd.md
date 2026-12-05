@@ -17,6 +17,13 @@ advogado**; os pontos do fim deste documento devem ser validados por um profissi
 > (decidido em 05/12/2026: nome de setor, não de pessoa), contato `lgpd@calmarca.com` (as mensagens são repassadas ao e-mail da Calmarca). Os fornecedores
 > (Hostinger, Resend, Google, Asaas, PostHog e Meta) estão na política em
 > `/termos/privacidade`, seção 4. A Vercel só cuida do domínio e do DNS.
+>
+> Direitos dos titulares (desde 05/12/2026, para todos os negócios): o cliente vê os próprios dados
+> em "Meus agendamentos" (`/historico`) e pede correção ou exclusão por lá; o negócio recebe um
+> e-mail e responde em "Pedidos sobre dados" (`/admin/pedidos-dados`, prazo de 15 dias). Quando a
+> conta de um negócio termina, ele tem 30 dias para exportar, e tudo é apagado automaticamente
+> 90 dias após o fim da conta (`lib/negocio/exclusao.ts`, no cron). Chamados de suporte: imagem apagada 30 dias após
+> a resolução; chamado, 1 ano após a resolução.
 
 ## Responsável e contato (Casa)
 

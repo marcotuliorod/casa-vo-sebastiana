@@ -99,7 +99,7 @@ const RECURSOS = [
   {
     icone: Clock,
     titulo: 'Horários do seu jeito',
-    texto: 'Horários por dia da semana e bloqueio de datas para férias, feriados e imprevistos.',
+    texto: 'Horários de cada dia por faixa, como das 9h às 12h e das 14h às 18h, e bloqueio de datas para férias, feriados e imprevistos.',
   },
   {
     icone: MailCheck,
@@ -109,7 +109,7 @@ const RECURSOS = [
   {
     icone: BellRing,
     titulo: 'Lembrete antes da sessão',
-    texto: 'Na véspera, o cliente recebe um lembrete por e-mail, o que reduz as faltas. Se não puder ir, cancela pelo próprio link.',
+    texto: 'Na véspera, o cliente recebe um lembrete por e-mail, o que reduz as faltas. Se não puder ir, remarca ou cancela pelo próprio link.',
   },
   {
     icone: CalendarRange,
@@ -129,7 +129,7 @@ const RECURSOS = [
   {
     icone: ShieldCheck,
     titulo: 'Privacidade levada a sério',
-    texto: 'Cada negócio só enxerga os próprios dados, com proteção no próprio banco. Feito seguindo a LGPD.',
+    texto: 'Cada negócio só enxerga os próprios dados, com proteção no próprio banco. Seus clientes veem os próprios dados e pedem correção ou exclusão pelo site, como manda a LGPD.',
   },
 ]
 
@@ -149,6 +149,10 @@ const PERGUNTAS = [
   {
     p: 'Como funciona o pagamento?',
     r: 'Assinatura mensal por Pix, cartão ou boleto. Você pode cancelar quando quiser.',
+  },
+  {
+    p: 'E se eu precisar de ajuda?',
+    r: 'Use "Relatar problema", no painel ou no fim desta página, ou escreva para o nosso e-mail. Respondemos em até 2 dias úteis.',
   },
   {
     p: 'E o WhatsApp?',
@@ -338,7 +342,7 @@ export default function CalmarcaPage() {
             <Marca className="text-lg text-[#1E3833]" />
             <span className="whitespace-nowrap">Agenda online para quem cuida</span>
           </div>
-          <nav aria-label="Contato da Calmarca" className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-4">
+          <nav aria-label="Contato da Calmarca" className="flex flex-col sm:grid sm:grid-cols-[auto_auto] sm:gap-x-6">
             <a href={`mailto:${EMAIL_CALMARCA}`} className="inline-block py-2 hover:underline">
               {EMAIL_CALMARCA}
             </a>
@@ -352,6 +356,9 @@ export default function CalmarcaPage() {
             </a>
             <a href={WHATSAPP_CALMARCA} target="_blank" rel="noopener noreferrer" className="inline-block py-2 hover:underline">
               WhatsApp {TELEFONE_CALMARCA}
+            </a>
+            <a href="/suporte" className="inline-block py-2 hover:underline">
+              Relatar problema
             </a>
           </nav>
           <nav
