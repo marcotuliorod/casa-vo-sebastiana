@@ -77,9 +77,12 @@ docker run --rm --user 1000:1000 -v ~/.config/rclone:/config/rclone rclone/rclon
 Em outro computador, configure um remoto `crypt` do rclone apontando para a mesma pasta, com a
 senha e o sal do arquivo de chave. Detalhes no [README](../README.md#5-backups).
 
-**Último ensaio de restauração:** 25/11/2026, com o dump `backup_20261125_162741.dump`,
-restaurado num banco temporário pelo comando do passo 2. As contagens de agendamentos, clientes,
-grade, médiuns e eventos bateram com produção. Repita o ensaio de tempos em tempos (a cada poucos
+**Último ensaio de restauração:** 05/12/2026, com o dump `backup_20261205_013052.dump`,
+restaurado num banco temporário pelo comando do passo 2 (depois apagado). As contagens de
+negócios, agendamentos, clientes, grade, médiuns, eventos, membros, assinaturas, lista de espera e
+recados, e o total de tabelas, bateram com produção. A cópia mais recente do Drive
+(`backup_20261204_060000.dump`) foi baixada, decifrada e aberta com `pg_restore --list` sem erro.
+Repita o ensaio de tempos em tempos (a cada poucos
 meses) e atualize esta linha.
 
 Antes de restaurar, **pause o deploy automático**, para uma atualização não reiniciar o app no
