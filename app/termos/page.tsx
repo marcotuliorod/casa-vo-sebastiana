@@ -1,7 +1,7 @@
 // Termos de uso da Calmarca, a partir do rascunho aprovado pelo Marco em 04/12/2026.
 // Versão provisória até a revisão do advogado. Ao mudar o texto, mude VERSAO_TERMOS e
 // DATA_TERMOS em lib/termos/versao.ts: quem administra um negócio aceita de novo.
-import { PLANOS, reais } from '@/lib/cobranca/planos'
+import { LIMITES, PACOTE_WHATSAPP, PLANOS, PROFISSIONAL_EXTRA_CENTAVOS, reais } from '@/lib/cobranca/planos'
 import { PRAZO_EXCLUSAO_DIAS, PRAZO_EXPORTACAO_DIAS } from '@/lib/negocio/encerramento'
 import { PRAZO_SUSPENSAO_DIAS } from '@/lib/negocio/suspensao'
 import { EMAIL_CALMARCA } from '@/lib/termos/versao'
@@ -71,14 +71,22 @@ export default function TermosPage() {
 
       <Secao titulo="4. Planos, preço e cobrança">
         <Tabela
-          colunas={['Plano', 'Mensalidade', 'Para quem']}
+          colunas={['Plano', 'Mensalidade', 'O que inclui']}
           linhas={[
-            [PLANOS.solo.nome, reais(PLANOS.solo.valorCentavos), 'Um profissional'],
-            [PLANOS.espaco.nome, reais(PLANOS.espaco.valorCentavos), 'Espaço com vários profissionais'],
+            [
+              PLANOS.solo.nome,
+              reais(PLANOS.solo.valorCentavos),
+              `1 profissional e até ${LIMITES.solo.acessosPainel} pessoas com acesso ao painel`,
+            ],
+            [
+              PLANOS.espaco.nome,
+              reais(PLANOS.espaco.valorCentavos),
+              `${LIMITES.espaco.profissionaisIncluidas} profissionais e até ${LIMITES.espaco.acessosPainel} pessoas com acesso ao painel; profissional extra por ${reais(PROFISSIONAL_EXTRA_CENTAVOS)} por mês, até ${LIMITES.espaco.profissionaisMax} no total`,
+            ],
             [
               PLANOS.fundador.nome,
               reais(PLANOS.fundador.valorCentavos),
-              'Primeiros 30 assinantes, enquanto a assinatura estiver ativa',
+              'O mesmo que o Solo, para os 30 primeiros assinantes, enquanto a assinatura estiver ativa',
             ],
           ]}
         />
@@ -86,6 +94,24 @@ export default function TermosPage() {
           <li>
             A cobrança é mensal e antecipada, feita pelo Asaas, empresa de pagamentos (Pix, cartão ou boleto). Para emitir a cobrança, o Asaas
             recebe seu nome, e-mail e CPF ou CNPJ.
+          </li>
+          <li>
+            Os planos não limitam agendamentos, eventos nem e-mails de confirmação e lembrete, desde que o uso seja o
+            normal de um negócio (sem envio em massa).
+          </li>
+          <li>
+            Profissional extra no plano {PLANOS.espaco.nome}: ao cadastrar ou reativar uma profissional acima das{' '}
+            {LIMITES.espaco.profissionaisIncluidas} incluídas, o painel pede a sua confirmação e o valor entra na
+            mensalidade a partir da cobrança ainda não paga. Ao desativar ou excluir uma profissional extra, o valor sai
+            da mensalidade. Mudar de plano nunca apaga dados nem cancela atendimentos já marcados.
+          </li>
+          <li>
+            Quando os avisos por WhatsApp estiverem disponíveis, cada plano terá uma cota mensal (
+            {LIMITES.solo.avisosWhatsapp} avisos no {PLANOS.solo.nome} e no {PLANOS.fundador.nome};{' '}
+            {LIMITES.espaco.avisosWhatsapp.toLocaleString('pt-BR')} no {PLANOS.espaco.nome}, mais{' '}
+            {LIMITES.espaco.avisosPorExtra} por profissional extra). Acabada a cota, os avisos seguem por e-mail até o
+            mês seguinte, ou você compra um pacote de {PACOTE_WHATSAPP.avisos} avisos por{' '}
+            {reais(PACOTE_WHATSAPP.valorCentavos)}. Nada é cobrado sem a sua confirmação.
           </li>
           <li>Não há fidelidade nem multa de cancelamento.</li>
           <li>

@@ -15,6 +15,7 @@ import { codigoPg, mensagemErro } from '@/lib/db/errors'
 import { comoOperacaoGeral, negocioPadraoId } from '@/lib/negocio/contexto'
 import { esquecerEnderecos } from '@/lib/negocio/atual'
 import { normalizarEmail } from '@/lib/negocio/membros'
+import { erroMaisUmAcesso } from '@/lib/negocio/limites'
 import { COOKIE_PAINEL, acessoDaSessao } from '@/lib/negocio/painel'
 import { slugValido } from '@/lib/negocio/rotas'
 import { criarDemonstracao } from '@/lib/negocio/demonstracao'
@@ -119,6 +120,8 @@ export async function adicionarDono(_estado: EstadoFormNegocio, formData: FormDa
   const v = resultado.data
 
   try {
+    const limite = await erroMaisUmAcesso(v.negocio_id)
+    if (limite) return { erro: limite }
     await comoOperacaoGeral(() =>
       db.insert(membrosNegocio).values({ negocioId: v.negocio_id, email: v.email }).onConflictDoNothing()
     )

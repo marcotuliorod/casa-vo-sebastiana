@@ -4,7 +4,8 @@ import { negocioAtual } from '@/lib/negocio/atual'
 import { negocioPadraoId } from '@/lib/negocio/contexto'
 import { assinaturaDoNegocio } from '@/lib/cobranca/assinatura'
 import { cobrancaConfigurada, cobrancaDeTeste } from '@/lib/cobranca/asaas'
-import { PLANOS, reais, type Plano } from '@/lib/cobranca/planos'
+import { LIMITES, PLANOS, PROFISSIONAL_EXTRA_CENTAVOS, profissionaisExtras, reais, type Plano } from '@/lib/cobranca/planos'
+import { usoDoPlano } from '@/lib/negocio/limites'
 import { formatarData, hojeBr } from '@/lib/utils/date'
 import { AdminCard, AdminCardBody } from '@/components/admin/AdminCard'
 import { Badge } from '@/components/ui/badge'
@@ -27,6 +28,8 @@ export default async function AssinaturaPage() {
   const assinatura = principal ? null : await assinaturaDoNegocio(negocioId)
   const vigente = assinatura && assinatura.situacao !== 'cancelada' ? assinatura : null
   const situacao = vigente ? SITUACAO[vigente.situacao] : null
+  const uso = vigente ? await usoDoPlano() : null
+  const extras = uso ? profissionaisExtras(uso.plano, uso.ativas) : 0
   // Cancelada com período pago pela frente: o sistema segue até lá (lib/cobranca/assinatura.ts)
   const terminaEm =
     assinatura?.situacao === 'cancelada' && !assinatura.encerradaEm && assinatura.pagoAte && assinatura.pagoAte > hojeBr()
@@ -69,6 +72,12 @@ export default async function AssinaturaPage() {
               </h2>
               <Badge variant={situacao.variante}>{situacao.texto}</Badge>
             </div>
+            {uso ? (
+              <p className="text-sm text-gray-600">
+                {resumoDoUso(uso.limites.profissionaisIncluidas, uso.ativas, extras)} Até{' '}
+                {uso.limites.acessosPainel} pessoas com acesso ao painel.
+              </p>
+            ) : null}
             {vigente.pagoAte ? (
               <p className="text-sm text-gray-600">Pago até {formatarData(vigente.pagoAte)}.</p>
             ) : null}
@@ -105,7 +114,7 @@ export default async function AssinaturaPage() {
             planos={Object.entries(PLANOS).map(([id, p]) => ({
               id,
               nome: p.nome,
-              descricao: p.descricao,
+              descricao: `${p.descricao} ${incluiNoPlano(id as Plano)}`,
               valor: reais(p.valorCentavos),
             }))}
           />
@@ -113,4 +122,17 @@ export default async function AssinaturaPage() {
       )}
     </div>
   )
+}
+
+function resumoDoUso(incluidas: number, ativas: number, extras: number): string {
+  const base = `${incluidas === 1 ? '1 profissional incluída' : `${incluidas} profissionais incluídas`}; ${ativas} ${ativas === 1 ? 'ativa' : 'ativas'} hoje.`
+  if (extras === 0) return base
+  return `${base} ${extras} ${extras === 1 ? 'extra' : 'extras'}, ${reais(PROFISSIONAL_EXTRA_CENTAVOS)} por mês cada, já somadas na mensalidade.`
+}
+
+/** O que o plano inclui, para a escolha do plano. */
+function incluiNoPlano(plano: Plano): string {
+  const l = LIMITES[plano]
+  if (l.profissionaisMax === 1) return `Inclui 1 profissional e ${l.acessosPainel} pessoas com acesso ao painel.`
+  return `Inclui ${l.profissionaisIncluidas} profissionais (cada extra custa ${reais(PROFISSIONAL_EXTRA_CENTAVOS)} por mês, até ${l.profissionaisMax}) e ${l.acessosPainel} pessoas com acesso ao painel.`
 }

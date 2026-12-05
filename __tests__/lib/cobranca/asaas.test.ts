@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { cobrancaDeTeste, cobrancasDaAssinatura, criarAssinatura, ErroAsaas } from '@/lib/cobranca/asaas'
+import { atualizarValorAssinatura, cobrancaDeTeste, cobrancasDaAssinatura, criarAssinatura, ErroAsaas } from '@/lib/cobranca/asaas'
 
 function mockFetch(status: number, corpo: unknown) {
   const fn = vi.fn(async () => new Response(JSON.stringify(corpo), { status }))
@@ -66,5 +66,14 @@ describe('cliente do Asaas', () => {
       ],
     })
     expect((await cobrancasDaAssinatura('sub_1')).map((c) => c.id)).toEqual(['p2', 'p1'])
+  })
+
+  it('muda o valor da assinatura com PUT, valendo também para a cobrança em aberto', async () => {
+    const fetch = mockFetch(200, { id: 'sub_1' })
+    await atualizarValorAssinatura('sub_1', 11980)
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toBe('https://api-sandbox.asaas.com/v3/subscriptions/sub_1')
+    expect(init.method).toBe('PUT')
+    expect(JSON.parse(String(init.body))).toEqual({ value: 119.8, updatePendingPayments: true })
   })
 })
