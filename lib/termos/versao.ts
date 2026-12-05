@@ -20,6 +20,9 @@ export const EMAIL_CALMARCA = 'calmarca.agenda@gmail.com'
  */
 export const EMAIL_LGPD = 'lgpd@calmarca.com'
 
+/** Remetente do repasse do contato LGPD (calmarca.com é verificado no Resend). */
+export const REMETENTE_CALMARCA = 'Calmarca <contato@calmarca.com>'
+
 /**
  * Setor que atende os pedidos sobre dados pessoais. O Marco pediu nome de setor, e não de
  * pessoa (05/12/2026): como agente de pequeno porte, a Calmarca está dispensada de indicar

@@ -8,7 +8,7 @@ import { getInfoCasa } from '@/lib/queries/casa'
 import { emailConfigurado, enviarEmail, TIMEOUT_RESEND_MS } from '@/lib/email/cliente'
 import { destinoDoRepasse, enderecoDe, montarRepasse, type EmailRecebido } from '@/lib/email/repasse'
 import { assinaturaResendValida } from '@/lib/email/assinatura-webhook'
-import { EMAIL_CALMARCA, EMAIL_LGPD } from '@/lib/termos/versao'
+import { EMAIL_CALMARCA, EMAIL_LGPD, REMETENTE_CALMARCA } from '@/lib/termos/versao'
 
 export const dynamic = 'force-dynamic'
 
@@ -77,12 +77,14 @@ export async function POST(req: NextRequest) {
     // Primeiro o contato LGPD da Calmarca (fixo no código); senão, o contato da Casa (painel)
     let contato = EMAIL_LGPD
     let remetenteNome = 'Calmarca'
+    let remetente: string | undefined = REMETENTE_CALMARCA
     let decisao = destinoDoRepasse(recebido, EMAIL_LGPD, EMAIL_CALMARCA)
     if ('motivo' in decisao) {
       const info = await getInfoCasa()
       decisao = destinoDoRepasse(recebido, info.emailContato, info.emailRepasse)
       contato = info.emailContato ?? ''
       remetenteNome = info.identidade.nome
+      remetente = undefined
     }
     if ('motivo' in decisao) {
       console.warn(`[Repasse] Não repassado (${decisao.motivo})`)
@@ -92,6 +94,7 @@ export async function POST(req: NextRequest) {
     const repasse = { ...montarRepasse(recebido, contato), remetenteNome }
     const resultado = await enviarEmail([decisao.destino], repasse, {
       responderPara: enderecoDe(recebido.from),
+      ...(remetente ? { remetente } : {}),
     })
     if (!resultado.sucesso) throw new Error(resultado.erro)
 
