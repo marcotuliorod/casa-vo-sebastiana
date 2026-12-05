@@ -194,7 +194,7 @@ async function abrir(
  * remetente (domínio não verificado), tenta de novo com o remetente padrão (EMAIL_FROM).
  */
 async function enviarDoSuporte(para: string[], email: EmailMontado, responderPara?: string) {
-  const r = await enviarEmail(para, email, { de: remetenteSuporte(), responderPara })
+  const r = await enviarEmail(para, email, { remetente: remetenteSuporte(), responderPara })
   if (r.sucesso) return r
   console.error('[Chamados] Remetente do suporte recusado, usando o padrão:', r.erro)
   return enviarEmail(para, email, { responderPara })

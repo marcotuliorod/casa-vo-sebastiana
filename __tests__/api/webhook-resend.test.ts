@@ -74,7 +74,7 @@ describe('webhook do Resend (repasse do e-mail de contato)', () => {
     expect(enviarEmail).toHaveBeenCalledWith(
       ['calmarca.agenda@gmail.com'],
       expect.objectContaining({ remetenteNome: 'Calmarca', texto: expect.stringContaining('lgpd@calmarca.com') }),
-      { responderPara: 'consulente@gmail.com' }
+      { responderPara: 'consulente@gmail.com', remetente: 'Calmarca <contato@calmarca.com>' }
     )
   })
 

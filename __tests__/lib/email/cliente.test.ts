@@ -125,4 +125,11 @@ describe('remetente com o nome do negócio', () => {
     const corpo = JSON.parse((fetch.mock.calls[0] as unknown as [string, { body: string }])[1].body)
     expect(corpo.from).toBe('"Estúdio Luz" <contato@exemplo.com>')
   })
+
+  it('aceita outro remetente no lugar de EMAIL_FROM (repasse da Calmarca)', async () => {
+    const fetch = mockFetch(200, { id: 'm1' })
+    await enviarEmail(['a@b.com'], { ...EMAIL, remetenteNome: 'Calmarca' }, { remetente: 'Calmarca <contato@calmarca.com>' })
+    const corpo = JSON.parse((fetch.mock.calls[0] as unknown as [string, { body: string }])[1].body)
+    expect(corpo.from).toBe('"Calmarca" <contato@calmarca.com>')
+  })
 })

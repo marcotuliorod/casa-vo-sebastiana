@@ -344,6 +344,8 @@ O contato LGPD da Calmarca (`lgpd@calmarca.com`, constante `EMAIL_LGPD` em
 e-mail da Calmarca (`EMAIL_CALMARCA`). O domínio calmarca.com tem Receiving ligado no Resend e
 o registro MX no DNS da Vercel (equipe MTRM). O webhook é o mesmo.
 Se uma mensagem for para os dois contatos ao mesmo tempo (com cópia), só a Calmarca recebe.
+O repasse da Calmarca sai de `contato@calmarca.com` (`REMETENTE_CALMARCA`), domínio verificado no
+Resend para envio; o da Casa continua saindo do `EMAIL_FROM`.
 
 Para trocar o destino da Casa, basta mudar o campo no painel. Anexos não são repassados (o repasse avisa
 quantos havia).
