@@ -191,7 +191,7 @@ async function abrir(
 
 /**
  * Envia do remetente do suporte (suporte@calmarca.com); se o Resend recusar esse
- * remetente (domínio não verificado), tenta de novo com o remetente padrão (EMAIL_FROM).
+ * remetente (domínio não verificado), tenta de novo com o remetente padrão da Calmarca.
  */
 async function enviarDoSuporte(para: string[], email: EmailMontado, responderPara?: string) {
   const r = await enviarEmail(para, email, { remetente: remetenteSuporte(), responderPara })
