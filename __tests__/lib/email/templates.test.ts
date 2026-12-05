@@ -242,3 +242,34 @@ describe('templates de e-mail', () => {
     })
   })
 })
+
+describe('remetente e "responder para"', () => {
+  it('e-mail da Casa (negócio padrão) sai do endereço dela, com respostas para o contato dela', () => {
+    const e = emailConfirmacao({ ...BASE, casa: { ...CASA, negocioPadrao: true, emailContato: 'contato@casa.org' } })
+    expect(e.doNegocioPadrao).toBe(true)
+    expect(e.responderPara).toBe('contato@casa.org')
+  })
+
+  it('e-mail de outro negócio sai pela Calmarca, com respostas para o contato do negócio', () => {
+    const e = emailConfirmacao({ ...BASE, casa: { ...CASA, emailContato: 'oi@respiro.com' } })
+    expect(e.doNegocioPadrao).toBe(false)
+    expect(e.responderPara).toBe('oi@respiro.com')
+  })
+
+  it('sem contato no negócio, deixa o "responder para" com o padrão do envio', () => {
+    expect(emailConfirmacao(BASE).responderPara).toBeNull()
+  })
+
+  it('aviso ao negócio responde direto para o cliente', () => {
+    const e = emailNovoAgendamentoAdmin({
+      nomeCliente: 'Maria',
+      telefoneCliente: '31999999999',
+      emailCliente: 'maria@exemplo.com',
+      dataAgendada: '2025-07-15',
+      horaInicio: '09:00',
+      horaFim: '10:00',
+      casa: { ...CASA, emailContato: 'oi@respiro.com' },
+    })
+    expect(e.responderPara).toBe('maria@exemplo.com')
+  })
+})

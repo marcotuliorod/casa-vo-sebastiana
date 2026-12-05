@@ -369,6 +369,10 @@ async function processarNegocio({
         texto: item.texto,
         html: item.html,
         remetenteNome: infoCasa.identidade.nome,
+        // A fila não guarda remetente nem "responder para": valem os do negócio. Nos
+        // avisos ao negócio e aos médiuns, o contato do negócio seria ele mesmo: fica o padrão.
+        doNegocioPadrao: infoCasa.negocioPadrao === true,
+        responderPara: item.tipo === 'admin' || item.tipo === 'medium' ? null : infoCasa.emailContato,
       })
     } catch (err) {
       resultado = { sucesso: false, erro: err instanceof Error ? err.message : String(err) }

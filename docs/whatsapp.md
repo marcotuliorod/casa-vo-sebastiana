@@ -72,4 +72,4 @@ Meta antes de publicar.
 
 Exemplos para a Meta (ela pede um valor de exemplo para cada {{n}}): nome "Ana",
 negócio "Estúdio Luz", data "sexta-feira, 11 de dezembro", hora "14:30", link
-"https://agenda.mtrm.tech/estudio-luz/agendamento/abc123", telefone "(31) 99999-8888".
+"https://calmarca.com/estudio-luz/agendamento/abc123", telefone "(31) 99999-8888".

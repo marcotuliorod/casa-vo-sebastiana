@@ -58,7 +58,7 @@ não conhece a Casa: nada de nome, cor ou imagem dela fica fixo fora do banco.
 - **Página do agendamento** acessível por link público via token (sem login), com endereço, mapa,
   orientações e contato do negócio (tela "Informações do negócio")
 - **Auto-cancelamento** via link público
-- **Privacidade** (`/privacidade`) — base legal, o que é coletado, para quê, quem tem acesso, por quanto tempo e como pedir acesso, correção ou exclusão (LGPD). Responsável e contato vêm da tela "Informações do negócio" (o `EMAIL_REPLY_TO` é a reserva)
+- **Privacidade** (`/privacidade`) — base legal, o que é coletado, para quê, quem tem acesso, por quanto tempo e como pedir acesso, correção ou exclusão (LGPD). Responsável e contato vêm da tela "Informações do negócio" (na Casa, o `EMAIL_REPLY_TO` é a reserva)
 - **Meus Agendamentos** (`/historico`) — o cliente informa o e-mail e recebe um link de acesso válido por 1 hora (ver "Histórico do cliente")
 
 ### Painel Admin (protegido por login)
@@ -133,7 +133,8 @@ RESEND_API_KEY=re_...
 AUTH_EMAIL_FROM=Calmarca <login@seudominio.com.br>
 
 # ─── E-mails do sistema ─────────────────────────────────────────
-EMAIL_FROM=Calmarca <contato@seudominio.com.br>   # o nome é trocado pelo do negócio em cada e-mail
+EMAIL_FROM=Casa <contato@seudominio.com.br>   # só a Casa; o nome é trocado pelo do negócio em cada e-mail
+EMAIL_FROM_CALMARCA=            # opcional: vazio = Calmarca <contato@calmarca.com>
 #   # vazio = usa AUTH_EMAIL_FROM
 EMAIL_REPLY_TO=                 # opcional
 ADMIN_EMAIL_NOTIFICACOES=       # quem recebe avisos de agendamentos/cancelamentos (vírgula)
@@ -209,8 +210,9 @@ Acesse: https://localhost (certificado local automático do Caddy)
 | `AUTH_EMAIL_FROM` | Sim | Remetente do e-mail de login — o domínio precisa estar **verificado no Resend**, senão o envio do magic link falha |
 | `DOMAIN` | Sim em produção | Domínio público do site, usado pelo Traefik (`Host(${DOMAIN})`) ou pelo Caddy; `localhost` para testes locais |
 | `COMPOSE_FILE` | Em produção | `docker-compose.yml:docker-compose.traefik.yml` para publicar via Traefik (VPS atual); omitir para usar o Caddy |
-| `EMAIL_FROM` | Não | Remetente dos e-mails do sistema (domínio verificado no Resend). Vazio = usa `AUTH_EMAIL_FROM` |
-| `EMAIL_REPLY_TO` | Não | Endereço que recebe as respostas dos clientes |
+| `EMAIL_FROM` | Não | Remetente dos e-mails do negócio padrão, a Casa (domínio verificado no Resend). Vazio = usa `AUTH_EMAIL_FROM` |
+| `EMAIL_FROM_CALMARCA` | Não | Remetente da Calmarca e dos negócios dela (login, confirmações, lembretes, avisos). Vazio = `Calmarca <contato@calmarca.com>` |
+| `EMAIL_REPLY_TO` | Não | Endereço que recebe as respostas dos clientes da Casa. Nos outros negócios, as respostas vão para o contato do negócio ou, sem ele, para o e-mail da Calmarca |
 | `CRON_SECRET` | Sim | Token para autenticar chamadas do cron (mínimo 32 caracteres) |
 | `ADMIN_EMAILS` | Não | Lista de e-mails autorizados no `/admin`, separados por vírgula. Vazio = só os e-mails de `ADMIN_EMAIL_NOTIFICACOES`; os dois vazios = ninguém entra |
 | `ADMIN_EMAIL_NOTIFICACOES` | Não | E-mails (separados por vírgula) que recebem avisos de novos agendamentos, inscrições e cancelamentos |

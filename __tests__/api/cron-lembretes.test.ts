@@ -123,8 +123,10 @@ describe('GET /api/cron/lembretes', () => {
       assunto: 'Agendamento recebido',
       texto: 'oi',
       html: '<p>oi</p>',
-      // Reenvio sai com o nome do negócio como remetente
+      // Reenvio sai com o nome, o endereço e o contato do negócio (a fila não guarda)
       remetenteNome: expect.any(String),
+      doNegocioPadrao: false,
+      responderPara: null,
     })
     expect(res.retry).toMatchObject({ processados: 1, total: 1 })
     expect(updateSet).toHaveBeenCalledWith(expect.objectContaining({ tentativas: 1, status: 'enviado' }))
@@ -137,6 +139,27 @@ describe('GET /api/cron/lembretes', () => {
         status: 'enviado',
       })
     )
+  })
+
+  it('reenvio mantém o remetente e o contato do negócio; aviso ao negócio não responde para ele mesmo', async () => {
+    const { getInfoCasa, INFO_CASA_VAZIA } = await import('@/lib/queries/casa')
+    vi.mocked(getInfoCasa).mockResolvedValue({ ...INFO_CASA_VAZIA, negocioPadrao: true, emailContato: 'contato@casa.org' })
+    mockEnviarEmail.mockResolvedValue({ sucesso: true })
+    filaMock.mockResolvedValue([itemFila(), itemFila({ id: 'f2', tipo: 'admin' })])
+
+    await GET(req())
+
+    expect(mockEnviarEmail).toHaveBeenNthCalledWith(
+      1,
+      expect.any(Array),
+      expect.objectContaining({ doNegocioPadrao: true, responderPara: 'contato@casa.org' })
+    )
+    expect(mockEnviarEmail).toHaveBeenNthCalledWith(
+      2,
+      expect.any(Array),
+      expect.objectContaining({ doNegocioPadrao: true, responderPara: null })
+    )
+    vi.mocked(getInfoCasa).mockResolvedValue(INFO_CASA_VAZIA)
   })
 
   it('não grava log de item da Casa (tipo admin)', async () => {

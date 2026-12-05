@@ -58,8 +58,9 @@ describe('enviarLinkDeAcesso', () => {
     expect(body.text).toContain('/auth/confirmar?')
     expect(body.html).toContain('/auth/confirmar?')
     expect(body.html).not.toContain('/api/auth/callback')
-    // O painel é da plataforma: remetente, assunto e botão da Calmarca
-    expect(body.from).toBe('"Calmarca" <login@x.com>')
+    // O painel é da plataforma: remetente (calmarca.com), respostas, assunto e botão da Calmarca
+    expect(body.from).toBe('"Calmarca" <contato@calmarca.com>')
+    expect(body.reply_to).toBe('calmarca.agenda@gmail.com')
     expect(body.subject).toContain('Calmarca')
     expect(body.html).toContain('background:#2F5D55')
   })

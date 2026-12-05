@@ -1,16 +1,26 @@
 // Webhook do Resend (evento email.received): repassa o que chega no e-mail de contato
 // da Casa para o "e-mail para repasse" do painel (/admin/negocio), e o que chega no
-// contato LGPD da Calmarca (EMAIL_LGPD) para o e-mail da Calmarca (EMAIL_CALMARCA).
+// contato LGPD da Calmarca (EMAIL_LGPD) e no remetente dos e-mails dela
+// (EMAIL_CONTATO_CALMARCA, para que nenhuma resposta se perca) para EMAIL_CALMARCA.
 // Ver lib/email/repasse.ts e docs/operacao.md ("E-mail de contato").
 
 import { NextRequest, NextResponse } from 'next/server'
 import { getInfoCasa } from '@/lib/queries/casa'
-import { emailConfigurado, enviarEmail, TIMEOUT_RESEND_MS } from '@/lib/email/cliente'
+import { emailConfigurado, enviarEmail, remetenteDaCalmarca, TIMEOUT_RESEND_MS } from '@/lib/email/cliente'
 import { destinoDoRepasse, enderecoDe, montarRepasse, type EmailRecebido } from '@/lib/email/repasse'
 import { assinaturaResendValida } from '@/lib/email/assinatura-webhook'
-import { EMAIL_CALMARCA, EMAIL_LGPD, REMETENTE_CALMARCA } from '@/lib/termos/versao'
+import { EMAIL_CALMARCA, EMAIL_CONTATO_CALMARCA, EMAIL_LGPD } from '@/lib/termos/versao'
+import { DOMINIO_CALMARCA } from '@/lib/negocio/calmarca'
 
 export const dynamic = 'force-dynamic'
+
+/** Domínio de "Nome <a@dominio>" ou "a@dominio". */
+function dominioDe(remetente: string): string {
+  return enderecoDe(remetente).split('@')[1] ?? DOMINIO_CALMARCA
+}
+
+/** Endereços @calmarca.com sem caixa própria: o que chega neles vai para EMAIL_CALMARCA. */
+const ENDERECOS_CALMARCA = [EMAIL_LGPD, EMAIL_CONTATO_CALMARCA]
 
 // O Resend repete o aviso se a resposta demorar ou falhar: não repassar duas vezes.
 const jaRepassados = new Set<string>()
@@ -74,27 +84,35 @@ export async function POST(req: NextRequest) {
     const recebido = await buscarRecebido(id)
     if (!recebido) return NextResponse.json({ ignorado: 'mensagem não encontrada' })
 
-    // Primeiro o contato LGPD da Calmarca (fixo no código); senão, o contato da Casa (painel)
-    let contato = EMAIL_LGPD
+    // Primeiro os endereços da Calmarca (fixos no código); senão, o contato da Casa (painel)
+    let contato = ''
+    let doNegocioPadrao = false
     let remetenteNome = 'Calmarca'
-    let remetente: string | undefined = REMETENTE_CALMARCA
-    let decisao = destinoDoRepasse(recebido, EMAIL_LGPD, EMAIL_CALMARCA)
+    let decisao: ReturnType<typeof destinoDoRepasse> = { motivo: 'não foi enviado ao e-mail de contato' }
+    // Mensagem que saiu da própria Calmarca (ex.: resposta automática) não volta para ela: evita repasse em círculo
+    const de = enderecoDe(recebido.from)
+    const daPropriaCalmarca = [DOMINIO_CALMARCA, dominioDe(remetenteDaCalmarca())].some((d) => de.endsWith(`@${d}`))
+    for (const endereco of daPropriaCalmarca ? [] : ENDERECOS_CALMARCA) {
+      decisao = destinoDoRepasse(recebido, endereco, EMAIL_CALMARCA)
+      contato = endereco
+      if (!('motivo' in decisao)) break
+    }
     if ('motivo' in decisao) {
       const info = await getInfoCasa()
       decisao = destinoDoRepasse(recebido, info.emailContato, info.emailRepasse)
       contato = info.emailContato ?? ''
       remetenteNome = info.identidade.nome
-      remetente = undefined
+      doNegocioPadrao = info.negocioPadrao === true
     }
     if ('motivo' in decisao) {
       console.warn(`[Repasse] Não repassado (${decisao.motivo})`)
       return NextResponse.json({ ignorado: decisao.motivo })
     }
 
-    const repasse = { ...montarRepasse(recebido, contato), remetenteNome }
+    // Repasse da Calmarca sai de contato@calmarca.com; o da Casa, do endereço dela (EMAIL_FROM)
+    const repasse = { ...montarRepasse(recebido, contato), remetenteNome, doNegocioPadrao }
     const resultado = await enviarEmail([decisao.destino], repasse, {
       responderPara: enderecoDe(recebido.from),
-      ...(remetente ? { remetente } : {}),
     })
     if (!resultado.sucesso) throw new Error(resultado.erro)
 

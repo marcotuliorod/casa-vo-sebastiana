@@ -1,5 +1,6 @@
 import { LIMITES, consumirLimite } from '@/lib/rate-limit'
-import { remetenteComNome } from '@/lib/email/cliente'
+import { remetenteComNome, remetenteDaCalmarca } from '@/lib/email/cliente'
+import { EMAIL_CALMARCA } from '@/lib/termos/versao'
 import { COR_CALMARCA } from '@/lib/negocio/cores'
 import { NOME_CALMARCA } from '@/lib/negocio/calmarca'
 import { podeEntrarNoPainel } from './acesso-login'
@@ -57,8 +58,9 @@ async function enviarSeTiverAcesso(identifier: string, url: string, provider: Se
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      // O painel serve a todos os negócios: remetente com o nome da plataforma
-      from: provider.from ? remetenteComNome(provider.from, NOME_CALMARCA) : provider.from,
+      // O painel serve a todos os negócios: remetente e respostas da Calmarca
+      from: remetenteComNome(remetenteDaCalmarca(), NOME_CALMARCA),
+      reply_to: EMAIL_CALMARCA,
       to: identifier,
       subject: `Seu link de acesso ao painel da ${NOME_CALMARCA}`,
       html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px">
