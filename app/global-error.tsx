@@ -2,7 +2,14 @@
 
 // Último recurso: erro no próprio layout raiz. Precisa ter <html> e <body> próprios
 // e não pode depender do CSS do site, por isso o estilo é inline (cores da Calmarca).
-export default function ErroGlobal({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+import { useEffect } from 'react'
+import { enviarErroDoNavegador } from '@/lib/erros/enviar-do-navegador'
+
+export default function ErroGlobal({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => {
+    enviarErroDoNavegador(error)
+  }, [error])
+
   return (
     <html lang="pt-BR">
       <body style={{ margin: 0, fontFamily: 'system-ui, sans-serif', background: '#EEF4F1', color: '#1f2937' }}>

@@ -10,7 +10,7 @@ import { CABECALHO_CAMINHO_PAINEL } from '@/lib/negocio/rotas'
 export const CAMINHO_ACEITE = '/admin/aceite'
 
 /** Telas que continuam abertas com o negócio suspenso por atraso (lib/negocio/suspensao.ts). */
-const TELAS_DA_SUSPENSAO = ['/admin/assinatura', '/admin/exportar']
+const TELAS_DA_SUSPENSAO = ['/admin/assinatura', '/admin/exportar', '/admin/suporte']
 
 export async function caminhoDoPainel(): Promise<string> {
   return (await headers()).get(CABECALHO_CAMINHO_PAINEL) ?? ''
@@ -26,8 +26,8 @@ export function conferirTela(user: UsuarioDoPainel, caminho: string): void {
     if (caminho !== CAMINHO_ACEITE) redirect(CAMINHO_ACEITE)
   } else if (caminho === CAMINHO_ACEITE) {
     redirect('/admin')
-  } else if (user.suspenso && !TELAS_DA_SUSPENSAO.includes(caminho)) {
-    // Mensalidade com mais de 15 dias de atraso: só Assinatura e Exportar dados
+  } else if (user.suspenso && !TELAS_DA_SUSPENSAO.some((t) => caminho === t || caminho.startsWith(`${t}/`))) {
+    // Mensalidade com mais de 15 dias de atraso: só Assinatura, Exportar dados e Relatar problema
     redirect('/admin/assinatura')
   }
 }

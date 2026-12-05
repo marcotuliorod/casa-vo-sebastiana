@@ -77,9 +77,12 @@ docker run --rm --user 1000:1000 -v ~/.config/rclone:/config/rclone rclone/rclon
 Em outro computador, configure um remoto `crypt` do rclone apontando para a mesma pasta, com a
 senha e o sal do arquivo de chave. Detalhes no [README](../README.md#5-backups).
 
-**Último ensaio de restauração:** 25/11/2026, com o dump `backup_20261125_162741.dump`,
-restaurado num banco temporário pelo comando do passo 2. As contagens de agendamentos, clientes,
-grade, médiuns e eventos bateram com produção. Repita o ensaio de tempos em tempos (a cada poucos
+**Último ensaio de restauração:** 05/12/2026, com o dump `backup_20261205_013052.dump`,
+restaurado num banco temporário pelo comando do passo 2 (depois apagado). As contagens de
+negócios, agendamentos, clientes, grade, médiuns, eventos, membros, assinaturas, lista de espera e
+recados, e o total de tabelas, bateram com produção. A cópia mais recente do Drive
+(`backup_20261204_060000.dump`) foi baixada, decifrada e aberta com `pg_restore --list` sem erro.
+Repita o ensaio de tempos em tempos (a cada poucos
 meses) e atualize esta linha.
 
 Antes de restaurar, **pause o deploy automático**, para uma atualização não reiniciar o app no
@@ -185,15 +188,33 @@ O servidor manda e-mail para `ADMIN_EMAIL_NOTIFICACOES` quando:
 - um deploy falha (com o motivo);
 - o CI do `main` falha;
 - o site é voltado para a versão anterior;
-- o monitor (a cada 15 minutos) encontra um problema: site fora do ar, banco sem responder,
-  container parado ou disco acima de 90%. Chega um e-mail quando o problema começa e outro
-  quando ele é resolvido;
+- o monitor (a cada 15 minutos) encontra um problema: site fora do ar (calmarca.com ou
+  agenda.mtrm.tech), banco sem responder, container parado ou disco acima de 90%. Chega um
+  e-mail quando o problema começa e outro quando ele é resolvido;
 - todo dia às 08:00 (Brasília): **resumo diário** com a versão no ar, os backups (no servidor e
-  no Google Drive), o uso do disco, e-mails que falharam e agendamentos novos. Quando algo
-  precisa de atenção, o assunto começa com "ATENÇÃO".
+  no Google Drive), o uso do disco, e-mails que falharam, agendamentos novos, erros do sistema
+  e chamados de suporte. Às sextas ele vira o **resumo semanal** (os mesmos números dos últimos
+  7 dias e quantas vezes o monitor encontrou problema). Quando algo precisa de atenção, o
+  assunto começa com "ATENÇÃO".
 
-Os alertas não pegam uma queda do servidor inteiro (se a VPS desligar, ela não consegue
-avisar). Nesse caso o sinal é **não chegar** o resumo diário.
+O site também avisa por e-mail (remetente "Monitoramento Calmarca") quando um **erro novo**
+aparece, ou quando um erro volta depois de um dia sem aviso: no máximo um aviso por dia para o
+mesmo erro e dez por hora no total. A lista fica no painel, em **Saúde do sistema**
+(calmarca.com/admin/saude, só para a plataforma), onde cada erro pode ser marcado como resolvido.
+Entram ali: erros não tratados das páginas, ações e rotas (`onRequestError` em
+`instrumentation.ts`), linhas de erro com etiqueta que o próprio sistema grava (por exemplo,
+`[E-mail] Falha ao enviar`) e erros das telas no navegador (`/api/erros`). E-mails, números,
+ids e códigos de acesso são cobertos antes de gravar (`lib/erros/mascarar.ts`). Os erros são
+apagados 90 dias depois da última ocorrência.
+
+**Vigia externo.** Os alertas acima saem do próprio servidor e não pegam uma queda da VPS
+inteira. Para isso existe o workflow `.github/workflows/vigia-externo.yml`: a cada 10 minutos,
+dos servidores do GitHub, ele abre calmarca.com e agenda.mtrm.tech. Se não responderem (3
+tentativas), ele abre uma issue "Site fora do ar" no repositório, e o GitHub manda o aviso por
+e-mail ao dono; quando o site volta, ele comenta e fecha a issue. O GitHub pode atrasar alguns
+minutos as execuções agendadas, e desliga as agendadas depois de 60 dias sem nenhuma atividade
+no repositório (basta reativar na aba Actions). Última garantia: se o resumo diário das 08:00
+não chegar, desconfie de queda do servidor.
 
 Histórico do monitor:
 
@@ -216,6 +237,91 @@ Para testar o envio:
 ```bash
 ./scripts/alerta.sh "Teste de alerta" <<< "Se chegou, os alertas funcionam."
 ```
+
+## Chamados de suporte ("Relatar problema")
+
+O botão **Relatar problema** fica no menu do painel e no rodapé das páginas públicas da
+Calmarca e dos negócios (não aparece nas páginas da Casa, na raiz de agenda.mtrm.tech). Cada
+chamado recebe um número (nº 0001, nº 0002...), e:
+
+- quem abriu recebe a confirmação por e-mail, se deixou o endereço (no painel, sempre);
+- a plataforma (`ADMIN_EMAIL_NOTIFICACOES`) recebe o aviso; responder a esse e-mail responde a
+  quem abriu (quando a pessoa deixou e-mail). Nas páginas públicas a confirmação não repete o
+  nome nem o texto digitados, e cada e-mail recebe no máximo 3 confirmações por dia;
+- em calmarca.com/admin/suporte a plataforma vê todos os chamados e muda a situação (aberto, em
+  andamento, resolvido). Ao marcar como resolvido com uma resposta (ou mudar a resposta de um
+  chamado já resolvido), a resposta vai por e-mail;
+- o dono de negócio vê ali os chamados que ele mesmo abriu.
+
+Os e-mails saem como "Suporte Calmarca <suporte@calmarca.com>" (ou `EMAIL_FROM_SUPORTE`), com
+respostas para calmarca.agenda@gmail.com. Se o Resend recusar esse remetente, o e-mail sai pelo
+`EMAIL_FROM`. A imagem da tela é opcional e reduzida no navegador (o que também apaga os dados
+ocultos da foto, como local e data). Ela é apagada 30 dias depois de o chamado ser resolvido, ou
+180 dias depois de aberto, se ele nunca for resolvido; o chamado é apagado 1 ano depois de
+resolvido (cron de hora em hora, `lib/suporte/retencao.ts`).
+
+Erros vindos do navegador (`/api/erros`, rota pública) só geram e-mail depois de 5
+ocorrências e têm um limite próprio de 3 avisos por hora, para que mensagens inventadas não
+esgotem os avisos dos erros do servidor.
+
+## Registros (logs) do servidor
+
+Estado em 05/12/2026:
+
+| Registro | Onde | Quanto tempo |
+|---|---|---|
+| App, banco, backup e cron | `docker compose logs <serviço>` | até 30 MB por serviço (3 arquivos de 10 MB); o do app recomeça a cada deploy |
+| Traefik (erros e avisos) | `docker logs traefik-traefik-1` | até 30 MB |
+| Diário do sistema (journald) | `journalctl` | 7 dias |
+| Logins no servidor e fail2ban | `/var/log/auth.log`, `/var/log/fail2ban.log` | cerca de 5 semanas |
+
+**Registros de acesso por 6 meses (Marco Civil, art. 15).** Os termos e a política de
+privacidade dizem que a Calmarca guarda data, hora e IP dos acessos por 6 meses. Para isso o
+Traefik grava um registro de acesso enxuto (sem caminho da página, que pode ter códigos de
+acesso, e sem cabeçalhos), e o logrotate guarda 190 dias. Precisa de root (a pasta
+`/docker/traefik` é do root), então é feito no Terminal do navegador do hPanel:
+
+1. Cópia da configuração: `cp /docker/traefik/docker-compose.yml /root/traefik-compose.antes-accesslog.yml`
+2. Em `/docker/traefik/docker-compose.yml`, no serviço do Traefik, acrescente em `command:`
+
+   ```yaml
+         - --accesslog=true
+         - --accesslog.filepath=/var/log/traefik/access.log
+         - --accesslog.format=json
+         - --accesslog.bufferingsize=50
+         - --accesslog.fields.defaultmode=drop
+         - --accesslog.fields.names.StartUTC=keep
+         - --accesslog.fields.names.ClientHost=keep
+         - --accesslog.fields.names.RequestHost=keep
+         - --accesslog.fields.names.RequestMethod=keep
+         - --accesslog.fields.names.DownstreamStatus=keep
+         - --accesslog.fields.names.RouterName=keep
+         - --accesslog.fields.headers.defaultmode=drop
+   ```
+
+   e em `volumes:` a linha `- /var/log/traefik:/var/log/traefik`.
+3. `mkdir -p /var/log/traefik && chmod 750 /var/log/traefik`
+4. Rotação, em `/etc/logrotate.d/traefik`:
+
+   ```
+   /var/log/traefik/access.log {
+       daily
+       rotate 190
+       compress
+       delaycompress
+       missingok
+       notifempty
+       create 0640 root adm
+       postrotate
+           docker kill --signal=USR1 traefik-traefik-1 >/dev/null 2>&1 || true
+       endscript
+   }
+   ```
+
+5. `cd /docker/traefik && docker compose up -d` e confira: `tail -n 3 /var/log/traefik/access.log`
+   (deve mostrar hora, IP, endereço e código, sem caminho) e `logrotate -d /etc/logrotate.d/traefik`.
+
+Esses registros só são entregues a terceiros por ordem judicial (Marco Civil, art. 15, § 3º).
 
 ## E-mail de contato
 
