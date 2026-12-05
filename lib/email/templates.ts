@@ -3,6 +3,7 @@
 // sem ele, vale a identidade da plataforma (Calmarca).
 
 import { format, parseISO } from 'date-fns'
+import { formatInTimeZone } from 'date-fns-tz'
 import { ptBR } from 'date-fns/locale'
 import type { EmailMontado } from './cliente'
 import type { InfoCasa } from '@/lib/queries/casa'
@@ -305,6 +306,7 @@ export function emailLinkHistorico(info: { nomeCliente: string; url: string; cas
     saudacao: `Olá, ${info.nomeCliente}!`,
     paragrafos: [
       'Recebemos um pedido para ver o histórico dos seus agendamentos.',
+      'Pelo mesmo link, você também vê os dados que temos sobre você e pode pedir que sejam corrigidos ou apagados.',
       'O link abaixo vale por 1 hora. Se não foi você quem pediu, pode ignorar este e-mail.',
     ],
     botao: { texto: 'Ver meus agendamentos', url: info.url },
@@ -430,6 +432,35 @@ export function emailCancelamentoAdmin(info: InfoAvisoAdmin): EmailMontado {
     paragrafos: [],
     detalhes: detalhesAdmin(info),
     assinatura: identidadeDe(info.casa).nome,
+  })
+}
+
+/** Aviso ao negócio: um cliente pediu para corrigir ou apagar os próprios dados (lib/pedidos-dados). */
+export function emailPedidoDadosAdmin(info: {
+  tipo: 'correcao' | 'exclusao'
+  emailCliente: string
+  mensagem: string | null
+  prazo: Date
+  urlPainel: string
+  casa?: InfoCasa
+}): EmailMontado {
+  const identidade = identidadeDe(info.casa)
+  const oque = info.tipo === 'correcao' ? 'corrigir' : 'apagar'
+  // No fuso de Brasília, como no painel e na página do cliente
+  const prazo = formatInTimeZone(info.prazo, 'America/Sao_Paulo', "d 'de' MMMM", { locale: ptBR })
+  return montarEmail({
+    cor: identidade.corPrincipal,
+    assunto: `Pedido para ${oque} dados: ${info.emailCliente}`,
+    saudacao: `Chegou pelo site um pedido para ${oque} dados pessoais.`,
+    paragrafos: [
+      `A lei (LGPD) dá até 15 dias para responder. Responda até ${prazo} e depois marque o pedido como atendido no painel.`,
+    ],
+    detalhes: [
+      ['E-mail de quem pediu', info.emailCliente],
+      ...(info.mensagem ? ([['Mensagem', info.mensagem]] as Array<[string, string]>) : []),
+    ],
+    botao: { texto: 'Ver o pedido no painel', url: info.urlPainel },
+    assinatura: identidade.nome,
   })
 }
 

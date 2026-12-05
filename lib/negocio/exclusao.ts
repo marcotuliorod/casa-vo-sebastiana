@@ -1,6 +1,7 @@
 // Exclusão definitiva (termos de uso): PRAZO_EXCLUSAO_DIAS depois de desligado, o
 // negócio e todos os dados dele são apagados — clientes, agendamentos, eventos,
-// profissionais, registros de e-mail, configurações, assinatura e quem administra.
+// profissionais, registros de e-mail, pedidos sobre dados, configurações, assinatura
+// e quem administra.
 // Roda no cron. Nunca apaga o negócio principal do site (a Casa) nem negócio ativo.
 
 import { and, eq, inArray, isNotNull, lt, ne } from 'drizzle-orm'
@@ -16,6 +17,7 @@ import {
   logsEmail,
   mediuns,
   negocios,
+  pedidosDados,
   recados,
 } from '@/lib/db/schema'
 import { NEGOCIO_CASA_ID, comoOperacaoGeral, negocioPadraoId } from './contexto'
@@ -51,6 +53,7 @@ export async function apagarNegociosEncerrados(agora: Date = new Date()): Promis
         datasBloqueadas,
         eventos,
         recados,
+        pedidosDados,
         mediuns,
         configuracoesCasa,
       ]

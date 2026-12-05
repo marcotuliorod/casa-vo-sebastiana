@@ -16,6 +16,11 @@ import { COOKIE_HISTORICO, verificarTokenHistorico } from '@/lib/historico/token
 import { formatarDataExtensoTitulo } from '@/lib/utils/date'
 import { Calendar, Clock, Search, Sparkles } from 'lucide-react'
 import { negocioAtual } from '@/lib/negocio/atual'
+import { dadosDoClientePorEmail, pedidosDoEmail } from '@/lib/queries/pedidos-dados'
+import { NOME_TIPO, prazoDoPedido } from '@/lib/pedidos-dados/regras'
+import { referencias } from '@/lib/negocio/identidade'
+import { PedidoDadosForm } from './PedidoDadosForm'
+import { formatarTelefone } from '@/lib/utils/phone'
 
 export const metadata = {
   title: 'Meus agendamentos',
@@ -40,7 +45,11 @@ export default async function HistoricoPage({ searchParams }: Props) {
     ? Array.from(new Set(agendamentos.map((ag) => ag.medium_id).filter(Boolean) as string[]))
     : []
   const mediumNomes = await getMediunsNomesMap(mediumIds)
-  const { termos } = await getIdentidade()
+  const identidade = await getIdentidade()
+  const { termos } = identidade
+  const [cadastros, pedidos] = acesso
+    ? await Promise.all([dadosDoClientePorEmail(acesso.email), pedidosDoEmail(acesso.email)])
+    : [[], []]
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-brand-light via-background to-background">
@@ -118,6 +127,67 @@ export default async function HistoricoPage({ searchParams }: Props) {
           </div>
         )}
 
+        {acesso && (cadastros.length > 0 || pedidos.length > 0) && (
+          <section aria-labelledby="seus-dados" className="mt-10 space-y-3">
+            <div>
+              <h2 id="seus-dados" className="text-lg font-serif font-semibold text-brand-dark">
+                Seus dados
+              </h2>
+              <p className="text-sm text-gray-500 mt-1">
+                {cadastros.length > 0
+                  ? <>O que {referencias(identidade).oNome} guarda sobre você. Se algo estiver errado, ou se quiser que
+                    seus dados sejam apagados, faça o pedido abaixo.</>
+                  : <>{maiuscula(referencias(identidade).oNome)} não guarda mais nenhum cadastro com este e-mail.</>}
+              </p>
+            </div>
+            {cadastros.map((c, i) => (
+              <dl
+                key={i}
+                className="rounded-xl border bg-white p-4 text-sm grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 sm:gap-y-1.5"
+              >
+                <Campo rotulo="Nome">{c.nome}</Campo>
+                <Campo rotulo="Telefone">{formatarTelefone(c.telefone)}</Campo>
+                <Campo rotulo="E-mail">{c.email}</Campo>
+                {c.notas && <Campo rotulo="Observações">{c.notas}</Campo>}
+                <Campo rotulo="Cadastro">{dataCurta(c.criadoEm)}</Campo>
+                <Campo rotulo="Autorização de uso dos dados">
+                  {c.consentimentoEm ? `Dada em ${dataCurta(c.consentimentoEm)}` : 'Sem registro'}
+                </Campo>
+                <Campo rotulo="Avisos por WhatsApp">
+                  {c.whatsappAutorizadoEm ? `Autorizados em ${dataCurta(c.whatsappAutorizadoEm)}` : 'Não'}
+                </Campo>
+              </dl>
+            ))}
+
+            {pedidos.length > 0 && (
+              <ul className="space-y-2" aria-label="Seus pedidos">
+                {pedidos.map((p) => (
+                  <li key={p.id} className="rounded-xl bg-brand-light px-4 py-3 text-sm text-gray-700">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <strong className="font-medium text-gray-900">{NOME_TIPO[p.tipo]}</strong>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                          p.situacao === 'atendido' ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-800'
+                        }`}
+                      >
+                        {p.situacao === 'atendido' ? 'Atendido' : 'Em análise'}
+                      </span>
+                    </div>
+                    <p className="mt-1">
+                      Pedido em {dataCurta(p.criadoEm)}.{' '}
+                      {p.situacao === 'atendido'
+                        ? `Atendido em ${dataCurta(p.atendidoEm ?? p.criadoEm)}.`
+                        : `Resposta por e-mail até ${dataCurta(prazoDoPedido(p.criadoEm))}.`}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {cadastros.length > 0 && <PedidoDadosForm quemResponde={maiuscula(referencias(identidade).oNome)} />}
+          </section>
+        )}
+
         <div className="mt-8 text-center">
           <Link href="/agendar" className="inline-block py-2 text-sm text-brand-dark underline underline-offset-2">
             Fazer novo agendamento →
@@ -126,5 +196,18 @@ export default async function HistoricoPage({ searchParams }: Props) {
         <RodapePublico />
       </div>
     </div>
+  )
+}
+
+function dataCurta(data: Date): string {
+  return data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo' })
+}
+
+function Campo({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
+  return (
+    <>
+      <dt className="mt-2 first:mt-0 text-gray-500 sm:mt-0">{rotulo}</dt>
+      <dd className="text-gray-800 [overflow-wrap:anywhere] whitespace-pre-line">{children}</dd>
+    </>
   )
 }
