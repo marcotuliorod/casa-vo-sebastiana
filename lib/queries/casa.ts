@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { configuracoesCasa } from '@/lib/db/schema'
 import { negocioAtual } from '@/lib/negocio/atual'
+import { negocioPadraoId } from '@/lib/negocio/contexto'
 import { identidadeDoNegocio } from '@/lib/negocio/identidade-servidor'
 import { IDENTIDADE_NEUTRA, type Identidade } from '@/lib/negocio/identidade'
 
@@ -25,6 +26,8 @@ export interface InfoCasa {
   whatsappDono: string | null
   /** Nome, artigo, logo e textos do negócio (lib/negocio/identidade). */
   identidade: Identidade
+  /** É o negócio padrão do servidor (a Casa): os e-mails saem do endereço dele, e não do da Calmarca. */
+  negocioPadrao?: boolean
 }
 
 export const INFO_CASA_VAZIA: InfoCasa = {
@@ -48,7 +51,7 @@ export const INFO_CASA_VAZIA: InfoCasa = {
 export async function getInfoCasa(): Promise<InfoCasa> {
   const negocioId = await negocioAtual()
   const [info, identidade] = await Promise.all([infoDoNegocio(negocioId), identidadeDoNegocio(negocioId)])
-  return { ...info, identidade }
+  return { ...info, identidade, negocioPadrao: negocioId === negocioPadraoId() }
 }
 
 const infoDoNegocio = cache(async (negocioId: string): Promise<Omit<InfoCasa, 'identidade'>> => {
@@ -77,9 +80,13 @@ const infoDoNegocio = cache(async (negocioId: string): Promise<Omit<InfoCasa, 'i
   }
 })
 
-/** E-mail de contato público: o da tela da Casa ou, na falta, o EMAIL_REPLY_TO do servidor. */
+/**
+ * E-mail de contato público: o da tela do negócio ou, só no negócio padrão (a Casa), o
+ * EMAIL_REPLY_TO do servidor. Os outros negócios nunca mostram o endereço da Casa.
+ */
 export function emailDeContato(info: InfoCasa): string | null {
   if (info.emailContato) return info.emailContato
+  if (!info.negocioPadrao) return null
   const valor = process.env.EMAIL_REPLY_TO?.trim()
   if (!valor) return null
   return valor.match(/<([^>]+)>/)?.[1] ?? valor

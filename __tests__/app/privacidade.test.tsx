@@ -10,6 +10,9 @@ vi.mock('@/lib/queries/casa', async (importOriginal) => ({
 import PrivacidadePage from '@/app/privacidade/page'
 import { INFO_CASA_VAZIA } from '@/lib/queries/casa'
 
+/** A Casa é o negócio padrão do servidor: só ela usa o EMAIL_REPLY_TO como contato */
+const CASA = { ...INFO_CASA_VAZIA, negocioPadrao: true }
+
 async function renderPagina() {
   render(await PrivacidadePage())
 }
@@ -17,7 +20,7 @@ async function renderPagina() {
 describe('página de privacidade', () => {
   const original = process.env.EMAIL_REPLY_TO
   beforeEach(() => {
-    getInfoCasa.mockResolvedValue(INFO_CASA_VAZIA)
+    getInfoCasa.mockResolvedValue(CASA)
   })
   afterEach(() => {
     process.env.EMAIL_REPLY_TO = original
@@ -33,7 +36,7 @@ describe('página de privacidade', () => {
 
   it('o e-mail de contato da tela "Informações da Casa" tem preferência', async () => {
     process.env.EMAIL_REPLY_TO = 'outro@exemplo.com'
-    getInfoCasa.mockResolvedValue({ ...INFO_CASA_VAZIA, emailContato: 'casa@exemplo.com' })
+    getInfoCasa.mockResolvedValue({ ...CASA, emailContato: 'casa@exemplo.com' })
     await renderPagina()
     expect(screen.getAllByRole('link', { name: 'casa@exemplo.com' })[0]).toHaveAttribute('href', 'mailto:casa@exemplo.com')
     expect(screen.queryByText('outro@exemplo.com')).not.toBeInTheDocument()
@@ -46,7 +49,7 @@ describe('página de privacidade', () => {
   })
 
   it('mostra o responsável pelos dados quando preenchido', async () => {
-    getInfoCasa.mockResolvedValue({ ...INFO_CASA_VAZIA, responsavelDados: 'Associação Casa de Vó Sebastiana' })
+    getInfoCasa.mockResolvedValue({ ...CASA, responsavelDados: 'Associação Casa de Vó Sebastiana' })
     await renderPagina()
     expect(screen.getByText('Quem cuida dos seus dados')).toBeInTheDocument()
     expect(screen.getByText('Associação Casa de Vó Sebastiana')).toBeInTheDocument()
@@ -74,7 +77,7 @@ describe('página de privacidade', () => {
 
     vi.stubEnv('WHATSAPP_TOKEN', 'tok')
     vi.stubEnv('WHATSAPP_NUMERO_ID', '123')
-    getInfoCasa.mockResolvedValue({ ...INFO_CASA_VAZIA, whatsappAvisos: true })
+    getInfoCasa.mockResolvedValue({ ...CASA, whatsappAvisos: true })
     await renderPagina()
     expect(screen.getByText(/o WhatsApp \(Meta\)/)).toBeInTheDocument()
     vi.unstubAllEnvs()
@@ -88,7 +91,7 @@ describe('página de privacidade', () => {
 
   it('com celular de contato, oferece o WhatsApp junto do e-mail', async () => {
     getInfoCasa.mockResolvedValue({
-      ...INFO_CASA_VAZIA,
+      ...CASA,
       emailContato: 'lgpd@exemplo.com',
       telefoneContato: '+55 31 9299-2852',
     })
@@ -100,7 +103,7 @@ describe('página de privacidade', () => {
   })
 
   it('não mostra WhatsApp para telefone fixo', async () => {
-    getInfoCasa.mockResolvedValue({ ...INFO_CASA_VAZIA, telefoneContato: '(31) 3333-4444' })
+    getInfoCasa.mockResolvedValue({ ...CASA, telefoneContato: '(31) 3333-4444' })
     await renderPagina()
     expect(screen.queryByText(/WhatsApp/)).not.toBeInTheDocument()
   })

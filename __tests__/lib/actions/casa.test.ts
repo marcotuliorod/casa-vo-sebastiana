@@ -23,6 +23,9 @@ vi.mock('@/lib/queries/casa', async (original) => ({
 import { auth } from '@/lib/auth/config'
 import { enviarEmailTesteContato, salvarInfoCasa } from '@/lib/actions/casa'
 import { INFO_CASA_VAZIA } from '@/lib/queries/casa'
+
+/** A Casa é o negócio padrão do servidor: só ela usa o EMAIL_REPLY_TO como contato */
+const CASA = { ...INFO_CASA_VAZIA, negocioPadrao: true }
 import { zerarLimites } from '@/lib/rate-limit'
 
 const mockAuth = auth as ReturnType<typeof vi.fn>
@@ -112,7 +115,7 @@ describe('enviarEmailTesteContato', () => {
     process.env.RESEND_API_KEY = 're_teste'
     process.env.EMAIL_FROM = 'Casa <nao-responda@casa.org>'
     delete process.env.EMAIL_REPLY_TO
-    getInfoCasa.mockResolvedValue({ ...INFO_CASA_VAZIA, emailContato: 'contato@casa.org' })
+    getInfoCasa.mockResolvedValue({ ...CASA, emailContato: 'contato@casa.org' })
     fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: 'msg_1' }), { status: 200 }))
     vi.stubGlobal('fetch', fetchMock)
     vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -145,13 +148,13 @@ describe('enviarEmailTesteContato', () => {
   })
 
   it('sem e-mail na tela da Casa, usa o EMAIL_REPLY_TO (o mesmo da página de Privacidade)', async () => {
-    getInfoCasa.mockResolvedValue(INFO_CASA_VAZIA)
+    getInfoCasa.mockResolvedValue(CASA)
     process.env.EMAIL_REPLY_TO = 'Casa <respostas@casa.org>'
     expect(await enviarEmailTesteContato(null)).toEqual({ ok: true, para: 'respostas@casa.org' })
   })
 
   it('avisa quando não há e-mail de contato', async () => {
-    getInfoCasa.mockResolvedValue(INFO_CASA_VAZIA)
+    getInfoCasa.mockResolvedValue(CASA)
     const r = await enviarEmailTesteContato(null)
     expect(r?.erro).toMatch(/Nenhum e-mail de contato/)
     expect(fetchMock).not.toHaveBeenCalled()

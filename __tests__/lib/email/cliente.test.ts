@@ -3,6 +3,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { emailConfigurado, enviarEmail, listaDeEmails, remetenteComNome } from '@/lib/email/cliente'
 
 const EMAIL = { assunto: 'Assunto', texto: 'texto', html: '<p>html</p>' }
+/** E-mail do negócio padrão (a Casa): sai de EMAIL_FROM */
+const EMAIL_CASA = { ...EMAIL, doNegocioPadrao: true }
 
 function mockFetch(status: number, corpo: unknown) {
   const fn = vi.fn(async () => new Response(JSON.stringify(corpo), { status }))
@@ -15,6 +17,7 @@ beforeEach(() => {
   process.env.EMAIL_FROM = 'Casa <contato@exemplo.com>'
   delete process.env.AUTH_EMAIL_FROM
   delete process.env.EMAIL_REPLY_TO
+  delete process.env.EMAIL_FROM_CALMARCA
 })
 afterEach(() => vi.unstubAllGlobals())
 
@@ -47,7 +50,7 @@ describe('enviarEmail', () => {
   it('chama a API do Resend com remetente, destinatários e conteúdo', async () => {
     const fetchMock = mockFetch(200, { id: 'msg-1' })
 
-    const resultado = await enviarEmail(['a@x.com', 'b@y.com'], EMAIL)
+    const resultado = await enviarEmail(['a@x.com', 'b@y.com'], EMAIL_CASA)
 
     expect(resultado).toEqual({ sucesso: true, idMensagem: 'msg-1' })
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
@@ -79,14 +82,44 @@ describe('enviarEmail', () => {
     await expect(enviarEmail(['a@x.com'], EMAIL)).rejects.toThrow(/timeout/)
   })
 
-  it('inclui reply_to quando EMAIL_REPLY_TO está definido', async () => {
+  it('na Casa, inclui reply_to quando EMAIL_REPLY_TO está definido', async () => {
     process.env.EMAIL_REPLY_TO = 'casa@exemplo.com'
+    const fetchMock = mockFetch(200, { id: 'msg-1' })
+
+    await enviarEmail(['a@x.com'], EMAIL_CASA)
+
+    const init = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1]
+    expect(JSON.parse(init.body as string).reply_to).toBe('casa@exemplo.com')
+  })
+
+  it('fora da Casa, sai de contato@calmarca.com e as respostas vão para o e-mail da Calmarca', async () => {
+    process.env.EMAIL_REPLY_TO = 'casa@exemplo.com'
+    const fetchMock = mockFetch(200, { id: 'msg-1' })
+
+    await enviarEmail(['a@x.com'], { ...EMAIL, remetenteNome: 'Espaço Respiro' })
+
+    const corpo = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)
+    expect(corpo.from).toBe('"Espaço Respiro" <contato@calmarca.com>')
+    expect(corpo.reply_to).toBe('calmarca.agenda@gmail.com')
+  })
+
+  it('o "responder para" do próprio e-mail (contato do negócio) vale mais que o padrão', async () => {
+    const fetchMock = mockFetch(200, { id: 'msg-1' })
+
+    await enviarEmail(['a@x.com'], { ...EMAIL, responderPara: 'contato@respiro.com' })
+
+    const corpo = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)
+    expect(corpo.reply_to).toBe('contato@respiro.com')
+  })
+
+  it('EMAIL_FROM_CALMARCA troca o remetente da Calmarca', async () => {
+    process.env.EMAIL_FROM_CALMARCA = 'Calmarca <avisos@calmarca.com>'
     const fetchMock = mockFetch(200, { id: 'msg-1' })
 
     await enviarEmail(['a@x.com'], EMAIL)
 
-    const init = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1]
-    expect(JSON.parse(init.body as string).reply_to).toBe('casa@exemplo.com')
+    const corpo = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)
+    expect(corpo.from).toBe('Calmarca <avisos@calmarca.com>')
   })
 
   it('erro da API volta como sucesso:false com a mensagem do Resend', async () => {
@@ -121,15 +154,15 @@ describe('remetente com o nome do negócio', () => {
 
   it('o envio usa o nome que veio no e-mail', async () => {
     const fetch = mockFetch(200, { id: 'm1' })
-    await enviarEmail(['a@b.com'], { ...EMAIL, remetenteNome: 'Estúdio Luz' })
+    await enviarEmail(['a@b.com'], { ...EMAIL_CASA, remetenteNome: 'Casa de Vó Sebastiana' })
     const corpo = JSON.parse((fetch.mock.calls[0] as unknown as [string, { body: string }])[1].body)
-    expect(corpo.from).toBe('"Estúdio Luz" <contato@exemplo.com>')
+    expect(corpo.from).toBe('"Casa de Vó Sebastiana" <contato@exemplo.com>')
   })
 
   it('aceita outro remetente no lugar de EMAIL_FROM (repasse da Calmarca)', async () => {
     const fetch = mockFetch(200, { id: 'm1' })
-    await enviarEmail(['a@b.com'], { ...EMAIL, remetenteNome: 'Calmarca' }, { remetente: 'Calmarca <contato@calmarca.com>' })
+    await enviarEmail(['a@b.com'], { ...EMAIL_CASA, remetenteNome: 'Calmarca' }, { remetente: 'Outro <outro@calmarca.com>' })
     const corpo = JSON.parse((fetch.mock.calls[0] as unknown as [string, { body: string }])[1].body)
-    expect(corpo.from).toBe('"Calmarca" <contato@calmarca.com>')
+    expect(corpo.from).toBe('"Calmarca" <outro@calmarca.com>')
   })
 })

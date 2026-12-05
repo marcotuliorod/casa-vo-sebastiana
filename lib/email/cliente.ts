@@ -2,12 +2,21 @@
 // (confirmações, lembretes, cancelamentos e avisos à Casa).
 // O magic link do login usa o provider do Auth.js (lib/auth/link-email.ts).
 
+import { EMAIL_CALMARCA, REMETENTE_CALMARCA } from '@/lib/termos/versao'
+
 export interface EmailMontado {
   assunto: string
   texto: string
   html: string
   /** Nome que aparece como remetente (o do negócio); vazio = o nome de EMAIL_FROM. */
   remetenteNome?: string
+  /**
+   * E-mail do negócio padrão do servidor (a Casa): sai de EMAIL_FROM (agenda.mtrm.tech).
+   * Os outros (Calmarca e os negócios dela) saem do remetente da Calmarca.
+   */
+  doNegocioPadrao?: boolean
+  /** Para onde vão as respostas (ex.: o contato do negócio). Vazio = o padrão de enviarEmail. */
+  responderPara?: string | null
 }
 
 export interface ResultadoEnvioEmail {
@@ -31,6 +40,23 @@ export function remetenteComNome(from: string, nome: string | null | undefined):
   if (!limpo) return from
   const endereco = from.match(/<([^>]+)>/)?.[1]?.trim() ?? from.trim()
   return `"${limpo}" <${endereco}>`
+}
+
+/**
+ * Remetente da Calmarca e dos negócios dela: EMAIL_FROM_CALMARCA, ou contato@calmarca.com
+ * (domínio verificado no Resend). A Casa continua com EMAIL_FROM, no endereço dela.
+ */
+export function remetenteDaCalmarca(): string {
+  return process.env.EMAIL_FROM_CALMARCA?.trim() || REMETENTE_CALMARCA
+}
+
+/**
+ * Para onde vão as respostas quando o e-mail não diz: na Casa, EMAIL_REPLY_TO (se houver);
+ * nos outros, o contato da Calmarca, para nenhuma resposta se perder.
+ */
+function responderPadrao(email: EmailMontado): string | undefined {
+  if (email.doNegocioPadrao) return process.env.EMAIL_REPLY_TO?.trim() || undefined
+  return EMAIL_CALMARCA
 }
 
 export function emailConfigurado(): boolean {
@@ -61,12 +87,12 @@ export async function enviarEmail(
   } = {}
 ): Promise<ResultadoEnvioEmail> {
   const apiKey = process.env.RESEND_API_KEY
-  const from = opcoes.remetente || remetente()
+  const from = opcoes.remetente || (email.doNegocioPadrao ? remetente() : remetenteDaCalmarca())
   if (!apiKey || !from) {
     throw new Error('E-mail: configure RESEND_API_KEY e EMAIL_FROM no .env')
   }
 
-  const replyTo = opcoes.responderPara || process.env.EMAIL_REPLY_TO || undefined
+  const replyTo = opcoes.responderPara || email.responderPara || responderPadrao(email)
 
   // Sem limite, um Resend lento prende o formulário do consulente; o erro cai na fila de reenvio.
   const res = await fetch('https://api.resend.com/emails', {

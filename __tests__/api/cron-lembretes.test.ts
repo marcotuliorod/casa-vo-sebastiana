@@ -123,8 +123,10 @@ describe('GET /api/cron/lembretes', () => {
       assunto: 'Agendamento recebido',
       texto: 'oi',
       html: '<p>oi</p>',
-      // Reenvio sai com o nome do negócio como remetente
+      // Reenvio sai com o nome, o endereço e o contato do negócio (a fila não guarda)
       remetenteNome: expect.any(String),
+      doNegocioPadrao: expect.any(Boolean),
+      responderPara: null,
     })
     expect(res.retry).toMatchObject({ processados: 1, total: 1 })
     expect(updateSet).toHaveBeenCalledWith(expect.objectContaining({ tentativas: 1, status: 'enviado' }))

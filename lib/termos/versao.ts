@@ -20,8 +20,14 @@ export const EMAIL_CALMARCA = 'calmarca.agenda@gmail.com'
  */
 export const EMAIL_LGPD = 'lgpd@calmarca.com'
 
-/** Remetente do repasse do contato LGPD (calmarca.com é verificado no Resend). */
-export const REMETENTE_CALMARCA = 'Calmarca <contato@calmarca.com>'
+/**
+ * Endereço de onde saem os e-mails da Calmarca e dos negócios dela (calmarca.com é
+ * verificado no Resend). Não tem caixa própria: o que chega nele vai para EMAIL_CALMARCA.
+ */
+export const EMAIL_CONTATO_CALMARCA = 'contato@calmarca.com'
+
+/** Remetente da Calmarca e dos negócios dela (lib/email/cliente.ts). A Casa usa EMAIL_FROM. */
+export const REMETENTE_CALMARCA = `Calmarca <${EMAIL_CONTATO_CALMARCA}>`
 
 /**
  * Setor que atende os pedidos sobre dados pessoais. O Marco pediu nome de setor, e não de
