@@ -30,7 +30,7 @@ type ItemNav = { href: string; label: string; curto?: string; icone: typeof Layo
 const navItems: ItemNav[] = [
   { href: '/admin', label: 'Visão geral', icone: LayoutDashboard, exact: true },
   { href: '/admin/agendamentos', label: 'Agendamentos', icone: Calendar, exact: false },
-  { href: '/admin/disponibilidade', label: 'Disponibilidade', icone: Clock, exact: false },
+  { href: '/admin/disponibilidade', label: 'Horários', icone: Clock, exact: false },
   { href: '/admin/eventos', label: 'Eventos', icone: CalendarRange, exact: false },
   { href: '/admin/clientes', label: 'clientes', icone: Users, exact: false },
   { href: '/admin/profissionais', label: 'profissionais', icone: Sparkles, exact: false },

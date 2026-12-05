@@ -11,7 +11,6 @@ import {
   addMonths,
   subMonths,
   parseISO,
-  isToday,
 } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -21,11 +20,13 @@ import type { ContagensPorDia } from '@/lib/queries/calendario'
 interface CalendarioMesProps {
   contagens: ContagensPorDia
   mesInicial: string // 'YYYY-MM'
+  /** Hoje ('YYYY-MM-DD', fuso de Brasília), vindo do servidor */
+  hoje: string
 }
 
 const NOMES_DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
-export function CalendarioMes({ contagens, mesInicial }: CalendarioMesProps) {
+export function CalendarioMes({ contagens, mesInicial, hoje }: CalendarioMesProps) {
   const router = useRouter()
   const [mesAtual, setMesAtual] = useState(mesInicial)
 
@@ -90,7 +91,7 @@ export function CalendarioMes({ contagens, mesInicial }: CalendarioMesProps) {
           const numAg = info?.agendamentos ?? 0
           const numEv = info?.eventos ?? 0
           const temConteudo = numAg > 0 || numEv > 0
-          const ehHoje = isToday(dia)
+          const ehHoje = format(dia, 'yyyy-MM-dd') === hoje
 
           const partsAria: string[] = []
           if (numAg > 0) partsAria.push(`${numAg} agendamento${numAg !== 1 ? 's' : ''}`)

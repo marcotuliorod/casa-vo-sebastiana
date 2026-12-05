@@ -15,7 +15,7 @@
 // funciona como antes, num endereço só. Este arquivo não pode importar nada do banco:
 // o proxy.ts roda antes de tudo.
 
-import { ROTAS_PUBLICAS, separarNegocio } from './rotas'
+import { ROTAS_PUBLICAS, negocioDaPaginaInexistente, separarNegocio } from './rotas'
 
 export type DecisaoDominio =
   | { tipo: 'seguir' }
@@ -106,7 +106,7 @@ export function decidirDominio(
       return { tipo: 'redirecionar', url: para(calmarca, resto, busca), status: 307 }
     }
     // Painel, login, termos e páginas de outros negócios: no endereço da Calmarca
-    if (DA_CALMARCA.has(primeiro) || separarNegocio(caminho)) {
+    if (DA_CALMARCA.has(primeiro) || separarNegocio(caminho) || negocioDaPaginaInexistente(caminho)) {
       return { tipo: 'redirecionar', url: para(calmarca, caminho, busca), status: 307 }
     }
   }

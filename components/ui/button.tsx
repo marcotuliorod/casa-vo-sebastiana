@@ -18,7 +18,7 @@ const buttonVariants = cva(
       size: {
         // No celular os botões têm altura de dedo (44 px); no computador, a de antes
         default: 'h-11 md:h-9 px-4 py-2',
-        sm: 'h-10 md:h-8 rounded-md px-3 text-sm md:text-xs',
+        sm: 'h-11 md:h-8 rounded-md px-3 text-sm md:text-xs',
         lg: 'h-12 rounded-md px-8 text-base',
         xl: 'h-14 rounded-lg px-10 text-lg',
         icon: 'h-11 w-11 md:h-9 md:w-9',

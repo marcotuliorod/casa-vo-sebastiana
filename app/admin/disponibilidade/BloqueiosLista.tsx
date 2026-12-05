@@ -15,7 +15,7 @@ function BotaoBloqueio() {
   return (
     <Button type="submit" size="sm" disabled={pending}>
       {pending ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Plus className="h-3 w-3 mr-1" />}
-      Bloquear
+      Fechar
     </Button>
   )
 }
@@ -49,7 +49,7 @@ export function BloqueiosLista({ bloqueios, profissional }: BloqueiosListaProps)
     <div className="space-y-4">
       {/* Formulário para adicionar bloqueio */}
       <FormSemReset action={action} limparApos={estado && !estado.erro ? estado : null} className="bg-white rounded-xl border p-4">
-        <h3 className="text-sm font-semibold text-gray-700 mb-3">Adicionar bloqueio</h3>
+        <h3 className="text-sm font-semibold text-gray-700 mb-3">Fechar um dia ou horário</h3>
 
         {estado?.erro && (
           <div className="mb-3 rounded-lg bg-red-50 border border-red-200 p-2 text-xs text-red-700">
@@ -59,34 +59,34 @@ export function BloqueiosLista({ bloqueios, profissional }: BloqueiosListaProps)
 
         <div className="flex flex-wrap gap-3 items-end">
           <div>
-            <label htmlFor="bloqueio-data" className="block text-xs text-gray-500 mb-1">Data *</label>
-            <CampoData id="bloqueio-data" name="data" required className="h-9 w-40" />
+            <label htmlFor="bloqueio-data" className="block text-xs text-gray-600 mb-1">Data *</label>
+            <CampoData id="bloqueio-data" name="data" required className="h-11 md:h-9 w-40" />
           </div>
           <div>
-            <label htmlFor="bloqueio-inicio" className="block text-xs text-gray-500 mb-1">Início (opcional)</label>
-            <CampoHora id="bloqueio-inicio" name="hora_inicio" className="h-9 w-24" />
+            <label htmlFor="bloqueio-inicio" className="block text-xs text-gray-600 mb-1">Início (opcional)</label>
+            <CampoHora id="bloqueio-inicio" name="hora_inicio" className="h-11 md:h-9 w-24" />
           </div>
           <div>
-            <label htmlFor="bloqueio-fim" className="block text-xs text-gray-500 mb-1">Fim (opcional)</label>
-            <CampoHora id="bloqueio-fim" name="hora_fim" className="h-9 w-24" />
+            <label htmlFor="bloqueio-fim" className="block text-xs text-gray-600 mb-1">Fim (opcional)</label>
+            <CampoHora id="bloqueio-fim" name="hora_fim" className="h-11 md:h-9 w-24" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Motivo</label>
+            <label className="block text-xs text-gray-600 mb-1">Motivo</label>
             <input
               type="text"
               name="motivo"
-              placeholder="ex: Feriado"
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring w-40"
+              placeholder="Ex.: feriado"
+              className="h-11 md:h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring w-40"
             />
           </div>
           {profissional && (
             <div>
-              <label htmlFor="bloqueio-profissional" className="block text-xs text-gray-500 mb-1">Vale para</label>
+              <label htmlFor="bloqueio-profissional" className="block text-xs text-gray-600 mb-1">Vale para</label>
               <select
                 id="bloqueio-profissional"
                 name="profissional"
                 defaultValue={profissional.id}
-                className="h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className="h-11 md:h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
                 <option value={profissional.id}>Só {profissional.nome}</option>
                 <option value="">Todo o espaço</option>
@@ -96,14 +96,14 @@ export function BloqueiosLista({ bloqueios, profissional }: BloqueiosListaProps)
           <BotaoBloqueio />
         </div>
         <p className="text-xs text-gray-400 mt-2">
-          Deixe início/fim em branco para bloquear o dia inteiro.
+          Deixe início e fim em branco para fechar o dia inteiro.
         </p>
       </FormSemReset>
 
       {/* Lista de bloqueios */}
       {bloqueios.length === 0 ? (
         <div className="rounded-xl border-2 border-dashed border-gray-200 py-8 text-center">
-          <p className="text-sm text-gray-400">Nenhuma data bloqueada.</p>
+          <p className="text-sm text-gray-600">Nenhum dia ou horário fechado.</p>
         </div>
       ) : (
         <div className="space-y-2">

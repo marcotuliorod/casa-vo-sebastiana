@@ -56,3 +56,23 @@ describe('endereço do negócio', () => {
     expect(slugValido('admin')).toBe(false)
   })
 })
+
+describe('página inexistente dentro do negócio', () => {
+  it('reconhece o negócio para mostrar o aviso com a cara dele', async () => {
+    const { negocioDaPaginaInexistente } = await import('@/lib/negocio/rotas')
+    expect(negocioDaPaginaInexistente('/estudio-luz/xyz')).toBe('estudio-luz')
+    expect(negocioDaPaginaInexistente('/estudio-luz/admin')).toBe('estudio-luz')
+  })
+
+  it('não mexe em páginas que existem nem em endereços sem negócio', async () => {
+    const { negocioDaPaginaInexistente } = await import('@/lib/negocio/rotas')
+    expect(negocioDaPaginaInexistente('/estudio-luz/agendar')).toBeNull()
+    expect(negocioDaPaginaInexistente('/estudio-luz')).toBeNull()
+    expect(negocioDaPaginaInexistente('/admin/agendamentos')).toBeNull()
+    expect(negocioDaPaginaInexistente('/auth/login')).toBeNull()
+    expect(negocioDaPaginaInexistente('/calmarca/x')).toBeNull()
+    expect(negocioDaPaginaInexistente('/icon.png')).toBeNull()
+    expect(negocioDaPaginaInexistente('/icones/calmarca-vertical.svg')).toBeNull()
+    expect(negocioDaPaginaInexistente('/negocios/casa-vo-sebastiana/logo.png')).toBeNull()
+  })
+})

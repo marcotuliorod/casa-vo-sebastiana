@@ -36,7 +36,7 @@ export function ChaveAgenda({ ligada, permitida, termoProfissional, termoProfiss
           </h2>
           <p className="text-sm text-gray-500 mt-1">
             {ligada
-              ? `Cada ${termoProfissional} tem a própria grade de horários (em Disponibilidade) e quem agenda escolhe com quem quer ser atendido.`
+              ? `Cada ${termoProfissional} tem a própria grade de horários (na tela Horários) e quem agenda escolhe com quem quer ser atendido.`
               : `Hoje a agenda é uma só para todos os ${termoProfissionais}. Ligue para cada ${termoProfissional} ter a própria grade e quem agenda escolher com quem quer ser atendido.`}
           </p>
           {ligada && (

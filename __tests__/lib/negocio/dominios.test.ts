@@ -73,6 +73,10 @@ describe('dois endereços no mesmo servidor', () => {
     expect(decidir('agenda.mtrm.tech', '/estudio-luz/agendar/2026-12-10')).toMatchObject({
       url: 'https://calmarca.com/estudio-luz/agendar/2026-12-10',
     })
+    // Página inexistente de outro negócio: o aviso sai em calmarca.com, com a cara dele
+    expect(decidir('agenda.mtrm.tech', '/estudio-luz/xyz')).toMatchObject({ url: 'https://calmarca.com/estudio-luz/xyz' })
+    // Arquivos da pasta public ficam onde estão
+    expect(decidir('agenda.mtrm.tech', '/icones/calmarca.svg')).toEqual({ tipo: 'seguir' })
   })
 
   it('envios de formulário (POST) são atendidos onde chegaram', () => {

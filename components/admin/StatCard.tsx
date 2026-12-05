@@ -25,9 +25,9 @@ export function StatCard({ titulo, valor, descricao, icone: Icone, cor = 'purple
       <CardContent className="p-6">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium opacity-80">{titulo}</p>
+            <p className="text-sm font-medium">{titulo}</p>
             <p className="text-3xl font-bold mt-1">{valor}</p>
-            {descricao && <p className="text-xs mt-1 opacity-80">{descricao}</p>}
+            {descricao && <p className="text-xs mt-1">{descricao}</p>}
           </div>
           <Icone className="h-10 w-10 opacity-20" />
         </div>

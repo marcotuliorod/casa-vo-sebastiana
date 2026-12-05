@@ -23,6 +23,7 @@ import { apagarClienteComHistorico } from '@/lib/db/clientes'
 import type { AppointmentStatus } from '@/types/database'
 import { doNegocio, negocioDaConsulta } from '@/lib/negocio/contexto'
 import { urlDoNegocio } from '@/lib/negocio/atual'
+import { erroDasFaixas, FORMATO_HORA, horariosDasFaixas, NOMES_DIAS, type Faixa } from '@/lib/agendamento/faixas'
 
 
 /** Dados do agendamento usados nos e-mails ao consulente. */
@@ -297,6 +298,77 @@ export async function ativarNovoSlot(
   revalidatePath('/admin/disponibilidade')
   revalidatePath('/agendar') // BUG-05: invalida calendário público
   return {}
+}
+
+// Salva a semana montada por faixas: troca todos os horários do negócio (ou do
+// profissional) pelos gerados a partir das faixas. Um horário que o dono tinha
+// desligado e continua existindo segue desligado.
+const schemaFaixa = z.object({
+  inicio: z.string().regex(FORMATO_HORA),
+  fim: z.string().regex(FORMATO_HORA),
+})
+const schemaSemana = z.object({
+  duracao: z.number().int().min(15).max(240),
+  dias: z
+    .array(z.object({ dia: z.number().int().min(0).max(6), faixas: z.array(schemaFaixa).max(6) }))
+    .max(7),
+})
+
+export async function salvarHorariosPorFaixa(
+  entrada: { duracao: number; dias: Array<{ dia: number; faixas: Faixa[] }> },
+  profissionalId?: string | null
+): Promise<{ erro?: string; total?: number }> {
+  const erroAuth = await verificarAdmin()
+  if (erroAuth) return { erro: erroAuth }
+
+  const lido = schemaSemana.safeParse(entrada)
+  if (!lido.success) return { erro: 'Horários inválidos. Confira os intervalos e tente de novo.' }
+  const { duracao, dias } = lido.data
+  if (new Set(dias.map((d) => d.dia)).size !== dias.length) {
+    return { erro: 'Um dia apareceu repetido. Recarregue a página e tente de novo.' }
+  }
+  for (const d of dias) {
+    const erro = erroDasFaixas(d.faixas, duracao)
+    if (erro) return { erro: `${NOMES_DIAS[d.dia]}: ${erro}` }
+  }
+
+  const prof = await profissionalDaAcao(profissionalId)
+  if ('erro' in prof) return { erro: prof.erro }
+  const daGrade = prof.id ? eq(gradeHorarios.mediumId, prof.id) : isNull(gradeHorarios.mediumId)
+
+  const linhas = dias.flatMap((d) =>
+    horariosDasFaixas(d.faixas, duracao).map((h) => ({ dia: d.dia, inicio: h.inicio, fim: h.fim }))
+  )
+
+  try {
+    await db.transaction(async (tx) => {
+      const desligados = await tx
+        .select({ dia: gradeHorarios.diaSemana, inicio: gradeHorarios.horaInicio })
+        .from(gradeHorarios)
+        .where(and(doNegocio(gradeHorarios), daGrade, eq(gradeHorarios.ativo, false)))
+      const chaveDesligado = new Set(desligados.map((d) => `${d.dia}_${d.inicio.slice(0, 5)}`))
+
+      await tx.delete(gradeHorarios).where(and(doNegocio(gradeHorarios), daGrade))
+      if (linhas.length > 0) {
+        await tx.insert(gradeHorarios).values(
+          linhas.map((l) => ({
+            negocioId: negocioDaConsulta(),
+            mediumId: prof.id,
+            diaSemana: l.dia,
+            horaInicio: l.inicio,
+            horaFim: l.fim,
+            ativo: !chaveDesligado.has(`${l.dia}_${l.inicio}`),
+          }))
+        )
+      }
+    })
+  } catch (erro) {
+    return { erro: mensagemErro(erro) }
+  }
+
+  revalidatePath('/admin/disponibilidade')
+  revalidatePath('/agendar')
+  return { total: linhas.length }
 }
 
 // ─── Médiuns ──────────────────────────────────────────────────────────────────

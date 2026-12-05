@@ -42,6 +42,9 @@ export const SLUGS_RESERVADOS: ReadonlySet<string> = new Set([
   'www',
   'static',
   'public',
+  // Pastas de public/ (arquivos servidos direto pelo endereço)
+  'icones',
+  'negocios',
 ])
 
 const FORMATO_SLUG = /^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$/
@@ -65,3 +68,19 @@ export function separarNegocio(pathname: string): { slug: string; caminho: strin
   const caminho = segundo ? `/${[segundo, ...resto].join('/')}` : '/'
   return { slug: primeiro, caminho }
 }
+
+/**
+ * Caminho com cara de negócio que não é página pública dele ("/estudio-luz/xyz"):
+ * devolve o slug, para a página "não encontrada" sair com a identidade do negócio.
+ * O caminho em si nunca é repassado (o painel e a API ficam fora do negócio).
+ */
+export function negocioDaPaginaInexistente(pathname: string): string | null {
+  if (separarNegocio(pathname)) return null
+  // Arquivos da pasta public (ex.: /icones/logo.svg) seguem direto, nunca viram página
+  if (/\.[a-z0-9]+$/i.test(pathname)) return null
+  const [, primeiro = ''] = pathname.split('/')
+  return slugValido(primeiro) ? primeiro : null
+}
+
+/** Caminho que não existe no app, usado para mostrar a página "não encontrada" do negócio. */
+export const CAMINHO_INEXISTENTE = '/_pagina-inexistente'

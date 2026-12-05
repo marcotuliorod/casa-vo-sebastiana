@@ -3,8 +3,8 @@ import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { CalendarRange, ChevronRight } from 'lucide-react'
 import { ProgressSteps } from '@/components/booking/ProgressSteps'
 import { CalendarioAgendamento } from './CalendarioAgendamento'
-import { getDadosCalendario } from '@/lib/queries/availability'
-import { DIAS_ANTECEDENCIA_AGENDAMENTO } from '@/lib/utils/date'
+import { getDadosCalendario, getProximosHorariosLivres } from '@/lib/queries/availability'
+import { DIAS_ANTECEDENCIA_AGENDAMENTO, formatarDiaCurto, hojeBr, tituloDoDia } from '@/lib/utils/date'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { InfoCasaBloco } from '@/components/shared/InfoCasaBloco'
 import { agendaPorProfissional, profissionalAtivo, type ProfissionalDaAgenda } from '@/lib/negocio/agenda'
@@ -18,6 +18,14 @@ export const metadata = {
 
 // Disponibilidade muda a cada agendamento — nunca prerenderizar estaticamente
 export const dynamic = 'force-dynamic'
+
+/** "Hoje", "Amanhã" ou "sáb., 05/12" */
+function diaCurto(data: string, hoje: string): string {
+  const titulo = tituloDoDia(data, hoje)
+  if (titulo.startsWith('Hoje')) return 'Hoje'
+  if (titulo.startsWith('Amanhã')) return 'Amanhã'
+  return formatarDiaCurto(data, hoje)
+}
 
 interface Props {
   searchParams: Promise<{ profissional?: string }>
@@ -38,6 +46,9 @@ export default async function AgendarPage({ searchParams }: Props) {
     getInfoCasa(),
     getIdentidade(),
   ])
+  const proximos = await getProximosHorariosLivres(datasComSlots, profissional?.id)
+  const hoje = hojeBr()
+  const sufixoProf = profissional ? `profissional=${profissional.id}&` : ''
 
   return (
     <div>
@@ -65,11 +76,35 @@ export default async function AgendarPage({ searchParams }: Props) {
             </Link>
           </p>
         )}
-        <h1 className="text-xl font-serif font-semibold text-brand-dark mb-1">
-          Escolha uma data
-        </h1>
-        <p className="text-sm text-gray-500 mb-6">
-          Selecione o dia em que deseja ser atendido(a).
+        {proximos.length > 0 && (
+          <section aria-labelledby="proximos-livres" className="mb-6">
+            <h1 id="proximos-livres" className="text-xl font-serif font-semibold text-brand-dark mb-1">
+              Próximos horários livres
+            </h1>
+            <p className="text-sm text-gray-600 mb-3">Toque em um para agendar.</p>
+            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {proximos.map((h) => (
+                <li key={`${h.data}_${h.hora_inicio}`}>
+                  <Link
+                    href={`/agendar/confirmar?${sufixoProf}data=${h.data}&hora_inicio=${h.hora_inicio}&hora_fim=${h.hora_fim}`}
+                    className="flex min-h-14 flex-col items-center justify-center rounded-xl border border-brand/25 bg-brand-light px-2 py-2 text-center transition-colors hover:border-brand hover:bg-brand-suave"
+                  >
+                    <span className="text-xs text-gray-600">{diaCurto(h.data, hoje)}</span>
+                    <span className="text-lg font-bold text-brand-dark tabular-nums">{h.hora_inicio}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {proximos.length > 0 ? (
+          <h2 className="text-lg font-serif font-semibold text-brand-dark mb-1 border-t border-brand/10 pt-6">Ou escolha uma data</h2>
+        ) : (
+          <h1 className="text-xl font-serif font-semibold text-brand-dark mb-1">Escolha uma data</h1>
+        )}
+        <p className="text-sm text-gray-600 mb-6">
+          Escolha o dia do seu atendimento.
         </p>
 
         {datasComSlots.length === 0 ? (

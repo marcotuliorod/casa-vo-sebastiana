@@ -21,6 +21,8 @@ import {
   CABECALHO_CAMINHO_PAINEL,
   CABECALHO_NEGOCIO,
   CABECALHO_PAINEL,
+  CAMINHO_INEXISTENTE,
+  negocioDaPaginaInexistente,
   separarNegocio,
 } from '@/lib/negocio/rotas'
 import { decidirDominio, dominiosConfigurados, paginaDaCalmarca } from '@/lib/negocio/dominios'
@@ -94,7 +96,16 @@ export default function proxy(req: NextRequest, ev: NextFetchEvent) {
   if (caminho.startsWith('/admin')) return proxyDoPainel(req, ev as unknown as Parameters<typeof proxyDoPainel>[1])
 
   const rota = separarNegocio(caminho)
-  if (!rota) return NextResponse.next({ request: { headers: cabecalhosDaPagina(req, caminho) } })
+  if (!rota) {
+    // "/estudio-luz/xyz": a página não existe, mas o aviso sai com a cara do negócio
+    const slug = negocioDaPaginaInexistente(caminho)
+    if (slug) {
+      const cabecalhos = cabecalhosLimpos(req)
+      cabecalhos.set(CABECALHO_NEGOCIO, slug)
+      return reescrever(req, CAMINHO_INEXISTENTE, cabecalhos)
+    }
+    return NextResponse.next({ request: { headers: cabecalhosDaPagina(req, caminho) } })
+  }
 
   const cabecalhos = cabecalhosLimpos(req)
   cabecalhos.set(CABECALHO_NEGOCIO, rota.slug)
