@@ -21,9 +21,9 @@ advogado**; os pontos do fim deste documento devem ser validados por um profissi
 > Direitos dos titulares (desde 05/12/2026, para todos os negócios): o cliente vê os próprios dados
 > em "Meus agendamentos" (`/historico`) e pede correção ou exclusão por lá; o negócio recebe um
 > e-mail e responde em "Pedidos sobre dados" (`/admin/pedidos-dados`, prazo de 15 dias). Quando a
-> conta de um negócio termina, ele tem 30 dias para exportar, e tudo é apagado sozinho 90 dias
-> depois (`lib/negocio/exclusao.ts`, no cron). Chamados de suporte: imagem apagada 30 dias após
-> resolver, chamado 1 ano após resolver.
+> conta de um negócio termina, ele tem 30 dias para exportar, e tudo é apagado automaticamente
+> 90 dias após o fim da conta (`lib/negocio/exclusao.ts`, no cron). Chamados de suporte: imagem apagada 30 dias após
+> a resolução; chamado, 1 ano após a resolução.
 
 ## Responsável e contato (Casa)
 

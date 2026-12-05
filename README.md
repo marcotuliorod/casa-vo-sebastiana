@@ -56,12 +56,12 @@ não conhece a Casa: nada de nome, cor ou imagem dela fica fixo fora do banco.
   perguntas frequentes e **lista de espera**, com caixa opcional "novidades por e-mail" (consentimento
   com data, selo no painel). Inscrições aparecem em Negócios (plataforma) e geram aviso por e-mail.
 - Aviso de cookies: a análise de uso (PostHog, servidores na Europa) só grava a sessão depois do aceite,
-  com todo texto coberto. Nas páginas dos negócios só conta as etapas do agendamento, sem cookies.
+  com todos os textos escondidos na gravação. Nas páginas dos negócios, ela só conta as etapas do agendamento, sem cookies.
 - **Termos de uso** (`/termos`) e **Privacidade** (`/termos/privacidade`) da plataforma (versão
   provisória até a revisão do advogado). Canal "Privacidade e Proteção de Dados da Calmarca",
   `lgpd@calmarca.com`, sem nome de pessoa.
 - **Relatar problema** (`/suporte`): qualquer visitante ou cliente abre um chamado, com imagem
-  opcional. Link no rodapé das páginas da Calmarca e dos negócios (nunca na Casa).
+  opcional. Link no rodapé da página da Calmarca e das páginas dos negócios (nunca na Casa).
 
 ### Área pública de cada negócio (`calmarca.com/<nome-do-negocio>`)
 - **Fluxo de agendamento em 3 passos** (pensado para o celular), com os **próximos horários livres**
@@ -80,7 +80,7 @@ não conhece a Casa: nada de nome, cor ou imagem dela fica fixo fora do banco.
   Responsável e contato vêm da tela "Informações do negócio" (nome de setor, não de pessoa).
 - **Meus agendamentos** (`/historico`) — o cliente recebe um link de acesso por e-mail (1 hora), vê os
   próprios dados e agendamentos e **pede correção ou exclusão** dos dados (tabela `pedidos_dados`).
-- Endereço que não existe dentro de um negócio (`/<nome>/xyz`) mostra a página de erro com a cara dele.
+- Endereço que não existe dentro de um negócio (`/<nome>/xyz`) mostra a página de erro com a identidade visual dele.
 
 ### Painel do negócio (login por link no e-mail, sem senha)
 - No celular, **barra inferior** com Início, Agendamentos, Horários e Mais.
@@ -101,7 +101,7 @@ não conhece a Casa: nada de nome, cor ou imagem dela fica fixo fora do banco.
 - **Exportar dados** em planilha (agendamentos, clientes, profissionais, eventos).
 - **Assinatura** (Asaas, em modo de teste até o lançamento pago): mensalidade com mais de 15 dias de
   atraso deixa só Assinatura, Exportar dados e Relatar problema. Fim da conta: 30 dias para exportar,
-  exclusão automática de tudo 90 dias depois (`lib/negocio/encerramento.ts`, `lib/negocio/exclusao.ts`).
+  exclusão automática de tudo 90 dias após o fim da conta (`lib/negocio/encerramento.ts`, `lib/negocio/exclusao.ts`).
 - **Relatar problema** (`/admin/suporte`) — o dono abre chamados e acompanha os seus.
 - Aceite dos termos no primeiro acesso (`/admin/aceite`, data e versão).
 
