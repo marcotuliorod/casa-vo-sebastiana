@@ -15,7 +15,7 @@ describe('páginas legais da Calmarca', () => {
   it('termos de uso: versão provisória, suspensão com 15 dias de atraso e prazos de saída', () => {
     render(<TermosPage />)
     expect(screen.getByRole('heading', { level: 1, name: 'Termos de uso da Calmarca' })).toBeInTheDocument()
-    expect(screen.getByText(new RegExp(`Versão ${VERSAO_TERMOS.replace('.', '\\.')}, de 04/12/2026`))).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(`Versão ${VERSAO_TERMOS.replace('.', '\\.')}, de 05/12/2026`))).toBeInTheDocument()
     expect(screen.getByText(/Versão provisória, em revisão jurídica/)).toBeInTheDocument()
     expect(screen.getByText(/Com mais de 15 dias de atraso, a conta fica suspensa até o pagamento/)).toBeInTheDocument()
     expect(screen.getByText(/30 dias para baixar seus dados/)).toBeInTheDocument()
@@ -24,12 +24,14 @@ describe('páginas legais da Calmarca', () => {
     expect(document.body.textContent).not.toMatch(/\[|⚖|Advogado/)
   })
 
-  it('política de privacidade: os dois papéis, fornecedores e encarregada', () => {
+  it('política de privacidade: os dois papéis, fornecedores e canal de privacidade', () => {
     render(<PrivacidadeCalmarcaPage />)
     expect(screen.getByRole('heading', { level: 1, name: 'Política de privacidade da Calmarca' })).toBeInTheDocument()
     expect(screen.getByText('Operadora: segue as instruções do negócio')).toBeInTheDocument()
     expect(screen.getByText('Asaas')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'lgpd@agenda.mtrm.tech' })).toHaveAttribute('href', 'mailto:lgpd@agenda.mtrm.tech')
+    expect(screen.getByRole('link', { name: 'lgpd@calmarca.com' })).toHaveAttribute('href', 'mailto:lgpd@calmarca.com')
+    expect(screen.getByText(/atendidos pelo setor de Privacidade e Proteção de Dados da Calmarca/)).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/Marco Túlio|Luciene/)
     expect(document.body.textContent).not.toMatch(/\[|⚖|Advogado/)
   })
 })
