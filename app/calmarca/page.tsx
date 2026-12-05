@@ -274,10 +274,10 @@ export default function CalmarcaPage() {
               valor={reais(solo.valorCentavos)}
               para="Para quem atende sozinho."
               itens={[
-                'Seu link de agendamento, com agendamentos sem limite',
+                'Seu link de agendamento, sem limite de agendamentos',
                 'Confirmação e lembrete por e-mail',
                 'Grupos e vivências com vagas',
-                `Painel no celular e no computador, para até ${LIMITES.solo.acessosPainel} pessoas`,
+                `Painel no celular e no computador, com acesso para até ${LIMITES.solo.acessosPainel} pessoas`,
               ]}
             />
             <Plano
@@ -288,9 +288,9 @@ export default function CalmarcaPage() {
               itens={[
                 'Tudo do Solo',
                 `${LIMITES.espaco.profissionaisIncluidas} profissionais incluídas, cada uma com a própria agenda`,
-                `Profissional extra por ${reais(PROFISSIONAL_EXTRA_CENTAVOS)} por mês, até ${LIMITES.espaco.profissionaisMax} no total`,
+                `Profissional extra: ${reais(PROFISSIONAL_EXTRA_CENTAVOS)} por mês cada, até ${LIMITES.espaco.profissionaisMax} no total`,
                 'Cada profissional vê os próprios atendimentos',
-                `Tudo num só painel, para até ${LIMITES.espaco.acessosPainel} pessoas`,
+                `Tudo num só painel, com acesso para até ${LIMITES.espaco.acessosPainel} pessoas`,
               ]}
             />
           </div>

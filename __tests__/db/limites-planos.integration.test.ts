@@ -40,17 +40,35 @@ describe.skipIf(!DATABASE_URL)('limites dos planos ao contratar — integração
   })
 
   afterAll(async () => {
+    await dono.delete(schema.mediuns).where(eq(schema.mediuns.negocioId, negocioId))
+    await dono.delete(schema.membrosNegocio).where(eq(schema.membrosNegocio.negocioId, negocioId))
+    await dono.delete(schema.assinaturas).where(eq(schema.assinaturas.negocioId, negocioId))
     await dono.delete(schema.negocios).where(eq(schema.negocios.id, negocioId))
     await client.end()
   })
 
   it('Solo e Fundador não aceitam um negócio com várias profissionais ativas', async () => {
-    await expect(contratar({ ...dados, plano: 'solo' })).rejects.toThrow(/permite 1 profissional ativa, e hoje são 7/)
-    await expect(contratar({ ...dados, plano: 'fundador' })).rejects.toThrow(/permite 1 profissional ativa/)
+    await expect(contratar({ ...dados, plano: 'solo' })).rejects.toThrow(/tem 1 vaga de profissional, e hoje há 7/)
+    await expect(contratar({ ...dados, plano: 'fundador' })).rejects.toThrow(/tem 1 vaga de profissional/)
   })
 
-  it('Espaço soma as profissionais extras na mensalidade', async () => {
-    const a = await contratar({ ...dados, plano: 'espaco' })
+  it('Espaço com vagas extras exige a confirmação do acréscimo', async () => {
+    await expect(contratar({ ...dados, plano: 'espaco' })).rejects.toThrow(/2 vagas extras/)
+    expect(vi.mocked(criarAssinatura)).not.toHaveBeenCalled()
+  })
+
+  it('Solo não aceita um negócio com mais de 2 acessos ao painel', async () => {
+    await dono.update(schema.mediuns).set({ ativo: false }).where(eq(schema.mediuns.negocioId, negocioId))
+    await dono.insert(schema.membrosNegocio).values(
+      ['a', 'b', 'c'].map((l) => ({ negocioId, email: `${l}-${marca}@teste.com` }))
+    )
+    await expect(contratar({ ...dados, plano: 'solo' })).rejects.toThrow(/permite 2 pessoas com acesso ao painel, e hoje são 3/)
+    await dono.delete(schema.membrosNegocio).where(eq(schema.membrosNegocio.negocioId, negocioId))
+    await dono.update(schema.mediuns).set({ ativo: true }).where(eq(schema.mediuns.negocioId, negocioId))
+  })
+
+  it('Espaço soma as vagas extras confirmadas na mensalidade', async () => {
+    const a = await contratar({ ...dados, plano: 'espaco', confirmouExtra: true })
     expect(a.valorCentavos).toBe(9990 + 2 * 1990)
     expect(vi.mocked(criarAssinatura)).toHaveBeenLastCalledWith(expect.objectContaining({ valorCentavos: 13970 }))
   })

@@ -4,8 +4,16 @@ import { negocioAtual } from '@/lib/negocio/atual'
 import { negocioPadraoId } from '@/lib/negocio/contexto'
 import { assinaturaDoNegocio } from '@/lib/cobranca/assinatura'
 import { cobrancaConfigurada, cobrancaDeTeste } from '@/lib/cobranca/asaas'
-import { LIMITES, PLANOS, PROFISSIONAL_EXTRA_CENTAVOS, profissionaisExtras, reais, type Plano } from '@/lib/cobranca/planos'
-import { usoDoPlano } from '@/lib/negocio/limites'
+import {
+  LIMITES,
+  PLANOS,
+  PROFISSIONAL_EXTRA_CENTAVOS,
+  profissionaisExtras,
+  reais,
+  valorDaMensalidade,
+  type Plano,
+} from '@/lib/cobranca/planos'
+import { profissionaisAtivas, usoDoPlano } from '@/lib/negocio/limites'
 import { formatarData, hojeBr } from '@/lib/utils/date'
 import { AdminCard, AdminCardBody } from '@/components/admin/AdminCard'
 import { Badge } from '@/components/ui/badge'
@@ -30,6 +38,8 @@ export default async function AssinaturaPage() {
   const situacao = vigente ? SITUACAO[vigente.situacao] : null
   const uso = vigente ? await usoDoPlano() : null
   const extras = uso ? profissionaisExtras(uso.plano, uso.ativas) : 0
+  // Para escolher o plano: com quantas pessoas ativas a mensalidade é calculada
+  const ativasParaContratar = !principal && !vigente ? await profissionaisAtivas() : 0
   // Cancelada com período pago pela frente: o sistema segue até lá (lib/cobranca/assinatura.ts)
   const terminaEm =
     assinatura?.situacao === 'cancelada' && !assinatura.encerradaEm && assinatura.pagoAte && assinatura.pagoAte > hojeBr()
@@ -73,10 +83,19 @@ export default async function AssinaturaPage() {
               <Badge variant={situacao.variante}>{situacao.texto}</Badge>
             </div>
             {uso ? (
-              <p className="text-sm text-gray-600">
-                {resumoDoUso(uso.limites.profissionaisIncluidas, uso.ativas, extras)} Até{' '}
-                {uso.limites.acessosPainel} pessoas com acesso ao painel.
-              </p>
+              <ul className="space-y-1 text-sm text-gray-600">
+                <li>
+                  Profissionais: {uso.ativas} {uso.ativas === 1 ? 'ativa' : 'ativas'}, com{' '}
+                  {uso.limites.profissionaisIncluidas === 1
+                    ? '1 vaga incluída'
+                    : `${uso.limites.profissionaisIncluidas} vagas incluídas`}
+                  {extras > 0
+                    ? ` e ${extras} ${extras === 1 ? 'vaga extra' : 'vagas extras'} de ${reais(PROFISSIONAL_EXTRA_CENTAVOS)} por mês, já somadas na mensalidade`
+                    : ''}
+                  .
+                </li>
+                <li>Acesso ao painel: até {uso.limites.acessosPainel} pessoas.</li>
+              </ul>
             ) : null}
             {vigente.pagoAte ? (
               <p className="text-sm text-gray-600">Pago até {formatarData(vigente.pagoAte)}.</p>
@@ -111,12 +130,22 @@ export default async function AssinaturaPage() {
             </p>
           ) : null}
           <FormContratar
-            planos={Object.entries(PLANOS).map(([id, p]) => ({
-              id,
-              nome: p.nome,
-              descricao: `${p.descricao} ${incluiNoPlano(id as Plano)}`,
-              valor: reais(p.valorCentavos),
-            }))}
+            ativas={ativasParaContratar}
+            planos={(Object.keys(PLANOS) as Plano[]).map((id) => {
+              const extrasDoPlano = Math.min(
+                profissionaisExtras(id, ativasParaContratar),
+                LIMITES[id].profissionaisMax - LIMITES[id].profissionaisIncluidas
+              )
+              return {
+                id,
+                nome: PLANOS[id].nome,
+                descricao: PLANOS[id].descricao,
+                valor: reais(PLANOS[id].valorCentavos),
+                inclui: incluiNoPlano(id),
+                extras: extrasDoPlano,
+                total: extrasDoPlano > 0 ? reais(valorDaMensalidade(id, ativasParaContratar)) : null,
+              }
+            })}
           />
         </>
       )}
@@ -124,15 +153,13 @@ export default async function AssinaturaPage() {
   )
 }
 
-function resumoDoUso(incluidas: number, ativas: number, extras: number): string {
-  const base = `${incluidas === 1 ? '1 profissional incluída' : `${incluidas} profissionais incluídas`}; ${ativas} ${ativas === 1 ? 'ativa' : 'ativas'} hoje.`
-  if (extras === 0) return base
-  return `${base} ${extras} ${extras === 1 ? 'extra' : 'extras'}, ${reais(PROFISSIONAL_EXTRA_CENTAVOS)} por mês cada, já somadas na mensalidade.`
-}
-
 /** O que o plano inclui, para a escolha do plano. */
-function incluiNoPlano(plano: Plano): string {
+function incluiNoPlano(plano: Plano): string[] {
   const l = LIMITES[plano]
-  if (l.profissionaisMax === 1) return `Inclui 1 profissional e ${l.acessosPainel} pessoas com acesso ao painel.`
-  return `Inclui ${l.profissionaisIncluidas} profissionais (cada extra custa ${reais(PROFISSIONAL_EXTRA_CENTAVOS)} por mês, até ${l.profissionaisMax}) e ${l.acessosPainel} pessoas com acesso ao painel.`
+  if (l.profissionaisMax === 1) return ['1 vaga de profissional', `Acesso ao painel para até ${l.acessosPainel} pessoas`]
+  return [
+    `${l.profissionaisIncluidas} vagas de profissional`,
+    `Vaga extra: ${reais(PROFISSIONAL_EXTRA_CENTAVOS)} por mês cada, até ${l.profissionaisMax} no total`,
+    `Acesso ao painel para até ${l.acessosPainel} pessoas`,
+  ]
 }

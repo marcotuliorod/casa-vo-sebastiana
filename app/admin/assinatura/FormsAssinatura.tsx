@@ -30,11 +30,18 @@ interface PlanoTela {
   nome: string
   descricao: string
   valor: string
+  /** O que o plano inclui, um item por linha */
+  inclui: string[]
+  /** Vagas extras que as pessoas ativas de hoje ocupariam nesse plano */
+  extras: number
+  /** Mensalidade com as vagas extras; null = só o valor do plano */
+  total: string | null
 }
 
-export function FormContratar({ planos }: { planos: PlanoTela[] }) {
+export function FormContratar({ planos, ativas }: { planos: PlanoTela[]; ativas: number }) {
   const [estado, action] = useActionState(contratarPlano, null)
   const [escolhido, setEscolhido] = useState(planos[0]?.id ?? '')
+  const planoEscolhido = planos.find((p) => p.id === escolhido)
 
   return (
     <AdminCard>
@@ -56,13 +63,23 @@ export function FormContratar({ planos }: { planos: PlanoTela[] }) {
                   value={p.id}
                   checked={escolhido === p.id}
                   onChange={() => setEscolhido(p.id)}
-                  className="mt-1"
+                  className="mt-1 h-4 w-4 shrink-0 accent-brand-dark"
                 />
                 <span>
                   <span className="block text-sm font-medium text-gray-900">
                     {p.nome} · {p.valor} por mês
                   </span>
-                  <span className="block text-xs text-gray-500">{p.descricao}</span>
+                  <span className="block text-sm text-gray-600">{p.descricao}</span>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-sm text-gray-600">
+                    {p.inclui.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                  {p.total ? (
+                    <span className="mt-1 block text-sm font-medium text-gray-900">
+                      Com as {ativas} pessoas ativas hoje: {p.total} por mês
+                    </span>
+                  ) : null}
                 </span>
               </label>
             ))}
@@ -96,6 +113,17 @@ export function FormContratar({ planos }: { planos: PlanoTela[] }) {
               </p>
             </div>
           </fieldset>
+
+          {planoEscolhido?.total ? (
+            <label className="flex items-start gap-3 rounded-xl border border-brand-muted bg-brand-light p-4 text-sm text-gray-800">
+              <input type="checkbox" name="confirmar_extra" value="sim" required className="mt-0.5 h-5 w-5 shrink-0 accent-brand-dark" />
+              <span>
+                Hoje há {ativas} pessoas ativas, então {planoEscolhido.extras}{' '}
+                {planoEscolhido.extras === 1 ? 'ocupa uma vaga extra' : 'ocupam vagas extras'}. Confirmo a mensalidade de{' '}
+                <strong>{planoEscolhido.total} por mês</strong>.
+              </span>
+            </label>
+          ) : null}
 
           {estado?.erro ? (
             <p role="alert" className="text-sm text-red-600">

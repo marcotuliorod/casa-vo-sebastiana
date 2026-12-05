@@ -120,7 +120,7 @@ export async function adicionarDono(_estado: EstadoFormNegocio, formData: FormDa
   const v = resultado.data
 
   try {
-    const limite = await erroMaisUmAcesso(v.negocio_id)
+    const limite = await erroMaisUmAcesso(v.negocio_id, v.email)
     if (limite) return { erro: limite }
     await comoOperacaoGeral(() =>
       db.insert(membrosNegocio).values({ negocioId: v.negocio_id, email: v.email }).onConflictDoNothing()

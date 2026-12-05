@@ -3,6 +3,7 @@
 import { FormSemReset, useFormPending } from '@/components/shared/FormSemReset'
 import { useActionState, useTransition, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import {
   criarMedium,
   toggleMediumAtivo,
@@ -76,7 +77,7 @@ function LinhaMedium({
 }) {
   const router = useRouter()
   const { termos } = useIdentidade()
-  const [, startTransition] = useTransition()
+  const [mudando, startTransition] = useTransition()
   const [editando, setEditando] = useState(false)
   const [confirmandoExcluir, setConfirmandoExcluir] = useState(false)
   const [erroAcao, setErroAcao] = useState<string | null>(null)
@@ -122,11 +123,11 @@ function LinhaMedium({
   }
 
   return (
-    <div className={cn('border-b last:border-b-0', !medium.ativo && 'opacity-60')}>
+    <div className="border-b last:border-b-0">
       <div className="p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           {/* Informações */}
-          <div className="min-w-0 flex-1">
+          <div className={cn('min-w-0 flex-1', !medium.ativo && 'opacity-60')}>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-semibold text-gray-900">{medium.nome}</span>
               <span
@@ -167,46 +168,31 @@ function LinhaMedium({
             </button>
 
             {/* Toggle ativo */}
-            {confirmandoExtra ? (
-              <div className="flex items-center gap-1">
-                <span className="text-xs text-gray-500">Reativar com mais {limite.extra} por mês?</span>
-                <button
-                  onClick={() => handleToggle(true)}
-                  className="text-xs font-medium text-green-700 hover:text-green-900"
-                >
-                  Sim
-                </button>
-                <button
-                  onClick={() => setConfirmandoExtra(false)}
-                  className="text-xs font-medium text-gray-500 hover:text-gray-700"
-                >
-                  Não
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={() => handleToggle()}
-                title={`${medium.ativo ? 'Desativar' : 'Reativar'} ${termos.profissional}`}
-                className={cn(
-                  'flex items-center gap-1.5 text-xs font-medium',
-                  medium.ativo
-                    ? 'text-red-500 hover:text-red-700'
-                    : 'text-green-600 hover:text-green-800'
-                )}
-              >
-                {medium.ativo ? (
-                  <>
-                    <UserX className="h-3.5 w-3.5" />
-                    Desativar
-                  </>
-                ) : (
-                  <>
-                    <UserCheck className="h-3.5 w-3.5" />
-                    Reativar
-                  </>
-                )}
-              </button>
-            )}
+            <button
+              onClick={() => handleToggle()}
+              disabled={mudando || confirmandoExtra || (!medium.ativo && Boolean(limite.cheio))}
+              title={
+                !medium.ativo && limite.cheio
+                  ? 'Todas as vagas do plano estão em uso'
+                  : `${medium.ativo ? 'Desativar' : 'Reativar'} ${termos.profissional}`
+              }
+              className={cn(
+                'flex items-center gap-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50',
+                medium.ativo ? 'text-red-600 hover:text-red-700' : 'text-green-700 hover:text-green-800'
+              )}
+            >
+              {medium.ativo ? (
+                <>
+                  <UserX className="h-3.5 w-3.5" />
+                  Desativar
+                </>
+              ) : (
+                <>
+                  <UserCheck className="h-3.5 w-3.5" />
+                  Reativar
+                </>
+              )}
+            </button>
 
             {/* Excluir */}
             {confirmandoExcluir ? (
@@ -237,6 +223,32 @@ function LinhaMedium({
             )}
           </div>
         </div>
+
+        {confirmandoExtra && (
+          <div
+            role="group"
+            aria-label="Confirmar vaga extra"
+            className="mt-3 flex flex-col gap-3 rounded-xl border border-brand-muted bg-brand-light p-3 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <p className="text-sm text-gray-800">
+              Reativar ocupa uma vaga extra: a mensalidade aumenta <strong>{limite.extra} por mês</strong>.
+            </p>
+            <div className="flex shrink-0 gap-2">
+              <Button
+                type="button"
+                size="sm"
+                disabled={mudando}
+                onClick={() => handleToggle(true)}
+                className="h-9 bg-brand hover:bg-brand-hover"
+              >
+                Sim, reativar
+              </Button>
+              <Button type="button" size="sm" variant="outline" className="h-9" onClick={() => setConfirmandoExtra(false)}>
+                Não
+              </Button>
+            </div>
+          </div>
+        )}
 
         {erroAcao && (
           <p className="mt-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
@@ -335,55 +347,64 @@ export function MediunsManager({ mediuns, enderecoDoNegocio, limite }: MediunsMa
       {/* Formulário de cadastro */}
       <div className="bg-white rounded-xl border p-5">
         <h2 className="text-base font-semibold text-gray-800 mb-4">Adicionar {termos.profissional}</h2>
+        {limite.cheio ? (
+          <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            {limite.cheio}{' '}
+            <Link href="/admin/assinatura" className="font-medium underline">
+              Ver assinatura
+            </Link>
+          </p>
+        ) : null}
         <FormSemReset action={action} limparApos={estado && !estado.erro ? estado : null} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="nome">Nome completo *</Label>
-              <Input id="nome" name="nome" placeholder="Ex.: Maria Silva" required />
+          <fieldset disabled={Boolean(limite.cheio)} className="space-y-4 disabled:opacity-60">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="nome">Nome completo *</Label>
+                <Input id="nome" name="nome" placeholder="Ex.: Maria Silva" required />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="especialidade">
+                  Especialidade{' '}
+                  <span className="font-normal text-gray-400 text-xs">(opcional)</span>
+                </Label>
+                <Input
+                  id="especialidade"
+                  name="especialidade"
+                  placeholder="Ex: Atendimento individual, Grupo"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="telefone">
+                  Telefone{' '}
+                  <span className="font-normal text-gray-400 text-xs">(opcional)</span>
+                </Label>
+                <Input id="telefone" name="telefone" type="tel" placeholder="(11) 99999-9999" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="email">
+                  E-mail{' '}
+                  <span className="font-normal text-gray-400 text-xs">(recebe avisos de atendimento)</span>
+                </Label>
+                <Input id="email" name="email" type="email" placeholder="nome@email.com" />
+              </div>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="especialidade">
-                Especialidade{' '}
-                <span className="font-normal text-gray-400 text-xs">(opcional)</span>
-              </Label>
-              <Input
-                id="especialidade"
-                name="especialidade"
-                placeholder="Ex: Atendimento individual, Grupo"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="telefone">
-                Telefone{' '}
-                <span className="font-normal text-gray-400 text-xs">(opcional)</span>
-              </Label>
-              <Input id="telefone" name="telefone" type="tel" placeholder="(11) 99999-9999" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="email">
-                E-mail{' '}
-                <span className="font-normal text-gray-400 text-xs">(recebe avisos de atendimento)</span>
-              </Label>
-              <Input id="email" name="email" type="email" placeholder="nome@email.com" />
-            </div>
-          </div>
 
-          {limite.cheio ? (
-            <p className="text-sm rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">{limite.cheio}</p>
-          ) : limite.extra ? (
-            <label className="flex items-start gap-2 text-sm text-gray-700">
-              <input type="checkbox" name="confirmar_extra" value="sim" required className="mt-0.5 h-4 w-4" />
-              <span>
-                Esta será uma profissional extra. Confirmo o acréscimo de {limite.extra} por mês na mensalidade.
-              </span>
-            </label>
-          ) : null}
+            {limite.extra ? (
+              <label className="flex items-start gap-3 rounded-xl border border-brand-muted bg-brand-light p-4 text-sm text-gray-800">
+                <input type="checkbox" name="confirmar_extra" value="sim" required className="mt-0.5 h-5 w-5 shrink-0 accent-brand-dark" />
+                <span>
+                  Este cadastro ocupa uma vaga extra de {termos.profissional}. Confirmo o acréscimo de{' '}
+                  <strong>{limite.extra} por mês</strong> na mensalidade.
+                </span>
+              </label>
+            ) : null}
 
-          {estado?.erro && (
-            <p className="text-sm text-red-600">{estado.erro}</p>
-          )}
+            {estado?.erro && (
+              <p className="text-sm text-red-600">{estado.erro}</p>
+            )}
 
-          <SubmitButton disabled={Boolean(limite.cheio)} />
+            <SubmitButton disabled={Boolean(limite.cheio)} />
+          </fieldset>
         </FormSemReset>
       </div>
 

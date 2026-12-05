@@ -18,7 +18,7 @@ import {
   criarCliente,
   ErroAsaas,
 } from './asaas'
-import { LIMITES, PLANOS, valorDaMensalidade, type Plano } from './planos'
+import { LIMITES, PLANOS, profissionaisExtras, valorDaMensalidade, type Plano } from './planos'
 
 export type Assinatura = typeof assinaturas.$inferSelect
 
@@ -68,6 +68,8 @@ export async function contratar(dados: {
   nome: string
   documento: string
   email: string
+  /** O dono confirmou as vagas extras do Espaço somadas à mensalidade */
+  confirmouExtra?: boolean
 }): Promise<Assinatura> {
   const atual = await assinaturaDoNegocio(dados.negocioId)
   if (atual?.asaasAssinaturaId && atual.situacao !== 'cancelada') {
@@ -78,14 +80,21 @@ export async function contratar(dados: {
   const { ativas, acessos } = await usoDoNegocio(dados.negocioId)
   const limites = LIMITES[dados.plano]
   const plano = PLANOS[dados.plano]
+  // (ErroAsaas é o erro com mensagem para a tela; estes não vêm do Asaas, mas seguem o mesmo caminho)
   if (ativas > limites.profissionaisMax) {
     throw new ErroAsaas(
-      `O plano ${plano.nome} permite ${limites.profissionaisMax} ${limites.profissionaisMax === 1 ? 'profissional ativa' : 'profissionais ativas'}, e hoje são ${ativas}. Desative quem não vai atender em Profissionais (nada é apagado e os atendimentos marcados continuam) e tente de novo.`
+      `O plano ${plano.nome} tem ${limites.profissionaisMax === 1 ? '1 vaga' : `${limites.profissionaisMax} vagas`} de profissional, e hoje há ${ativas} pessoas ativas. Na tela Profissionais, desative quem não vai mais atender (nada é apagado e os atendimentos marcados continuam) e tente de novo.`
     )
   }
   if (acessos > limites.acessosPainel) {
     throw new ErroAsaas(
-      `O plano ${plano.nome} permite ${limites.acessosPainel} pessoas com acesso ao painel, e hoje são ${acessos}. Peça à Calmarca para tirar os acessos que sobram e tente de novo.`
+      `O plano ${plano.nome} permite ${limites.acessosPainel} pessoas com acesso ao painel, e hoje são ${acessos}. Peça à Calmarca para retirar os acessos a mais e tente de novo.`
+    )
+  }
+  const extras = profissionaisExtras(dados.plano, ativas)
+  if (extras > 0 && !dados.confirmouExtra) {
+    throw new ErroAsaas(
+      `Hoje há ${ativas} pessoas ativas: ${extras} ${extras === 1 ? 'vaga extra' : 'vagas extras'} além das ${limites.profissionaisIncluidas} incluídas. Confirme o acréscimo na mensalidade para continuar.`
     )
   }
   const valorCentavos = valorDaMensalidade(dados.plano, ativas)
