@@ -236,7 +236,13 @@ Configuração única no Resend (resend.com):
    "Sending access" o site recebe o aviso mas não consegue ler a mensagem, e nada é repassado.
    A permissão se troca no próprio Resend (Edit API key), sem mexer no servidor.
 
-Para trocar o destino, basta mudar o campo no painel. Anexos não são repassados (o repasse avisa
+O contato LGPD da Calmarca (`lgpd@calmarca.com`, constante `EMAIL_LGPD` em
+`lib/termos/versao.ts`) usa o mesmo caminho, mas o destino é fixo no código: tudo vai para o
+e-mail da Calmarca (`EMAIL_CALMARCA`). O domínio calmarca.com tem Receiving ligado no Resend e
+o registro MX no DNS da Vercel (equipe MTRM). O webhook é o mesmo.
+Se uma mensagem for para os dois contatos ao mesmo tempo (com cópia), só a Calmarca recebe.
+
+Para trocar o destino da Casa, basta mudar o campo no painel. Anexos não são repassados (o repasse avisa
 quantos havia).
 
 ## Cadastrar um novo negócio (entrada por convite)

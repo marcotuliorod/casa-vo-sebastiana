@@ -12,7 +12,13 @@ advogado**; os pontos do fim deste documento devem ser validados por um profissi
 > Política de Privacidade diz isso desde a versão 1.2. O registro da Calmarca como operadora e
 > o contrato com os negócios entram com os termos de uso, no lançamento pago (março de 2027).
 
-## Responsável e contato
+> **Calmarca (a plataforma):** sem encarregado indicado (agente de pequeno porte, Res. CD/ANPD
+> nº 2/2022, art. 11); o canal fica com o setor "Privacidade e Proteção de Dados da Calmarca"
+> (decidido em 05/12/2026: nome de setor, não de pessoa), contato `lgpd@calmarca.com` (as mensagens são repassadas ao e-mail da Calmarca). Os fornecedores
+> (Hostinger, Resend, Google, Asaas, PostHog e Meta) estão na política em
+> `/termos/privacidade`, seção 4. A Vercel só cuida do domínio e do DNS.
+
+## Responsável e contato (Casa)
 
 - **Controlador:** a pessoa preenchida em "Responsável pelos dados" no painel (Informações
   do negócio). Sem CNPJ, é a pessoa natural que dirige a Casa.
@@ -67,6 +73,7 @@ advogado**; os pontos do fim deste documento devem ser validados por um profissi
   religiosa, Código Civil art. 44, IV).
 - Base da transferência internacional: cláusulas-padrão da Resolução CD/ANPD nº 19/2024 nos
   contratos dos fornecedores, com o consentimento como reforço.
-- Enquadramento como agente de pequeno porte e dispensa de encarregado.
+- Enquadramento da Casa e da Calmarca como agentes de pequeno porte e dispensa de encarregado
+  (a Calmarca opera dados sensíveis dos clientes das terapeutas; ver se isso a torna agente de alto risco).
 - Atendimento de menores (art. 14).
 - Revisão final da política e da caixa de autorização.

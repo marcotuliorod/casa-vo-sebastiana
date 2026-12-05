@@ -4,8 +4,8 @@
 // (lib/termos/aceite.ts). Ao mudar qualquer um dos textos, mude a versão e a data:
 // todo mundo volta a ver a tela de aceite no próximo acesso.
 
-export const VERSAO_TERMOS = '0.4'
-export const DATA_TERMOS = '2026-12-04'
+export const VERSAO_TERMOS = '0.5'
+export const DATA_TERMOS = '2026-12-05'
 
 /** Versão provisória: o texto ainda passa pela revisão de um advogado. */
 export const TERMOS_PROVISORIOS = true
@@ -13,8 +13,20 @@ export const TERMOS_PROVISORIOS = true
 /** Contato da Calmarca para suporte e dúvidas sobre os termos. */
 export const EMAIL_CALMARCA = 'calmarca.agenda@gmail.com'
 
-/** Contato para assuntos de dados pessoais (LGPD). */
-export const EMAIL_LGPD = 'lgpd@agenda.mtrm.tech'
+/**
+ * Contato da Calmarca para assuntos de dados pessoais (LGPD). Não tem caixa própria: o
+ * Resend recebe e o site repassa para EMAIL_CALMARCA (app/api/webhooks/resend). O contato
+ * LGPD da Casa é outro e fica no painel dela.
+ */
+export const EMAIL_LGPD = 'lgpd@calmarca.com'
+
+/**
+ * Setor que atende os pedidos sobre dados pessoais. O Marco pediu nome de setor, e não de
+ * pessoa (05/12/2026): como agente de pequeno porte, a Calmarca está dispensada de indicar
+ * encarregado (Resolução CD/ANPD nº 2/2022, art. 11) e mantém só o canal. Se um dia indicar
+ * um encarregado, a Resolução CD/ANPD nº 18/2024 exige publicar o nome dele.
+ */
+export const SETOR_PRIVACIDADE = 'Privacidade e Proteção de Dados da Calmarca'
 
 export const MENSAGEM_ACEITE =
   'Para continuar, marque a caixa confirmando que você leu e aceita os termos de uso e a política de privacidade.'

@@ -1,12 +1,14 @@
 // Webhook do Resend (evento email.received): repassa o que chega no e-mail de contato
-// da Casa para o "e-mail para repasse" do painel (/admin/negocio). Ver lib/email/repasse.ts
-// e docs/operacao.md ("E-mail de contato").
+// da Casa para o "e-mail para repasse" do painel (/admin/negocio), e o que chega no
+// contato LGPD da Calmarca (EMAIL_LGPD) para o e-mail da Calmarca (EMAIL_CALMARCA).
+// Ver lib/email/repasse.ts e docs/operacao.md ("E-mail de contato").
 
 import { NextRequest, NextResponse } from 'next/server'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { emailConfigurado, enviarEmail, TIMEOUT_RESEND_MS } from '@/lib/email/cliente'
 import { destinoDoRepasse, enderecoDe, montarRepasse, type EmailRecebido } from '@/lib/email/repasse'
 import { assinaturaResendValida } from '@/lib/email/assinatura-webhook'
+import { EMAIL_CALMARCA, EMAIL_LGPD } from '@/lib/termos/versao'
 
 export const dynamic = 'force-dynamic'
 
@@ -72,14 +74,22 @@ export async function POST(req: NextRequest) {
     const recebido = await buscarRecebido(id)
     if (!recebido) return NextResponse.json({ ignorado: 'mensagem não encontrada' })
 
-    const info = await getInfoCasa()
-    const decisao = destinoDoRepasse(recebido, info.emailContato, info.emailRepasse)
+    // Primeiro o contato LGPD da Calmarca (fixo no código); senão, o contato da Casa (painel)
+    let contato = EMAIL_LGPD
+    let remetenteNome = 'Calmarca'
+    let decisao = destinoDoRepasse(recebido, EMAIL_LGPD, EMAIL_CALMARCA)
+    if ('motivo' in decisao) {
+      const info = await getInfoCasa()
+      decisao = destinoDoRepasse(recebido, info.emailContato, info.emailRepasse)
+      contato = info.emailContato ?? ''
+      remetenteNome = info.identidade.nome
+    }
     if ('motivo' in decisao) {
       console.warn(`[Repasse] Não repassado (${decisao.motivo})`)
       return NextResponse.json({ ignorado: decisao.motivo })
     }
 
-    const repasse = { ...montarRepasse(recebido, info.emailContato!), remetenteNome: info.identidade.nome }
+    const repasse = { ...montarRepasse(recebido, contato), remetenteNome }
     const resultado = await enviarEmail([decisao.destino], repasse, {
       responderPara: enderecoDe(recebido.from),
     })
