@@ -6,6 +6,9 @@ import { StatCard } from '@/components/admin/StatCard'
 import { AppointmentTable } from '@/components/admin/AppointmentTable'
 import { CalendarioMes } from './_components/CalendarioMes'
 import { SeuLink } from './_components/SeuLink'
+import { PrimeirosPassos } from './_components/PrimeirosPassos'
+import { getPrimeirosPassos } from '@/lib/queries/primeiros-passos'
+import { getInfoCasa } from '@/lib/queries/casa'
 import { getEstatisticas, listarAgendamentos } from '@/lib/queries/appointments'
 import { listarMediuns } from '@/lib/queries/mediuns'
 import { getContagensPorDia } from '@/lib/queries/calendario'
@@ -31,7 +34,7 @@ export default async function AdminVisaoGeral() {
   const dataInicio = format(startOfMonth(hoje), 'yyyy-MM-dd')
   const dataFim = format(endOfMonth(addMonths(hoje, 1)), 'yyyy-MM-dd')
 
-  const [stats, agendamentosHoje, pendentes, mediuns, contagens, url, identidade] = await Promise.all([
+  const [stats, agendamentosHoje, pendentes, mediuns, contagens, url, identidade, passos] = await Promise.all([
     getEstatisticas(),
     listarAgendamentos({ data: hojeStr }),
     listarAgendamentos({ periodo: 'proximos', status: 'pendente' }),
@@ -39,6 +42,7 @@ export default async function AdminVisaoGeral() {
     getContagensPorDia(dataInicio, dataFim),
     urlDoNegocio(),
     getIdentidade(),
+    getInfoCasa().then(getPrimeirosPassos),
   ])
   const hojeSemPendentes = agendamentosHoje.filter((a) => a.status !== 'pendente')
 
@@ -48,6 +52,8 @@ export default async function AdminVisaoGeral() {
         <h1 className="text-2xl font-serif font-bold text-gray-900">Visão geral</h1>
         <p className="text-sm text-gray-600 mt-1">{formatarDataExtensoTitulo(hojeStr)}</p>
       </div>
+
+      <PrimeirosPassos passos={passos} />
 
       {pendentes.length > 0 && (
         <section aria-labelledby="aguardando" className="space-y-2">
@@ -117,7 +123,7 @@ export default async function AdminVisaoGeral() {
       </div>
 
       {/* Calendário mensal */}
-      <CalendarioMes contagens={contagens} mesInicial={mesAtualStr} />
+      <CalendarioMes contagens={contagens} mesInicial={mesAtualStr} hoje={hojeStr} />
     </div>
   )
 }

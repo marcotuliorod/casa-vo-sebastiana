@@ -4,7 +4,7 @@ import { and, asc, eq, gte, isNull, or } from 'drizzle-orm'
 import { formatInTimeZone } from 'date-fns-tz'
 import { db } from '@/lib/db'
 import { gradeHorarios, datasBloqueadas } from '@/lib/db/schema'
-import { GradeHorariosEditor } from './GradeHorariosEditor'
+import { HorariosPorFaixa } from './HorariosPorFaixa'
 import { BloqueiosLista } from './BloqueiosLista'
 import type { GradeHorario, DataBloqueada } from '@/types/database'
 import { doNegocio } from '@/lib/negocio/contexto'
@@ -15,7 +15,7 @@ import { maiuscula } from '@/lib/negocio/identidade'
 import { cn } from '@/lib/utils/cn'
 
 export const metadata = {
-  title: 'Disponibilidade',
+  title: 'Horários',
 }
 
 interface Props {
@@ -37,7 +37,7 @@ export default async function DisponibilidadePage({ searchParams }: Props) {
   if (porProfissional && !profissional) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-serif font-bold text-gray-900">Disponibilidade</h1>
+        <h1 className="text-2xl font-serif font-bold text-gray-900">Horários de atendimento</h1>
         <p className="text-sm text-gray-600">
           A agenda está separada por {termos.profissional}. Cadastre {termos.profissionais} em{' '}
           <Link href="/admin/profissionais" className="text-brand underline">{maiuscula(termos.profissionais)}</Link> para montar
@@ -92,9 +92,9 @@ export default async function DisponibilidadePage({ searchParams }: Props) {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-serif font-bold text-gray-900">Disponibilidade</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Gerencie a grade de horários e datas bloqueadas.
+        <h1 className="text-2xl font-serif font-bold text-gray-900">Horários de atendimento</h1>
+        <p className="text-sm text-gray-600 mt-1">
+          Diga em que dias e intervalos você atende. Folgas, feriados e imprevistos ficam na seção “Dias e horários fechados”, mais abaixo.
         </p>
       </div>
 
@@ -106,7 +106,7 @@ export default async function DisponibilidadePage({ searchParams }: Props) {
               href={`/admin/disponibilidade?profissional=${m.id}`}
               aria-current={m.id === profissional.id ? 'page' : undefined}
               className={cn(
-                'rounded-full border px-4 py-1.5 text-sm transition-colors',
+                'flex min-h-11 items-center rounded-full border px-4 text-sm transition-colors md:min-h-9',
                 m.id === profissional.id
                   ? 'bg-brand text-white border-brand'
                   : 'bg-white text-gray-700 border-gray-200 hover:border-brand-muted'
@@ -121,14 +121,14 @@ export default async function DisponibilidadePage({ searchParams }: Props) {
       {/* Grade semanal */}
       <section>
         <h2 className="text-lg font-semibold text-gray-800 mb-3">
-          Grade semanal{profissional && <> de {profissional.nome}</>}
+          Semana{profissional && <> de {profissional.nome}</>}
         </h2>
-        <GradeHorariosEditor key={profissional?.id} grade={grade} profissionalId={profissional?.id} />
+        <HorariosPorFaixa key={profissional?.id} grade={grade} profissionalId={profissional?.id} />
       </section>
 
       {/* Bloqueios */}
       <section>
-        <h2 className="text-lg font-semibold text-gray-800 mb-3">Datas / horários bloqueados</h2>
+        <h2 className="text-lg font-semibold text-gray-800 mb-3">Dias e horários fechados</h2>
         <BloqueiosLista
           key={profissional?.id}
           bloqueios={bloqueios}

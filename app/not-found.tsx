@@ -4,33 +4,44 @@ import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { RodapePublico } from '@/components/shared/RodapePublico'
 import { Logo } from '@/components/shared/Logo'
 import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
-import { ehDaCalmarca } from '@/lib/negocio/identidade'
+import { ehDaCalmarca, referencias } from '@/lib/negocio/identidade'
 
 export default function NotFound() {
-  // Sem negócio (endereço da Calmarca), não há onde agendar: só a volta para o início
-  const daCalmarca = ehDaCalmarca(useIdentidade())
+  // Sem negócio (endereço da Calmarca), não há onde agendar: só a volta para o início.
+  // Dentro de um negócio, a ação principal é agendar, com a cara dele.
+  const identidade = useIdentidade()
+  const daCalmarca = ehDaCalmarca(identidade)
+  const botao =
+    'flex min-h-12 w-full items-center justify-center rounded-xl px-5 text-sm font-medium transition-colors'
   return (
-    <div className="min-h-screen bg-gradient-to-b from-brand-light to-white flex items-center justify-center px-4">
-      <div className="text-center space-y-5 max-w-sm">
+    <main className="min-h-screen bg-gradient-to-b from-brand-light to-white flex items-center justify-center px-4">
+      <div className="w-full max-w-sm space-y-5 text-center">
         <Logo size="md" className="mx-auto" />
-        <p className="text-gray-500 text-sm">
-          Esta página não existe ou foi movida.
-        </p>
-        <div className="flex flex-col items-center gap-3">
-          <Link
-            href="/"
-            className="inline-block bg-brand-dark text-white px-5 py-3 rounded-xl font-medium hover:opacity-90 transition-opacity text-sm"
-          >
-            Ir para a página inicial
-          </Link>
-          {daCalmarca ? null : (
-            <Link href="/agendar" className="inline-block py-2 text-sm text-brand-dark underline underline-offset-2">
-              Fazer um agendamento
+        <div className="space-y-1">
+          <h1 className="font-serif text-xl font-semibold text-gray-900">Página não encontrada</h1>
+          <p className="text-sm text-gray-600">
+            O endereço pode ter mudado ou estar digitado errado.
+            {daCalmarca ? null : ' Mas você pode agendar seu horário por aqui.'}
+          </p>
+        </div>
+        <div className="flex flex-col gap-2">
+          {daCalmarca ? (
+            <Link href="/" className={`${botao} bg-brand text-white hover:bg-brand-hover`}>
+              Ir para a página inicial
             </Link>
+          ) : (
+            <>
+              <Link href="/agendar" className={`${botao} bg-brand text-white hover:bg-brand-hover`}>
+                Agendar um horário
+              </Link>
+              <Link href="/" className={`${botao} border border-gray-300 bg-white text-brand-dark hover:bg-brand-light`}>
+                Página inicial {referencias(identidade).daNome}
+              </Link>
+            </>
           )}
         </div>
         <RodapePublico />
       </div>
-    </div>
+    </main>
   )
 }

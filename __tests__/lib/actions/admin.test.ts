@@ -61,6 +61,7 @@ import {
   desbloquearData,
   toggleHorarioGrade,
   ativarNovoSlot,
+  salvarHorariosPorFaixa,
   atualizarGradeHorarios,
   criarMedium,
   toggleMediumAtivo,
@@ -485,6 +486,57 @@ describe('ativarNovoSlot', () => {
     mockDb.insert.mockReturnValue(mkInsertChain(new Error('upsert fail')))
     const resultado = await ativarNovoSlot(2, '09:00', '10:00')
     expect(resultado).toEqual({ erro: 'upsert fail' })
+  })
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// salvarHorariosPorFaixa
+// ─────────────────────────────────────────────────────────────────────────────
+describe('salvarHorariosPorFaixa', () => {
+  function mkSelectWhere(rows: unknown[]) {
+    return { from: vi.fn(() => ({ where: vi.fn(() => Promise.resolve(rows)) })) }
+  }
+
+  it('troca os horários pelos gerados das faixas e mantém desligado o que estava desligado', async () => {
+    mockDb.select.mockReturnValue(mkSelectWhere([{ dia: 1, inicio: '10:00:00' }]))
+    mockDb.delete.mockReturnValue(mkDeleteChain())
+    const insert = mkInsertChain()
+    mockDb.insert.mockReturnValue(insert)
+    const resultado = await salvarHorariosPorFaixa({
+      duracao: 60,
+      dias: [{ dia: 1, faixas: [{ inicio: '09:00', fim: '12:00' }] }],
+    })
+    expect(resultado).toEqual({ total: 3 })
+    const valores = (insert.values.mock.calls as unknown[][])[0][0] as Array<{ horaInicio: string; ativo: boolean }>
+    expect(valores.map((v) => [v.horaInicio, v.ativo])).toEqual([
+      ['09:00', true],
+      ['10:00', false],
+      ['11:00', true],
+    ])
+  })
+
+  it('recusa intervalos que se sobrepõem, sem mexer no banco', async () => {
+    const resultado = await salvarHorariosPorFaixa({
+      duracao: 60,
+      dias: [{ dia: 2, faixas: [{ inicio: '09:00', fim: '12:00' }, { inicio: '11:00', fim: '13:00' }] }],
+    })
+    expect(resultado.erro).toMatch(/^Terça: .*se sobrepõem/)
+    expect(mockDb.delete).not.toHaveBeenCalled()
+  })
+
+  it('recusa hora fora do relógio (25:00), sem mexer no banco', async () => {
+    const resultado = await salvarHorariosPorFaixa({
+      duracao: 60,
+      dias: [{ dia: 1, faixas: [{ inicio: '22:00', fim: '25:00' }] }],
+    })
+    expect(resultado.erro).toMatch(/Horários inválidos/)
+    expect(mockDb.delete).not.toHaveBeenCalled()
+  })
+
+  it('retorna erro quando não autenticado', async () => {
+    mockAuth.mockResolvedValue(mkSessionClient(null))
+    const resultado = await salvarHorariosPorFaixa({ duracao: 60, dias: [] })
+    expect(resultado).toEqual({ erro: 'Não autorizado.' })
   })
 })
 

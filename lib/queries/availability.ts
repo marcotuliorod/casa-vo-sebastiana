@@ -4,7 +4,7 @@ import { and, eq, gte, inArray, isNull, or } from 'drizzle-orm'
 import { formatInTimeZone } from 'date-fns-tz'
 import { db } from '@/lib/db'
 import { gradeHorarios, datasBloqueadas, agendamentos } from '@/lib/db/schema'
-import { DIAS_ANTECEDENCIA_AGENDAMENTO, diaDaSemana } from '@/lib/utils/date'
+import { DIAS_ANTECEDENCIA_AGENDAMENTO, diaDaSemana, horarioJaComecou } from '@/lib/utils/date'
 import type { SlotDisponivel } from '@/types/database'
 import { doNegocio } from '@/lib/negocio/contexto'
 
@@ -276,4 +276,29 @@ export async function getDadosCalendario(profissional?: Profissional) {
     getDatasComSlotsDisponiveis(datasAbertas(), profissional),
   ])
   return { datasBlockeadas, diasAtivos, datasComSlots }
+}
+
+/**
+ * Os primeiros horários livres a partir de agora, para a primeira tela de quem agenda
+ * ("Próximos horários livres"). Olha só as primeiras datas com horário livre.
+ */
+export async function getProximosHorariosLivres(
+  datasComSlots: string[],
+  profissional?: Profissional,
+  limite = 6
+): Promise<Array<SlotDisponivel & { data: string }>> {
+  // No máximo metade por dia, para a pessoa ver mais de um dia
+  const porDia = Math.max(1, Math.ceil(limite / 2))
+  const proximos: Array<SlotDisponivel & { data: string }> = []
+  const datas = datasComSlots.slice(0, 4)
+  const porData = await Promise.all(datas.map((data) => getSlotsDisponiveis(data, profissional)))
+  for (const [i, data] of datas.entries()) {
+    const { slots } = porData[i]
+    const livres = slots.filter((s) => !horarioJaComecou(data, s.hora_inicio)).slice(0, porDia)
+    for (const s of livres) {
+      proximos.push({ ...s, data })
+      if (proximos.length >= limite) return proximos
+    }
+  }
+  return proximos
 }

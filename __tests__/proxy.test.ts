@@ -67,6 +67,23 @@ describe('proxy', () => {
     expect(res.headers.get('x-middleware-request-x-pagina-calmarca')).toBeNull()
   })
 
+  it('página que não existe dentro de um negócio mostra o aviso com a cara dele', async () => {
+    const res = await pedir('calmarca.com', '/estudio-luz/xyz')
+    expect(destinoDoRewrite(res)).toBe('http://0.0.0.0:3000/_pagina-inexistente')
+    expect(res.headers.get('x-middleware-request-x-negocio-slug')).toBe('estudio-luz')
+  })
+
+  it('o painel dentro do endereço de um negócio nunca vira o painel', async () => {
+    const res = await pedir('calmarca.com', '/estudio-luz/admin')
+    expect(destinoDoRewrite(res)).toBe('http://0.0.0.0:3000/_pagina-inexistente')
+  })
+
+  it('arquivos da pasta public passam direto', async () => {
+    const res = await pedir('calmarca.com', '/icones/calmarca-vertical.svg')
+    expect(destinoDoRewrite(res)).toBeNull()
+    expect(res.headers.get('x-middleware-request-x-negocio-slug')).toBeNull()
+  })
+
   it('link antigo de outro negócio em agenda.mtrm.tech vai para calmarca.com', async () => {
     const res = await pedir('agenda.mtrm.tech', '/estudio-luz/agendar')
     expect(res.status).toBe(307)
