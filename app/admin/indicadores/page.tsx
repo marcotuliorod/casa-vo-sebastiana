@@ -435,8 +435,8 @@ export default async function IndicadoresPage({
             Fase atual:{" "}
             <strong className="text-gray-700">{resumo.fase.nome}</strong> (
             {resumo.fase.periodo}). Os números não incluem a Casa, o Espaço
-            Respiro (demonstração) nem a agenda de conversas da Calmarca. Agendamentos cancelados depois
-            também contam, porque a marcação pelo link aconteceu.
+            Respiro (demonstração) nem a agenda de conversas da Calmarca.
+            Agendamentos cancelados depois também contam, porque a marcação pelo link aconteceu.
           </p>
         </div>
         <nav aria-label="Período" className="space-y-1 text-sm">
