@@ -274,11 +274,13 @@ Estado em 05/12/2026:
 | Traefik (erros e avisos) | `docker logs traefik-traefik-1` | até 30 MB |
 | Diário do sistema (journald) | `journalctl` | 7 dias |
 | Logins no servidor e fail2ban | `/var/log/auth.log`, `/var/log/fail2ban.log` | cerca de 5 semanas |
+| Acessos ao site (Traefik), ligado em 05/12/2026 | `/var/log/traefik/access.log` (só root lê) | 190 dias |
 
 **Registros de acesso por 6 meses (Marco Civil, art. 15).** Os termos e a política de
 privacidade dizem que a Calmarca guarda data, hora e IP dos acessos por 6 meses. Para isso o
 Traefik grava um registro de acesso enxuto (sem caminho da página, que pode ter códigos de
-acesso, e sem cabeçalhos), e o logrotate guarda 190 dias. Precisa de root (a pasta
+acesso, e sem cabeçalhos), e o logrotate guarda 190 dias. Ligado em 05/12/2026 com o passo a passo
+abaixo (cópia da configuração anterior em `/root/traefik-compose.antes-accesslog.yml`). Precisa de root (a pasta
 `/docker/traefik` é do root), então é feito no Terminal do navegador do hPanel:
 
 1. Cópia da configuração: `cp /docker/traefik/docker-compose.yml /root/traefik-compose.antes-accesslog.yml`
