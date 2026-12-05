@@ -51,7 +51,7 @@ export function remetenteDaCalmarca(): string {
 }
 
 /**
- * Para onde vão as respostas quando o e-mail não diz: na Casa, EMAIL_REPLY_TO (se houver);
+ * Para onde vão as respostas quando o e-mail não define um endereço: na Casa, EMAIL_REPLY_TO (se houver);
  * nos outros, o contato da Calmarca, para nenhuma resposta se perder.
  */
 function responderPadrao(email: EmailMontado): string | undefined {

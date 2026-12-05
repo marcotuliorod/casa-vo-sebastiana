@@ -1,18 +1,23 @@
 // Webhook do Resend (evento email.received): repassa o que chega no e-mail de contato
 // da Casa para o "e-mail para repasse" do painel (/admin/negocio), e o que chega no
 // contato LGPD da Calmarca (EMAIL_LGPD) e no remetente dos e-mails dela
-// (EMAIL_CONTATO_CALMARCA, para respostas que não se percam) para EMAIL_CALMARCA.
+// (EMAIL_CONTATO_CALMARCA, para que nenhuma resposta se perca) para EMAIL_CALMARCA.
 // Ver lib/email/repasse.ts e docs/operacao.md ("E-mail de contato").
 
 import { NextRequest, NextResponse } from 'next/server'
 import { getInfoCasa } from '@/lib/queries/casa'
-import { emailConfigurado, enviarEmail, TIMEOUT_RESEND_MS } from '@/lib/email/cliente'
+import { emailConfigurado, enviarEmail, remetenteDaCalmarca, TIMEOUT_RESEND_MS } from '@/lib/email/cliente'
 import { destinoDoRepasse, enderecoDe, montarRepasse, type EmailRecebido } from '@/lib/email/repasse'
 import { assinaturaResendValida } from '@/lib/email/assinatura-webhook'
 import { EMAIL_CALMARCA, EMAIL_CONTATO_CALMARCA, EMAIL_LGPD } from '@/lib/termos/versao'
 import { DOMINIO_CALMARCA } from '@/lib/negocio/calmarca'
 
 export const dynamic = 'force-dynamic'
+
+/** Domínio de "Nome <a@dominio>" ou "a@dominio". */
+function dominioDe(remetente: string): string {
+  return enderecoDe(remetente).split('@')[1] ?? DOMINIO_CALMARCA
+}
 
 /** Endereços @calmarca.com sem caixa própria: o que chega neles vai para EMAIL_CALMARCA. */
 const ENDERECOS_CALMARCA = [EMAIL_LGPD, EMAIL_CONTATO_CALMARCA]
@@ -85,7 +90,8 @@ export async function POST(req: NextRequest) {
     let remetenteNome = 'Calmarca'
     let decisao: ReturnType<typeof destinoDoRepasse> = { motivo: 'não foi enviado ao e-mail de contato' }
     // Mensagem que saiu da própria Calmarca (ex.: resposta automática) não volta para ela: evita repasse em círculo
-    const daPropriaCalmarca = enderecoDe(recebido.from).endsWith(`@${DOMINIO_CALMARCA}`)
+    const de = enderecoDe(recebido.from)
+    const daPropriaCalmarca = [DOMINIO_CALMARCA, dominioDe(remetenteDaCalmarca())].some((d) => de.endsWith(`@${d}`))
     for (const endereco of daPropriaCalmarca ? [] : ENDERECOS_CALMARCA) {
       decisao = destinoDoRepasse(recebido, endereco, EMAIL_CALMARCA)
       contato = endereco

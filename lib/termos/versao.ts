@@ -21,8 +21,9 @@ export const EMAIL_CALMARCA = 'calmarca.agenda@gmail.com'
 export const EMAIL_LGPD = 'lgpd@calmarca.com'
 
 /**
- * Endereço de onde saem os e-mails da Calmarca e dos negócios dela (calmarca.com é
- * verificado no Resend). Não tem caixa própria: o que chega nele vai para EMAIL_CALMARCA.
+ * Endereço de onde saem os e-mails da Calmarca e dos negócios dela (o domínio
+ * calmarca.com está verificado no Resend). Não tem caixa própria: o que chega nele
+ * vai para EMAIL_CALMARCA.
  */
 export const EMAIL_CONTATO_CALMARCA = 'contato@calmarca.com'
 

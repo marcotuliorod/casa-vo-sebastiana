@@ -243,7 +243,7 @@ o registro MX no DNS da Vercel (equipe MTRM). O webhook é o mesmo.
 Se uma mensagem for para os dois contatos ao mesmo tempo (com cópia), só a Calmarca recebe.
 O endereço `contato@calmarca.com` (`EMAIL_CONTATO_CALMARCA`) segue o mesmo caminho: é de onde
 saem os e-mails da Calmarca, então uma resposta mandada para ele também chega ao e-mail da Calmarca.
-O que sai da própria Calmarca (`@calmarca.com`) não é repassado, para não andar em círculo.
+O que sai da própria Calmarca (`@calmarca.com`) não é repassado, para a mensagem não ficar voltando em círculo.
 
 ### Remetente e "responder para" de cada e-mail
 
@@ -251,8 +251,8 @@ O que sai da própria Calmarca (`@calmarca.com`) não é repassado, para não an
 |---|---|---|
 | Casa (negócio padrão, agenda.mtrm.tech): clientes, avisos, repasse do contato dela | `EMAIL_FROM` (contato@agenda.mtrm.tech), com o nome da Casa | contato da Casa no painel; sem ele, `EMAIL_REPLY_TO` |
 | Negócios da Calmarca: confirmação, lembrete, remarcação, cancelamento, histórico, teste de contato | `contato@calmarca.com`, com o nome do negócio | contato do negócio no painel; sem ele, o e-mail da Calmarca |
-| Avisos ao negócio (novo agendamento, remarcação, cancelamento, pedido de dados) | igual ao negócio | o e-mail do cliente, quando houver |
-| Calmarca: link de acesso ao painel, aviso da lista de espera, repasse do lgpd@ e do contato@ | `contato@calmarca.com`, como "Calmarca" | e-mail da Calmarca (ou quem escreveu, no repasse e na lista de espera) |
+| Avisos ao negócio (novo agendamento, remarcação, cancelamento, pedido de dados) | o mesmo remetente dos e-mails do negócio | o e-mail do cliente, quando houver |
+| Calmarca: link de acesso ao painel, aviso da lista de espera, repasse do lgpd@calmarca.com e do contato@calmarca.com | `contato@calmarca.com`, como "Calmarca" | e-mail da Calmarca (ou quem escreveu, no repasse e na lista de espera) |
 
 O remetente da Calmarca pode ser trocado por `EMAIL_FROM_CALMARCA` no `.env` (sem ele, vale
 `REMETENTE_CALMARCA` em `lib/termos/versao.ts`). A Casa é reconhecida pelo `NEGOCIO_PADRAO_ID`.
