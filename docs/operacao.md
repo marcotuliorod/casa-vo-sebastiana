@@ -344,8 +344,21 @@ O contato LGPD da Calmarca (`lgpd@calmarca.com`, constante `EMAIL_LGPD` em
 e-mail da Calmarca (`EMAIL_CALMARCA`). O domínio calmarca.com tem Receiving ligado no Resend e
 o registro MX no DNS da Vercel (equipe MTRM). O webhook é o mesmo.
 Se uma mensagem for para os dois contatos ao mesmo tempo (com cópia), só a Calmarca recebe.
-O repasse da Calmarca sai de `contato@calmarca.com` (`REMETENTE_CALMARCA`), domínio verificado no
-Resend para envio; o da Casa continua saindo do `EMAIL_FROM`.
+O endereço `contato@calmarca.com` (`EMAIL_CONTATO_CALMARCA`) segue o mesmo caminho: é de onde
+saem os e-mails da Calmarca, então uma resposta mandada para ele também chega ao e-mail da Calmarca.
+O que sai da própria Calmarca (`@calmarca.com`) não é repassado, para a mensagem não ficar voltando em círculo.
+
+### Remetente e "responder para" de cada e-mail
+
+| E-mails | Sai de | Respostas vão para |
+|---|---|---|
+| Casa (negócio padrão, agenda.mtrm.tech): clientes, avisos, repasse do contato dela | `EMAIL_FROM` (contato@agenda.mtrm.tech), com o nome da Casa | contato da Casa no painel; sem ele, `EMAIL_REPLY_TO` |
+| Negócios da Calmarca: confirmação, lembrete, remarcação, cancelamento, histórico, teste de contato | `contato@calmarca.com`, com o nome do negócio | contato do negócio no painel; sem ele, o e-mail da Calmarca |
+| Avisos ao negócio (novo agendamento, remarcação, cancelamento, pedido de dados) | o mesmo remetente dos e-mails do negócio | o e-mail do cliente, quando houver |
+| Calmarca: link de acesso ao painel, aviso da lista de espera, repasse do lgpd@calmarca.com e do contato@calmarca.com | `contato@calmarca.com`, como "Calmarca" | e-mail da Calmarca (ou quem escreveu, no repasse e na lista de espera) |
+
+O remetente da Calmarca pode ser trocado por `EMAIL_FROM_CALMARCA` no `.env` (sem ele, vale
+`REMETENTE_CALMARCA` em `lib/termos/versao.ts`). A Casa é reconhecida pelo `NEGOCIO_PADRAO_ID`.
 
 Para trocar o destino da Casa, basta mudar o campo no painel. Anexos não são repassados (o repasse avisa
 quantos havia).

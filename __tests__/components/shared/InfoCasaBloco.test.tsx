@@ -3,8 +3,11 @@ import { render, screen } from '@testing-library/react'
 import { InfoCasaBloco } from '@/components/shared/InfoCasaBloco'
 import { INFO_CASA_VAZIA } from '@/lib/queries/casa'
 
+/** A Casa é o negócio padrão do servidor: só ela usa o EMAIL_REPLY_TO como contato */
+const CASA = { ...INFO_CASA_VAZIA, negocioPadrao: true }
+
 const COMPLETA = {
-  ...INFO_CASA_VAZIA,
+  ...CASA,
   endereco: 'Rua das Flores, 10',
   linkMapa: 'https://maps.app.goo.gl/abc',
   emailContato: 'casa@exemplo.com',
@@ -21,7 +24,7 @@ describe('InfoCasaBloco', () => {
 
   it('não mostra nada quando não há informações', () => {
     delete process.env.EMAIL_REPLY_TO
-    const { container } = render(<InfoCasaBloco info={INFO_CASA_VAZIA} />)
+    const { container } = render(<InfoCasaBloco info={CASA} />)
     expect(container).toBeEmptyDOMElement()
   })
 
@@ -46,7 +49,7 @@ describe('InfoCasaBloco', () => {
 
   it('usa o EMAIL_REPLY_TO do servidor quando a Casa não preencheu e-mail', () => {
     process.env.EMAIL_REPLY_TO = 'Casa <resposta@exemplo.com>'
-    render(<InfoCasaBloco info={INFO_CASA_VAZIA} />)
+    render(<InfoCasaBloco info={CASA} />)
     expect(screen.getByRole('link', { name: 'resposta@exemplo.com' })).toBeInTheDocument()
   })
 })

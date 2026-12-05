@@ -42,7 +42,7 @@ describe('webhook do Resend (repasse do e-mail de contato)', () => {
     vi.stubEnv('EMAIL_FROM', 'Casa <contato@mtrm.tech>')
     fetchMock.mockReset().mockResolvedValue(new Response(JSON.stringify(mensagem), { status: 200 }))
     enviarEmail.mockReset().mockResolvedValue({ sucesso: true })
-    getInfoCasa.mockResolvedValue({ ...INFO_CASA_VAZIA, emailContato: 'lgpd@mtrm.tech', emailRepasse: 'dono@gmail.com' })
+    getInfoCasa.mockResolvedValue({ ...INFO_CASA_VAZIA, emailContato: 'lgpd@mtrm.tech', emailRepasse: 'dono@gmail.com', negocioPadrao: true })
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
@@ -58,7 +58,7 @@ describe('webhook do Resend (repasse do e-mail de contato)', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('https://api.resend.com/emails/receiving/abc-1')
     expect(enviarEmail).toHaveBeenCalledWith(
       ['dono@gmail.com'],
-      expect.objectContaining({ assunto: '[Contato do site] Pedido' }),
+      expect.objectContaining({ assunto: '[Contato do site] Pedido', doNegocioPadrao: true }),
       { responderPara: 'consulente@gmail.com' }
     )
   })
@@ -73,9 +73,34 @@ describe('webhook do Resend (repasse do e-mail de contato)', () => {
     expect(getInfoCasa).not.toHaveBeenCalled()
     expect(enviarEmail).toHaveBeenCalledWith(
       ['calmarca.agenda@gmail.com'],
-      expect.objectContaining({ remetenteNome: 'Calmarca', texto: expect.stringContaining('lgpd@calmarca.com') }),
-      { responderPara: 'consulente@gmail.com', remetente: 'Calmarca <contato@calmarca.com>' }
+      expect.objectContaining({
+        remetenteNome: 'Calmarca',
+        doNegocioPadrao: false,
+        texto: expect.stringContaining('lgpd@calmarca.com'),
+      }),
+      { responderPara: 'consulente@gmail.com' }
     )
+  })
+
+  it('repassa o que chega em contato@calmarca.com (respostas aos e-mails) para o e-mail da Calmarca', async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ ...mensagem, to: ['contato@calmarca.com'] }), { status: 200 }))
+    const res = await POST(aviso('calmarca-contato'))
+    expect(await res.json()).toEqual({ repassado: true })
+    expect(enviarEmail).toHaveBeenCalledWith(
+      ['calmarca.agenda@gmail.com'],
+      expect.objectContaining({ doNegocioPadrao: false, texto: expect.stringContaining('contato@calmarca.com') }),
+      { responderPara: 'consulente@gmail.com' }
+    )
+  })
+
+  it('não repassa para a Calmarca o que saiu da própria Calmarca (evita repasse em círculo)', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ ...mensagem, from: 'Calmarca <contato@calmarca.com>', to: ['contato@calmarca.com'] }), {
+        status: 200,
+      })
+    )
+    await POST(aviso('calmarca-circulo'))
+    expect(enviarEmail).not.toHaveBeenCalled()
   })
 
   it('não repassa o mesmo aviso duas vezes', async () => {
