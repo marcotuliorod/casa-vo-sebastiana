@@ -1,10 +1,11 @@
 // Busca os dados dos indicadores (lib/metricas/calculo.ts) de todos os negócios,
-// sem o negócio padrão (a Casa) e sem a demonstração (Espaço Respiro).
-import { and, eq, inArray, ne } from 'drizzle-orm'
+// sem o negócio padrão (a Casa) e sem os negócios internos da Calmarca
+// (a demonstração Espaço Respiro e a agenda de conversas).
+import { and, eq, inArray, ne, notInArray } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { agendamentos, assinaturas, gradeHorarios, listaEspera, negocios } from '@/lib/db/schema'
 import { comoOperacaoGeral, negocioPadraoId } from '@/lib/negocio/contexto'
-import { SLUG_DEMONSTRACAO } from '@/lib/negocio/demonstracao'
+import { SLUGS_INTERNOS } from '@/lib/negocio/demonstracao'
 import type { DadosMetricas } from './calculo'
 
 export async function dadosDasMetricas(): Promise<DadosMetricas> {
@@ -12,7 +13,7 @@ export async function dadosDasMetricas(): Promise<DadosMetricas> {
     const lista = await db
       .select({ id: negocios.id, nome: negocios.nome, criadoEm: negocios.criadoEm, ativo: negocios.ativo })
       .from(negocios)
-      .where(and(ne(negocios.id, negocioPadraoId()), ne(negocios.slug, SLUG_DEMONSTRACAO)))
+      .where(and(ne(negocios.id, negocioPadraoId()), notInArray(negocios.slug, [...SLUGS_INTERNOS])))
     const ids = lista.map((n) => n.id)
     if (ids.length === 0) {
       const espera = await db.select({ criadoEm: listaEspera.criadoEm }).from(listaEspera)

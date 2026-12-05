@@ -26,6 +26,16 @@ import { EMAIL_CALMARCA } from '@/lib/termos/versao'
 
 export const SLUG_DEMONSTRACAO = 'espaco-respiro'
 
+/**
+ * Agenda da própria Calmarca para marcar as conversas de apresentação com
+ * terapeutas interessadas (calmarca.com/conversa). É uso interno: fica fora dos
+ * indicadores, como a demonstração.
+ */
+export const SLUG_CONVERSA = 'conversa'
+
+/** Negócios da própria Calmarca, que não entram nos indicadores de crescimento. */
+export const SLUGS_INTERNOS: readonly string[] = [SLUG_DEMONSTRACAO, SLUG_CONVERSA]
+
 /** Atendimentos de 1 hora, de segunda a sexta. */
 const HORARIOS = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00', '18:00']
 const DIAS_UTEIS = [1, 2, 3, 4, 5]
