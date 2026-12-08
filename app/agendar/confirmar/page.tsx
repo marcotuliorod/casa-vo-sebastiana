@@ -4,6 +4,7 @@ import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { ProgressSteps } from '@/components/booking/ProgressSteps'
 import { BookingForm } from '@/components/booking/BookingForm'
 import { whatsappNoFormulario } from '@/lib/whatsapp/avisos'
+import { getInfoCasa } from '@/lib/queries/casa'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, Clock } from 'lucide-react'
 import { formatarDataExtenso, ehDataPassada } from '@/lib/utils/date'
@@ -95,6 +96,7 @@ export default async function ConfirmarPage({ searchParams }: Props) {
           horaFim={hora_fim}
           profissional={profissional ? { id: profissional.id, nome: profissional.nome } : undefined}
           whatsapp={await whatsappNoFormulario()}
+          modalidade={(await getInfoCasa()).modalidade}
         />
       </div>
     </div>

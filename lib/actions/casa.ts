@@ -15,6 +15,7 @@ import { emailDeContato, getInfoCasa } from '@/lib/queries/casa'
 import { LIMITES, consumirLimite } from '@/lib/rate-limit'
 import { numeroParaWhatsApp } from '@/lib/whatsapp/cliente'
 import { normalizarTelefone } from '@/lib/utils/phone'
+import { MODALIDADES, linkSalaValido, type Modalidade } from '@/lib/agendamento/sala'
 
 export type EstadoFormCasa = { erro?: string; campo?: string; ok?: boolean } | null
 
@@ -49,6 +50,16 @@ const schemaCasa = z.object({
     (v) => v === null || numeroParaWhatsApp(v) !== null,
     'Celular do WhatsApp: informe DDD e número, ex.: (11) 99999-9999'
   ),
+  // Formulário antigo (sem o campo) segue presencial
+  modalidade: z
+    .string()
+    .transform((v) => v || 'presencial')
+    .refine((v): v is Modalidade => (MODALIDADES as readonly string[]).includes(v), 'Escolha como você atende'),
+  link_sala: texto(500, 'Link da sala').refine(
+    (v) => v === null || linkSalaValido(v),
+    'Link da sala: cole o endereço completo, começando com https://'
+  ),
+  agenda_detalhada: z.string().transform((v) => v === 'sim'),
 })
 
 export async function salvarInfoCasa(_estado: EstadoFormCasa, formData: FormData): Promise<EstadoFormCasa> {
@@ -75,6 +86,9 @@ export async function salvarInfoCasa(_estado: EstadoFormCasa, formData: FormData
     emailRepasse: v.email_repasse?.toLowerCase() ?? null,
     whatsappAvisos: v.whatsapp_avisos,
     whatsappDono: v.whatsapp_dono ? normalizarTelefone(v.whatsapp_dono) : null,
+    modalidade: v.modalidade as Modalidade,
+    linkSala: v.link_sala,
+    agendaDetalhada: v.agenda_detalhada,
     atualizadoEm: new Date(),
   }
 

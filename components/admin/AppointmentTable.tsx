@@ -189,6 +189,11 @@ function CardAgendamento({
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-semibold text-gray-900">{ag.clientes.nome}</span>
               <StatusBadge status={ag.status} />
+              {ag.online && (
+                <span className="inline-flex items-center rounded-full border border-brand-muted bg-brand-light px-2 py-0.5 text-xs font-medium text-brand-dark">
+                  Online
+                </span>
+              )}
             </div>
             <div className="mt-1.5 text-sm text-gray-600 flex flex-wrap gap-x-4 gap-y-1.5 items-center">
               {!ocultarData && <span>{dataCurta(ag.data_agendada, hoje)}</span>}

@@ -34,6 +34,9 @@ import { MENSAGEM_CONSENTIMENTO, MENSAGEM_TELEFONE_DE_OUTRO_CADASTRO } from '@/l
 import { doNegocio, negocioDaConsulta } from '@/lib/negocio/contexto'
 import { caminhoDoNegocio, urlDoNegocio } from '@/lib/negocio/atual'
 import { agendaPorProfissional, profissionalAtivo } from '@/lib/negocio/agenda'
+import { atendimentoOnline } from '@/lib/agendamento/sala'
+import { linkGoogleAgenda } from '@/lib/agendamento/calendario'
+import { compromissoDaEquipe } from '@/lib/agendamento/compromisso-equipe'
 
 // Campos do consulente, comuns ao agendamento e à inscrição em evento
 const campoNome = z
@@ -70,6 +73,8 @@ const schemaCriarAgendamento = z.object({
   consentimento: campoConsentimento,
   // Agenda por profissional: com quem é o atendimento
   profissional: z.string().optional(),
+  // Negócio que atende presencialmente e online: o formato escolhido
+  formato: z.enum(['presencial', 'online']).optional(),
 })
 
 export type EstadoFormAgendamento = {
@@ -106,6 +111,13 @@ export async function criarAgendamento(
 
   const erroData = erroDeDataAgendamento(data, hora_inicio)
   if (erroData) return { erro: erroData }
+
+  // Presencial ou online (lib/agendamento/sala.ts): nos dois formatos, quem escolhe é o cliente
+  const casa = await getInfoCasa()
+  if (casa.modalidade === 'ambos' && !resultado.data.formato) {
+    return { erro: 'Escolha se o atendimento vai ser presencial ou online.', campo: 'formato' }
+  }
+  const online = atendimentoOnline(casa.modalidade, resultado.data.formato)
 
   // Agenda por profissional: o horário é da agenda de quem vai atender
   const porProfissional = await agendaPorProfissional()
@@ -197,6 +209,7 @@ export async function criarAgendamento(
         horaFim: hora_fim,
         status: 'pendente',
         notas: notas || null,
+        online,
         ...(profissional ? { mediumId: profissional.id, porProfissional: true } : {}),
       })
       .returning()
@@ -220,7 +233,8 @@ export async function criarAgendamento(
       horaFim: hora_fim,
       tokenPublico: agendamento.tokenPublico,
       baseUrl,
-      casa: await getInfoCasa(),
+      casa,
+      online,
     }),
     evento: 'confirmacao_agendamento',
     tipo: 'confirmacao',
@@ -237,7 +251,8 @@ export async function criarAgendamento(
       dataAgendada: data,
       horaInicio: hora_inicio,
       horaFim: hora_fim,
-      casa: await getInfoCasa(),
+      casa,
+      online,
     }),
     evento: null,
     tipo: 'admin',
@@ -254,7 +269,29 @@ export async function criarAgendamento(
         dataAgendada: data,
         horaInicio: hora_inicio,
         horaFim: hora_fim,
-        casa: await getInfoCasa(),
+        casa,
+        online,
+        linkSala: online ? profissional.linkSala || casa.linkSala : null,
+        linkGoogleAgenda: linkGoogleAgenda(
+          compromissoDaEquipe(
+            {
+              tokenPublico: agendamento.tokenPublico,
+              dataAgendada: data,
+              horaInicio: hora_inicio,
+              horaFim: hora_fim,
+              status: agendamento.status,
+              online,
+              notas: notas || null,
+              nomeCliente: nome,
+              telefoneCliente: telefoneNormalizado,
+            },
+            {
+              detalhada: casa.agendaDetalhada,
+              linkSala: online ? profissional.linkSala || casa.linkSala : null,
+              endereco: casa.endereco,
+            }
+          )
+        ),
       }),
       evento: null,
       tipo: 'medium',

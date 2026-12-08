@@ -52,18 +52,40 @@ function identidadeDe(casa: InfoCasa | undefined): Identidade {
 /** Endereço, mapa e orientações da Casa (tela /admin/negocio); o que estiver vazio fica de fora. */
 function blocoCasa(
   casa: InfoCasa | undefined,
-  { orientacoes = true, politica = false }: { orientacoes?: boolean; politica?: boolean } = {}
+  {
+    orientacoes = true,
+    politica = false,
+    online = false,
+  }: { orientacoes?: boolean; politica?: boolean; /** Atendimento online: sem endereço nem mapa */ online?: boolean } = {}
 ): { detalhes: Array<[string, string]>; observacoes: string[] } {
   if (!casa) return { detalhes: [], observacoes: [] }
   const detalhes: Array<[string, string]> = []
-  if (casa.endereco) detalhes.push(['Endereço', casa.endereco])
-  if (casa.linkMapa) detalhes.push(['Mapa', casa.linkMapa])
+  if (casa.endereco && !online) detalhes.push(['Endereço', casa.endereco])
+  if (casa.linkMapa && !online) detalhes.push(['Mapa', casa.linkMapa])
   const contato = [casa.emailContato, casa.telefoneContato].filter(Boolean).join(' · ')
   if (contato) detalhes.push(['Contato', contato])
   const observacoes: string[] = []
   if (orientacoes && casa.orientacoes) observacoes.push(casa.orientacoes)
   if (politica && casa.politicaCancelamento) observacoes.push(casa.politicaCancelamento)
   return { detalhes, observacoes }
+}
+
+/** Rótulo do link da sala online nos detalhes do e-mail. */
+export const ROTULO_SALA = 'Sala online'
+
+/**
+ * Formato do atendimento nos e-mails ao cliente. Online e confirmado: o link da sala
+ * (quando há). Online ainda a confirmar: avisa que o link vem com a confirmação.
+ */
+function detalhesDaSala(
+  info: { online?: boolean; linkSala?: string | null },
+  confirmado: boolean,
+  pelaCurto: string
+): Array<[string, string]> {
+  if (!info.online) return []
+  if (!confirmado) return [['Formato', 'Online (o link da sala chega com a confirmação)']]
+  if (info.linkSala) return [['Formato', 'Online'], [ROTULO_SALA, info.linkSala]]
+  return [['Formato', `Online (o link da sala será enviado ${pelaCurto})`]]
 }
 
 const ROTULOS_DATA = new Set(['Data', 'Nova data'])
@@ -89,10 +111,16 @@ export function separarDestaque(detalhes: Array<[string, string]>): {
   }
 }
 
+/** Texto do link, no HTML, para os detalhes que são endereços (o texto puro mostra o endereço). */
+const TEXTO_DO_LINK: Record<string, string> = {
+  Mapa: 'Abrir no mapa',
+  [ROTULO_SALA]: 'Entrar na sessão',
+}
+
 function linhaDetalhe([r, v]: [string, string], cor: string): string {
   return `    <tr><td style="padding:2px 12px 2px 0;color:#4b5563;vertical-align:top">${escapeHtml(r)}</td><td style="padding:2px 0">${
     /^https:\/\/\S+$/.test(v)
-      ? `<a href="${escapeHtml(v)}" style="color:${cor}">Abrir no mapa</a>`
+      ? `<a href="${escapeHtml(v)}" style="color:${cor}">${escapeHtml(TEXTO_DO_LINK[r] ?? 'Abrir o link')}</a>`
       : `<strong>${escapeHtml(v)}</strong>`
   }</td></tr>`
 }
@@ -177,6 +205,10 @@ interface InfoAgendamento {
   tokenPublico: string
   baseUrl: string
   casa?: InfoCasa
+  /** Atendimento online (lib/agendamento/sala.ts) */
+  online?: boolean
+  /** Link da sala, só mostrado com o atendimento confirmado */
+  linkSala?: string | null
 }
 
 function horario(info: { horaInicio: string; horaFim?: string }): string {
@@ -188,7 +220,7 @@ function linkAgendamento(info: InfoAgendamento): string {
 }
 
 export function emailConfirmacao(info: InfoAgendamento): EmailMontado {
-  const casa = blocoCasa(info.casa, {})
+  const casa = blocoCasa(info.casa, { online: info.online })
   const id = identidadeDe(info.casa)
   const r = referencias(id)
   return montarEmail({
@@ -203,6 +235,7 @@ export function emailConfirmacao(info: InfoAgendamento): EmailMontado {
     detalhes: [
       ['Data', dataExtenso(info.dataAgendada)],
       ['Horário', horario(info)],
+      ...detalhesDaSala(info, false, r.pelaCurto),
       ...casa.detalhes,
     ],
     observacoes: casa.observacoes,
@@ -214,7 +247,7 @@ export function emailConfirmacao(info: InfoAgendamento): EmailMontado {
 
 export function emailAgendamentoConfirmado(info: InfoAgendamento & { tituloEvento?: string }): EmailMontado {
   const oque = info.tituloEvento ? `Sua inscrição em ${info.tituloEvento}` : 'Seu agendamento'
-  const casa = blocoCasa(info.casa, { politica: true })
+  const casa = blocoCasa(info.casa, { politica: true, online: info.online })
   const id = identidadeDe(info.casa)
   const r = referencias(id)
   return montarEmail({
@@ -232,6 +265,7 @@ export function emailAgendamentoConfirmado(info: InfoAgendamento & { tituloEvent
       ...(info.tituloEvento ? ([['Evento', info.tituloEvento]] as Array<[string, string]>) : []),
       ['Data', dataExtenso(info.dataAgendada)],
       ['Horário', horario(info)],
+      ...detalhesDaSala(info, true, r.pelaCurto),
       ...casa.detalhes,
     ],
     observacoes: casa.observacoes,
@@ -248,9 +282,11 @@ export function emailAgendamentoAlterado(
     horaAnterior: string
     /** A própria pessoa remarcou pela página do agendamento (e não o negócio pelo painel) */
     porCliente?: boolean
+    /** O atendimento continua confirmado (mostra o link da sala, se for online) */
+    confirmado?: boolean
   }
 ): EmailMontado {
-  const casa = blocoCasa(info.casa, { orientacoes: false })
+  const casa = blocoCasa(info.casa, { orientacoes: false, online: info.online })
   const r = referencias(identidadeDe(info.casa))
   const anterior = `${dataExtenso(info.dataAnterior, false)} às ${info.horaAnterior}`
   return montarEmail({
@@ -269,6 +305,7 @@ export function emailAgendamentoAlterado(
     detalhes: [
       ['Nova data', dataExtenso(info.dataAgendada)],
       ['Novo horário', horario(info)],
+      ...detalhesDaSala(info, info.confirmado === true, r.pelaCurto),
       ...casa.detalhes,
     ],
     observacoes: casa.observacoes,
@@ -278,7 +315,7 @@ export function emailAgendamentoAlterado(
 }
 
 export function emailLembrete24h(info: InfoAgendamento): EmailMontado {
-  const casa = blocoCasa(info.casa, {})
+  const casa = blocoCasa(info.casa, { online: info.online })
   const r = referencias(identidadeDe(info.casa))
   return montarEmail({
     casa: info.casa,
@@ -289,11 +326,12 @@ export function emailLembrete24h(info: InfoAgendamento): EmailMontado {
     detalhes: [
       ['Data', dataExtenso(info.dataAgendada)],
       ['Horário', horario(info)],
+      ...detalhesDaSala(info, true, r.pelaCurto),
       ...casa.detalhes,
     ],
     observacoes: casa.observacoes,
     botao: { texto: 'Ver, remarcar ou cancelar', url: linkAgendamento(info) },
-    despedida: 'Nos vemos em breve!',
+    despedida: info.online ? 'Até a sessão!' : 'Nos vemos em breve!',
     assinatura: r.nome,
   })
 }
@@ -405,6 +443,8 @@ interface InfoAvisoAdmin {
   horaFim: string
   tituloEvento?: string
   casa?: InfoCasa
+  /** Atendimento online */
+  online?: boolean
 }
 
 function detalhesAdmin(info: InfoAvisoAdmin): Array<[string, string]> {
@@ -415,6 +455,7 @@ function detalhesAdmin(info: InfoAvisoAdmin): Array<[string, string]> {
     ...(info.emailCliente ? ([['E-mail', info.emailCliente]] as Array<[string, string]>) : []),
     ['Data', dataExtenso(info.dataAgendada, false)],
     ['Horário', `${info.horaInicio} — ${info.horaFim}`],
+    ...(info.online ? ([['Formato', 'Online']] as Array<[string, string]>) : []),
   ]
 }
 
@@ -519,11 +560,19 @@ interface InfoAtribuicaoMedium {
   horaInicio: string
   horaFim: string
   casa?: InfoCasa
+  /** Atendimento online, com o link da sala (quando há) */
+  online?: boolean
+  linkSala?: string | null
+  /** "Abrir no Google Agenda" já preenchido (lib/agendamento/calendario.ts) */
+  linkGoogleAgenda?: string | null
 }
 
 export function emailAtribuicaoMedium(info: InfoAtribuicaoMedium): EmailMontado {
   const identidade = identidadeDe(info.casa)
   const r = referencias(identidade)
+  const sala: Array<[string, string]> = info.online
+    ? [['Formato', 'Online'], ...(info.linkSala ? ([[ROTULO_SALA, info.linkSala]] as Array<[string, string]>) : [])]
+    : []
   return montarEmail({
     casa: info.casa,
     cor: identidadeDe(info.casa).corPrincipal,
@@ -534,7 +583,16 @@ export function emailAtribuicaoMedium(info: InfoAtribuicaoMedium): EmailMontado 
       [maiuscula(identidade.termos.cliente), info.nomeCliente],
       ['Data', dataExtenso(info.dataAgendada, false)],
       ['Horário', `${info.horaInicio} — ${info.horaFim}`],
+      ...sala,
     ],
+    ...(info.linkGoogleAgenda
+      ? {
+          observacoes: [
+            'Se você já assina a sua agenda pelo link da sua área, o atendimento aparece lá sozinho e você não precisa deste botão.',
+          ],
+          botao: { texto: 'Adicionar ao Google Agenda', url: info.linkGoogleAgenda },
+        }
+      : {}),
     despedida: identidade.despedidaProfissional ?? 'Bom trabalho!',
     assinatura: r.nome,
   })

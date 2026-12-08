@@ -17,6 +17,7 @@ import { Loader2 } from 'lucide-react'
 import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
 import { referencias } from '@/lib/negocio/identidade'
+import type { Modalidade } from '@/lib/agendamento/sala'
 
 interface BookingFormProps {
   data: string
@@ -26,6 +27,8 @@ interface BookingFormProps {
   profissional?: { id: string; nome: string }
   /** Oferece os avisos pelo WhatsApp (negócio com os avisos ligados) */
   whatsapp?: boolean
+  /** Presencial, online ou os dois (quem agenda escolhe) */
+  modalidade?: Modalidade
 }
 
 
@@ -63,7 +66,7 @@ function SubmitButton() {
   )
 }
 
-export function BookingForm({ data, horaInicio, horaFim, profissional, whatsapp }: BookingFormProps) {
+export function BookingForm({ data, horaInicio, horaFim, profissional, whatsapp, modalidade = 'presencial' }: BookingFormProps) {
   const identidade = useIdentidade()
   const [estado, action] = useActionState<EstadoFormAgendamento, FormData>(
     criarAgendamento,
@@ -76,7 +79,7 @@ export function BookingForm({ data, horaInicio, horaFim, profissional, whatsapp 
   const NOTAS_MAX = 500
 
   // Campos que mostram o próprio erro; os demais (data, horário) vão para a caixa geral
-  const CAMPOS_COM_ERRO = ['nome', 'telefone', 'email', 'notas', 'consentimento']
+  const CAMPOS_COM_ERRO = ['formato', 'nome', 'telefone', 'email', 'notas', 'consentimento']
   const erroGeral = estado?.erro && !CAMPOS_COM_ERRO.includes(estado.campo ?? '') ? estado.erro : null
   const erroDo = (campo: string) => (estado?.campo === campo ? estado.erro : undefined)
   const acessivel = (campo: string) =>
@@ -91,6 +94,42 @@ export function BookingForm({ data, horaInicio, horaFim, profissional, whatsapp 
       <CampoIsca />
 
       <AppointmentSummary data={data} horaInicio={horaInicio} horaFim={horaFim} profissional={profissional} />
+
+      {modalidade === 'online' && (
+        <p className="rounded-lg border border-brand-muted/40 bg-white p-3 text-sm text-gray-700">
+          O atendimento é online, por vídeo. O link da sala chega por e-mail junto com a confirmação.
+        </p>
+      )}
+
+      {modalidade === 'ambos' && (
+        <fieldset
+          className="space-y-2"
+          aria-describedby={erroDo('formato') ? 'formato-erro' : undefined}
+        >
+          <legend className="text-sm font-medium">Formato do atendimento *</legend>
+          {[
+            { valor: 'presencial', rotulo: 'Presencial' },
+            { valor: 'online', rotulo: 'Online, por vídeo (o link chega com a confirmação)' },
+          ].map((opcao) => (
+            <div key={opcao.valor} className="flex items-start gap-3">
+              <input
+                id={`formato-${opcao.valor}`}
+                name="formato"
+                type="radio"
+                value={opcao.valor}
+                required
+                className="mt-0.5 h-5 w-5 flex-shrink-0 accent-brand-dark"
+              />
+              <Label htmlFor={`formato-${opcao.valor}`} className="font-normal leading-relaxed">
+                {opcao.rotulo}
+              </Label>
+            </div>
+          ))}
+          {erroDo('formato') && (
+            <p id="formato-erro" role="alert" className="text-xs text-brand-error">{erroDo('formato')}</p>
+          )}
+        </fieldset>
+      )}
 
       {erroGeral && (
         <div role="alert" className="rounded-lg bg-brand-error/10 border border-brand-error/30 p-3 text-sm text-brand-error space-y-2">

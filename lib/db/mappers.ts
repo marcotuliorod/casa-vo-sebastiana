@@ -26,6 +26,8 @@ export function mapMedium(m: typeof mediuns.$inferSelect): Medium {
     telefone: m.telefone,
     email: m.email,
     token_acesso: m.tokenAcesso,
+    link_sala: m.linkSala,
+    token_agenda: m.tokenAgenda,
     ativo: m.ativo,
     criado_em: m.criadoEm.toISOString(),
   }
@@ -46,6 +48,7 @@ export function mapAgendamentoComCliente(
     medium_id: row.mediumId,
     evento_id: row.eventoId,
     por_profissional: row.porProfissional,
+    online: row.online,
     token_publico: row.tokenPublico,
     lembrete_enviado: row.lembreteEnviado,
     criado_em: row.criadoEm.toISOString(),

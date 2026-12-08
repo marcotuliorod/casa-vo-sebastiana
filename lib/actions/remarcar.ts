@@ -11,6 +11,7 @@ import { db } from '@/lib/db'
 import { agendamentos } from '@/lib/db/schema'
 import { codigoPg } from '@/lib/db/errors'
 import { getSlotsDisponiveis } from '@/lib/queries/availability'
+import { salaDoAgendamento } from '@/lib/agendamento/sala-servidor'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { emailAgendamentoAlterado, emailRemarcacaoAdmin } from '@/lib/email/templates'
 import { enviarEmailComFila } from '@/lib/email/envio'
@@ -120,6 +121,8 @@ export async function remarcarAgendamento(
       baseUrl: await urlDoNegocio(),
       casa,
       porCliente: true,
+      ...(await salaDoAgendamento(agendamento, casa)),
+      confirmado: agendamento.status === 'confirmado',
     }),
     evento: 'alteracao',
     tipo: 'alteracao',
@@ -142,6 +145,7 @@ export async function remarcarAgendamento(
       dataAnterior: agendamento.dataAgendada,
       horaAnterior,
       casa,
+      online: agendamento.online,
     }),
     evento: null,
     tipo: 'admin',

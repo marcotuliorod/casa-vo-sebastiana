@@ -43,6 +43,8 @@ const makeMedium = (overrides: Partial<Medium> = {}): Medium => ({
   telefone: '11988881234',
   email: null,
   token_acesso: 'token-abc',
+  link_sala: null,
+  token_agenda: 'a'.repeat(48),
   ativo: true,
   criado_em: '2025-01-01T00:00:00Z',
   ...overrides,

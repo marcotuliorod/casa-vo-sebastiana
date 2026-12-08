@@ -64,15 +64,9 @@ function dobrar(linha: string): string {
   return partes.join('\r\n ')
 }
 
-/** Conteúdo do arquivo .ics, com um lembrete 1 hora antes. */
-export function arquivoIcs(c: CompromissoAgenda, agora: Date = new Date()): string {
-  const carimbo = agora.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
-  const linhas = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Calmarca//Agenda online//PT-BR',
-    'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH',
+/** Linhas de um VEVENT (sem dobrar), com um lembrete 1 hora antes. */
+function linhasDoEvento(c: CompromissoAgenda, carimbo: string): string[] {
+  return [
     'BEGIN:VEVENT',
     `UID:${c.uid}@calmarca.com`,
     `DTSTAMP:${carimbo}`,
@@ -87,6 +81,45 @@ export function arquivoIcs(c: CompromissoAgenda, agora: Date = new Date()): stri
     `DESCRIPTION:${textoIcs(c.titulo)}`,
     'END:VALARM',
     'END:VEVENT',
+  ]
+}
+
+function carimboDe(agora: Date): string {
+  return agora.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+}
+
+/** Conteúdo do arquivo .ics, com um lembrete 1 hora antes. */
+export function arquivoIcs(c: CompromissoAgenda, agora: Date = new Date()): string {
+  const linhas = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Calmarca//Agenda online//PT-BR',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    ...linhasDoEvento(c, carimboDe(agora)),
+    'END:VCALENDAR',
+  ]
+  return linhas.map(dobrar).join('\r\n') + '\r\n'
+}
+
+/**
+ * Agenda inteira para assinatura por link (Google Agenda "Do URL", iPhone, Outlook):
+ * nome da agenda, fuso de Brasília e o pedido de atualização a cada hora (o Google
+ * ignora o pedido e atualiza no ritmo dele, em geral em até 12 horas).
+ */
+export function agendaIcs(nome: string, compromissos: CompromissoAgenda[], agora: Date = new Date()): string {
+  const carimbo = carimboDe(agora)
+  const linhas = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Calmarca//Agenda online//PT-BR',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    `X-WR-CALNAME:${textoIcs(nome)}`,
+    'X-WR-TIMEZONE:America/Sao_Paulo',
+    'REFRESH-INTERVAL;VALUE=DURATION:PT1H',
+    'X-PUBLISHED-TTL:PT1H',
+    ...compromissos.flatMap((c) => linhasDoEvento(c, carimbo)),
     'END:VCALENDAR',
   ]
   return linhas.map(dobrar).join('\r\n') + '\r\n'

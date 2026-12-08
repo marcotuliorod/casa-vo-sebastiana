@@ -9,6 +9,7 @@ import {
   toggleMediumAtivo,
   editarMedium,
   excluirMedium,
+  gerarNovoLinkAgenda,
   type EstadoFormMedium,
 } from '@/lib/actions/admin'
 import { Button } from '@/components/ui/button'
@@ -16,10 +17,12 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils/cn'
 import { AdminCardSub } from '@/components/admin/AdminCard'
-import { Link2, Loader2, UserCheck, UserX, Sparkles, Pencil, X, Trash2 } from 'lucide-react'
+import { CalendarDays, Link2, Loader2, UserCheck, UserX, Sparkles, Pencil, X, Trash2 } from 'lucide-react'
 import type { Medium } from '@/types/database'
 import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
 import { maiuscula } from '@/lib/negocio/identidade'
+import { LinkDaAgenda } from '@/components/agenda/LinkDaAgenda'
+import { linkDaAgenda } from '@/lib/agendamento/link-agenda'
 
 /** Limite do plano para ter mais alguém ativo (app/admin/profissionais/page.tsx) */
 export interface LimiteDoPlano {
@@ -79,6 +82,7 @@ function LinhaMedium({
   const { termos } = useIdentidade()
   const [mudando, startTransition] = useTransition()
   const [editando, setEditando] = useState(false)
+  const [vendoAgenda, setVendoAgenda] = useState(false)
   const [confirmandoExcluir, setConfirmandoExcluir] = useState(false)
   const [erroAcao, setErroAcao] = useState<string | null>(null)
   const [confirmandoExtra, setConfirmandoExtra] = useState(false)
@@ -156,6 +160,17 @@ function LinhaMedium({
           {/* Ações */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-shrink-0 sm:justify-end">
             {medium.ativo && <CopiarLink token={medium.token_acesso} base={enderecoDoNegocio} />}
+
+            {medium.ativo && (
+              <button
+                onClick={() => setVendoAgenda(!vendoAgenda)}
+                aria-expanded={vendoAgenda}
+                className="flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-brand"
+              >
+                <CalendarDays className="h-3.5 w-3.5" />
+                Agenda no celular
+              </button>
+            )}
 
             {/* Editar */}
             <button
@@ -257,6 +272,20 @@ function LinhaMedium({
         )}
       </div>
 
+      {vendoAgenda && medium.ativo && (
+        <AdminCardSub>
+          <p className="text-sm text-gray-600 mb-3">
+            Envie este link para {medium.nome}. Assinado no Google Agenda ou no celular, mostra só os atendimentos
+            marcados com essa pessoa. Também aparece na área pessoal dela.
+          </p>
+          <LinkDaAgenda
+            link={linkDaAgenda(enderecoDoNegocio, medium.token_agenda)}
+            rotulo={`Link da agenda de ${medium.nome}`}
+            gerarNovo={() => gerarNovoLinkAgenda(medium.id)}
+          />
+        </AdminCardSub>
+      )}
+
       {/* Formulário de edição inline */}
       {editando && (
         <AdminCardSub>
@@ -308,6 +337,19 @@ function LinhaMedium({
                   type="email"
                   defaultValue={medium.email ?? ''}
                   placeholder="nome@email.com"
+                  className="h-8 text-sm"
+                />
+              </div>
+              <div className="space-y-1 sm:col-span-2">
+                <Label htmlFor={`sala-${medium.id}`} className="text-xs">
+                  Link da sala online <span className="text-gray-400 font-normal">(opcional; se vazio, vale o do negócio)</span>
+                </Label>
+                <Input
+                  id={`sala-${medium.id}`}
+                  name="link_sala"
+                  type="url"
+                  defaultValue={medium.link_sala ?? ''}
+                  placeholder="https://meet.google.com/..."
                   className="h-8 text-sm"
                 />
               </div>
@@ -386,6 +428,13 @@ export function MediunsManager({ mediuns, enderecoDoNegocio, limite }: MediunsMa
                   <span className="font-normal text-gray-400 text-xs">(recebe avisos de atendimento)</span>
                 </Label>
                 <Input id="email" name="email" type="email" placeholder="nome@email.com" />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="link_sala">
+                  Link da sala online{' '}
+                  <span className="font-normal text-gray-400 text-xs">(opcional; se vazio, vale o do negócio)</span>
+                </Label>
+                <Input id="link_sala" name="link_sala" type="url" placeholder="https://meet.google.com/..." />
               </div>
             </div>
 

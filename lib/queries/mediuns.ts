@@ -86,3 +86,14 @@ export async function getAgendamentosDisponiveisMedium(): Promise<AgendamentoCom
 
   return linhas.map(mapAgendamentoComCliente)
 }
+
+// Link fixo da sala online de um profissional (vazio = usa o do negócio)
+export async function getLinkSalaDoMedium(id: string): Promise<string | null> {
+  const [linha] = await db
+    .select({ linkSala: mediuns.linkSala })
+    .from(mediuns)
+    .where(and(doNegocio(mediuns), eq(mediuns.id, id)))
+    .limit(1)
+
+  return linha?.linkSala ?? null
+}

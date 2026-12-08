@@ -4,6 +4,7 @@ import { useActionState } from 'react'
 import { FormSemReset, useFormPending } from '@/components/shared/FormSemReset'
 import { salvarInfoCasa, type EstadoFormCasa } from '@/lib/actions/casa'
 import type { InfoCasa } from '@/lib/queries/casa'
+import type { Modalidade } from '@/lib/agendamento/sala'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -83,6 +84,12 @@ export function Campo({ nome, rotulo, ajuda, valor, estado, linhas, tipo, placeh
   )
 }
 
+const OPCOES_MODALIDADE: { valor: Modalidade; rotulo: string }[] = [
+  { valor: 'presencial', rotulo: 'Só presencial' },
+  { valor: 'online', rotulo: 'Só online' },
+  { valor: 'ambos', rotulo: 'Presencial e online (quem agenda escolhe)' },
+]
+
 export function CasaForm({ info, whatsappDisponivel = false }: { info: InfoCasa; whatsappDisponivel?: boolean }) {
   const [estado, action] = useActionState(salvarInfoCasa, null)
   const { termos } = info.identidade
@@ -98,6 +105,51 @@ export function CasaForm({ info, whatsappDisponivel = false }: { info: InfoCasa;
             <Campo nome="link_mapa" rotulo="Link do mapa" valor={info.linkMapa} estado={estado} maxLength={500}
               tipo="url" placeholder="https://maps.app.goo.gl/..."
               ajuda="No Google Maps, abra o endereço, toque em Compartilhar e copie o link." />
+          </fieldset>
+
+          <fieldset className="space-y-4">
+            <legend className="text-sm font-semibold text-gray-800">Atendimento online</legend>
+            <div role="radiogroup" aria-labelledby="modalidade-rotulo" className="space-y-2">
+              <p id="modalidade-rotulo" className="text-sm font-medium">Como você atende</p>
+              {OPCOES_MODALIDADE.map((opcao) => (
+                <div key={opcao.valor} className="flex items-start gap-3">
+                  <input
+                    id={`modalidade-${opcao.valor}`}
+                    name="modalidade"
+                    type="radio"
+                    value={opcao.valor}
+                    defaultChecked={info.modalidade === opcao.valor}
+                    className="mt-0.5 h-5 w-5 flex-shrink-0 accent-brand-dark"
+                  />
+                  <Label htmlFor={`modalidade-${opcao.valor}`} className="font-normal leading-relaxed">
+                    {opcao.rotulo}
+                  </Label>
+                </div>
+              ))}
+            </div>
+            <Campo nome="link_sala" rotulo="Link da sala online" valor={info.linkSala} estado={estado}
+              maxLength={500} tipo="url" placeholder="https://meet.google.com/..."
+              ajuda={`O link fixo da sua sala no Google Meet, no Zoom ou em outro serviço. Vai no e-mail de confirmação e no lembrete de quem marcou online. Cada ${termos.profissional} pode ter o próprio link na página de ${termos.profissionais}.`} />
+          </fieldset>
+
+          <fieldset className="space-y-4">
+            <legend className="text-sm font-semibold text-gray-800">Agenda no Google e no celular</legend>
+            <div className="flex items-start gap-3">
+              <input
+                id="agenda_detalhada"
+                name="agenda_detalhada"
+                type="checkbox"
+                value="sim"
+                defaultChecked={info.agendaDetalhada}
+                className="mt-0.5 h-5 w-5 flex-shrink-0 accent-brand-dark"
+              />
+              <Label htmlFor="agenda_detalhada" className="font-normal leading-relaxed">
+                Mostrar telefone e observações nos compromissos da agenda assinada
+              </Label>
+            </div>
+            <p className="text-xs text-gray-500 -mt-2">
+              {`Desmarcado, cada compromisso mostra só o horário e o nome de quem marcou. É o mais discreto, porque a agenda do celular costuma aparecer na tela de bloqueio e para quem tem acesso a ela.`}
+            </p>
           </fieldset>
 
           <fieldset className="space-y-4">

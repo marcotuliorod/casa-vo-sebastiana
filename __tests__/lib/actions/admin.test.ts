@@ -632,6 +632,21 @@ describe('criarMedium', () => {
     expect(chain.values).toHaveBeenCalledWith(expect.objectContaining({ email: 'maria@exemplo.com' }))
   })
 
+  it('salva o link da sala online de quem atende', async () => {
+    const chain = mkInsertChain()
+    mockDb.insert.mockReturnValue(chain)
+    const fd = makeFormData({ nome: 'Maria Silva', link_sala: 'https://us02web.zoom.us/j/123' })
+    expect(await criarMedium(null, fd)).toEqual({})
+    expect(chain.values).toHaveBeenCalledWith(expect.objectContaining({ linkSala: 'https://us02web.zoom.us/j/123' }))
+  })
+
+  it('recusa link da sala sem https', async () => {
+    const fd = makeFormData({ nome: 'Maria Silva', link_sala: 'zoom.us/j/123' })
+    const resultado = await criarMedium(null, fd)
+    expect(resultado.erro).toBeDefined()
+    expect(mockDb.insert).not.toHaveBeenCalled()
+  })
+
   it('rejeita e-mail inválido do médium', async () => {
     const fd = makeFormData({ nome: 'Maria Silva', email: 'maria@' })
     const resultado = await criarMedium(null, fd)
@@ -767,6 +782,9 @@ describe('atribuirMedium', () => {
       horaInicio: '09:00',
       horaFim: '10:00',
       casa: expect.anything(),
+      online: false,
+      linkSala: null,
+      linkGoogleAgenda: expect.stringContaining('https://calendar.google.com/'),
     })
     expect(mockEnviarEmail).toHaveBeenCalledWith(['joao@exemplo.com'], expect.objectContaining({ assunto: 'assunto-medium' }))
     // Aviso ao médium não entra no histórico do consulente
