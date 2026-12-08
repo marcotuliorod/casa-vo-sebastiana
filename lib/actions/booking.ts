@@ -279,7 +279,8 @@ export async function criarAgendamento(
               dataAgendada: data,
               horaInicio: hora_inicio,
               horaFim: hora_fim,
-              status: agendamento.status,
+              // Link fixo: o compromisso não muda depois, então sai sem o "A confirmar"
+              status: 'confirmado',
               online,
               notas: notas || null,
               nomeCliente: nome,

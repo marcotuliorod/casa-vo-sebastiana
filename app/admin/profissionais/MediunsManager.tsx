@@ -61,10 +61,10 @@ function CopiarLink({ token, base }: { token: string; base: string }) {
     <button
       onClick={handleCopy}
       title="Copiar link de acesso"
-      className="flex items-center gap-1.5 text-xs text-brand hover:text-brand-dark hover:underline"
+      className="-mx-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-xs text-brand hover:text-brand-dark hover:underline sm:min-h-0"
     >
       <Link2 className="h-3.5 w-3.5" />
-      Copiar link
+      Copiar acesso
     </button>
   )
 }
@@ -165,7 +165,10 @@ function LinhaMedium({
               <button
                 onClick={() => setVendoAgenda(!vendoAgenda)}
                 aria-expanded={vendoAgenda}
-                className="flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-brand"
+                className={cn(
+                  '-mx-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-xs font-medium hover:text-brand sm:min-h-0',
+                  vendoAgenda ? 'text-brand' : 'text-gray-500'
+                )}
               >
                 <CalendarDays className="h-3.5 w-3.5" />
                 Agenda no celular
@@ -275,8 +278,8 @@ function LinhaMedium({
       {vendoAgenda && medium.ativo && (
         <AdminCardSub>
           <p className="text-sm text-gray-600 mb-3">
-            Envie este link para {medium.nome}. Assinado no Google Agenda ou no celular, mostra só os atendimentos
-            marcados com essa pessoa. Também aparece na área pessoal dela.
+            Envie este link para {medium.nome}. Na agenda do Google ou do celular, ele mostra só os atendimentos de{' '}
+            {medium.nome}. O mesmo link também fica na área pessoal, aberta pelo &quot;Copiar acesso&quot;.
           </p>
           <LinkDaAgenda
             link={linkDaAgenda(enderecoDoNegocio, medium.token_agenda)}
@@ -342,7 +345,7 @@ function LinhaMedium({
               </div>
               <div className="space-y-1 sm:col-span-2">
                 <Label htmlFor={`sala-${medium.id}`} className="text-xs">
-                  Link da sala online <span className="text-gray-400 font-normal">(opcional; se vazio, vale o do negócio)</span>
+                  Link da sala online <span className="text-gray-400 font-normal">(opcional)</span>
                 </Label>
                 <Input
                   id={`sala-${medium.id}`}
@@ -350,8 +353,12 @@ function LinhaMedium({
                   type="url"
                   defaultValue={medium.link_sala ?? ''}
                   placeholder="https://meet.google.com/..."
+                  aria-describedby={`sala-ajuda-${medium.id}`}
                   className="h-8 text-sm"
                 />
+                <p id={`sala-ajuda-${medium.id}`} className="text-xs text-gray-500">
+                  Se ficar em branco, usamos o link do negócio.
+                </p>
               </div>
             </div>
             {estadoEditar?.erro && (
@@ -432,9 +439,18 @@ export function MediunsManager({ mediuns, enderecoDoNegocio, limite }: MediunsMa
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="link_sala">
                   Link da sala online{' '}
-                  <span className="font-normal text-gray-400 text-xs">(opcional; se vazio, vale o do negócio)</span>
+                  <span className="font-normal text-gray-400 text-xs">(opcional)</span>
                 </Label>
-                <Input id="link_sala" name="link_sala" type="url" placeholder="https://meet.google.com/..." />
+                <Input
+                  id="link_sala"
+                  name="link_sala"
+                  type="url"
+                  placeholder="https://meet.google.com/..."
+                  aria-describedby="link_sala-ajuda"
+                />
+                <p id="link_sala-ajuda" className="text-xs text-gray-500">
+                  Se ficar em branco, usamos o link do negócio.
+                </p>
               </div>
             </div>
 

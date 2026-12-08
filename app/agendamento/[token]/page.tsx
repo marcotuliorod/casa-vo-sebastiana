@@ -118,9 +118,9 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
             {sala.online && (
               <div className="flex items-start gap-2 text-sm text-gray-700">
                 <Video className="h-4 w-4 mt-0.5 text-brand flex-shrink-0" aria-hidden="true" />
-                <div className="space-y-2">
+                <div className="flex-1 space-y-2">
                   <p>
-                    <span className="font-medium text-gray-900">Atendimento online.</span>{' '}
+                    <span className="font-medium text-gray-900">Atendimento online, por vídeo.</span>{' '}
                     {agendamento.status === 'pendente'
                       ? 'O link da sala chega por e-mail junto com a confirmação.'
                       : agendamento.status === 'confirmado' && !sala.linkSala
@@ -128,9 +128,10 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
                         : null}
                   </p>
                   {agendamento.status === 'confirmado' && sala.linkSala && (
-                    <Button asChild className="h-11 bg-brand hover:bg-brand-hover">
+                    <Button asChild className="h-11 w-full sm:w-auto bg-brand hover:bg-brand-hover">
                       <a href={sala.linkSala} target="_blank" rel="noopener noreferrer">
-                        Entrar na sessão
+                        <Video className="h-4 w-4 mr-1.5" aria-hidden="true" />
+                        Entrar na sessão ↗
                       </a>
                     </Button>
                   )}

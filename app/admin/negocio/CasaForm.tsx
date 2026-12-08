@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import { FormSemReset, useFormPending } from '@/components/shared/FormSemReset'
 import { salvarInfoCasa, type EstadoFormCasa } from '@/lib/actions/casa'
 import type { InfoCasa } from '@/lib/queries/casa'
@@ -93,6 +93,7 @@ const OPCOES_MODALIDADE: { valor: Modalidade; rotulo: string }[] = [
 export function CasaForm({ info, whatsappDisponivel = false }: { info: InfoCasa; whatsappDisponivel?: boolean }) {
   const [estado, action] = useActionState(salvarInfoCasa, null)
   const { termos } = info.identidade
+  const [modalidade, setModalidade] = useState<Modalidade>(info.modalidade)
 
   return (
     <AdminCard>
@@ -108,7 +109,7 @@ export function CasaForm({ info, whatsappDisponivel = false }: { info: InfoCasa;
           </fieldset>
 
           <fieldset className="space-y-4">
-            <legend className="text-sm font-semibold text-gray-800">Atendimento online</legend>
+            <legend className="text-sm font-semibold text-gray-800">Presencial ou online</legend>
             <div role="radiogroup" aria-labelledby="modalidade-rotulo" className="space-y-2">
               <p id="modalidade-rotulo" className="text-sm font-medium">Como você atende</p>
               {OPCOES_MODALIDADE.map((opcao) => (
@@ -119,6 +120,7 @@ export function CasaForm({ info, whatsappDisponivel = false }: { info: InfoCasa;
                     type="radio"
                     value={opcao.valor}
                     defaultChecked={info.modalidade === opcao.valor}
+                    onChange={() => setModalidade(opcao.valor)}
                     className="mt-0.5 h-5 w-5 flex-shrink-0 accent-brand-dark"
                   />
                   <Label htmlFor={`modalidade-${opcao.valor}`} className="font-normal leading-relaxed">
@@ -127,13 +129,16 @@ export function CasaForm({ info, whatsappDisponivel = false }: { info: InfoCasa;
                 </div>
               ))}
             </div>
-            <Campo nome="link_sala" rotulo="Link da sala online" valor={info.linkSala} estado={estado}
-              maxLength={500} tipo="url" placeholder="https://meet.google.com/..."
-              ajuda={`O link fixo da sua sala no Google Meet, no Zoom ou em outro serviço. Vai no e-mail de confirmação e no lembrete de quem marcou online. Cada ${termos.profissional} pode ter o próprio link na página de ${termos.profissionais}.`} />
+            {/* Só presencial: o campo some, mas o link fica guardado para quando voltar a atender online */}
+            <div className={cn(modalidade === 'presencial' && 'hidden')}>
+              <Campo nome="link_sala" rotulo="Link da sala online" valor={info.linkSala} estado={estado}
+                maxLength={500} tipo="url" placeholder="https://meet.google.com/..."
+                ajuda={`O link fixo da sua sala no Google Meet, no Zoom ou em outro serviço. Vai no e-mail de confirmação e no lembrete de quem marcou online. Cada ${termos.profissional} pode ter o próprio link na página de ${termos.profissionais}.`} />
+            </div>
           </fieldset>
 
           <fieldset className="space-y-4">
-            <legend className="text-sm font-semibold text-gray-800">Agenda no Google e no celular</legend>
+            <legend className="text-sm font-semibold text-gray-800">Agenda no Google ou no celular</legend>
             <div className="flex items-start gap-3">
               <input
                 id="agenda_detalhada"
@@ -144,11 +149,11 @@ export function CasaForm({ info, whatsappDisponivel = false }: { info: InfoCasa;
                 className="mt-0.5 h-5 w-5 flex-shrink-0 accent-brand-dark"
               />
               <Label htmlFor="agenda_detalhada" className="font-normal leading-relaxed">
-                Mostrar telefone e observações nos compromissos da agenda assinada
+                Mostrar nome completo, telefone e observações nos compromissos da agenda do Google ou do celular
               </Label>
             </div>
             <p className="text-xs text-gray-500 -mt-2">
-              {`Desmarcado, cada compromisso mostra só o horário e o nome de quem marcou. É o mais discreto, porque a agenda do celular costuma aparecer na tela de bloqueio e para quem tem acesso a ela.`}
+              {`Desmarcado, cada compromisso mostra só o horário e o primeiro nome de quem marcou. É o mais discreto, porque a agenda do celular costuma aparecer na tela de bloqueio e fica à vista de quem tem acesso ao aparelho. Os links para assinar estão no fim desta página.`}
             </p>
           </fieldset>
 

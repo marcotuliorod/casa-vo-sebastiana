@@ -41,7 +41,7 @@ export function compromissoDaEquipe(ag: AtendimentoDaEquipe, op: OpcoesDaEquipe)
   if (op.nomeProfissional) partes.push(`com ${primeiroNome(op.nomeProfissional)}`)
 
   const detalhes: string[] = []
-  if (ag.online) detalhes.push(op.linkSala ? `Atendimento online: ${op.linkSala}` : 'Atendimento online')
+  if (ag.online) detalhes.push(op.linkSala ? `Link da sala: ${op.linkSala}` : 'Atendimento online')
   if (ag.status === 'pendente') detalhes.push('Ainda não confirmado.')
   if (op.detalhada) {
     detalhes.push(`Telefone: ${ag.telefoneCliente}`)

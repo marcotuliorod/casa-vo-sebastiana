@@ -27,6 +27,7 @@ import { mudarProfissionaisAtivas } from '@/lib/negocio/limites'
 import { erroDasFaixas, FORMATO_HORA, horariosDasFaixas, NOMES_DIAS, type Faixa } from '@/lib/agendamento/faixas'
 import { linkSalaValido } from '@/lib/agendamento/sala'
 import { salaDoAgendamento } from '@/lib/agendamento/sala-servidor'
+import { avisarSeSalaMudou, salaAtual } from '@/lib/agendamento/aviso-sala'
 import { linkGoogleAgenda } from '@/lib/agendamento/calendario'
 import { compromissoDaEquipe } from '@/lib/agendamento/compromisso-equipe'
 
@@ -480,6 +481,7 @@ export async function atribuirMedium(
   const erroAuth = await verificarAdmin()
   if (erroAuth) return { erro: erroAuth }
 
+  const salaAntes = await salaAtual(agendamentoId).catch(() => null)
   try {
     await db
       .update(agendamentos)
@@ -526,7 +528,8 @@ export async function atribuirMedium(
                   dataAgendada: ag.dataAgendada,
                   horaInicio: ag.horaInicio,
                   horaFim: ag.horaFim,
-                  status: ag.status,
+                  // Link fixo: o compromisso não muda depois, então sai sem o "A confirmar"
+                  status: 'confirmado',
                   online: ag.online,
                   notas: ag.notas,
                   nomeCliente: ag.cliente.nome,
@@ -544,6 +547,8 @@ export async function atribuirMedium(
       console.error('[E-mail] Falha ao avisar médium:', err)
     }
   }
+
+  await avisarSeSalaMudou(agendamentoId, salaAntes)
 
   revalidatePath('/admin/agendamentos')
   revalidatePath('/admin') // BUG-07: sincroniza Dashboard após atribuição de médium

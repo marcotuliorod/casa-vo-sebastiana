@@ -18,7 +18,8 @@ interface Props {
 export function InfoCasaBloco({ info, comOrientacoes = false, semLocal = false, className }: Props) {
   const email = emailDeContato(info)
   const telefone = info.telefoneContato
-  const temLocal = !semLocal && Boolean(info.endereco || info.linkMapa)
+  // Negócio só online não mostra endereço em lugar nenhum
+  const temLocal = !semLocal && info.modalidade !== 'online' && Boolean(info.endereco || info.linkMapa)
   const temContato = Boolean(email || telefone)
   const temOrientacoes = comOrientacoes && Boolean(info.orientacoes || info.politicaCancelamento)
   if (!temLocal && !temContato && !temOrientacoes) return null

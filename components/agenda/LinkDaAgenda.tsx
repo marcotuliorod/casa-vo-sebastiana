@@ -49,47 +49,48 @@ export function LinkDaAgenda({ link, rotulo, gerarNovo }: Props) {
 
   return (
     <div className="space-y-3">
-      <input
-        readOnly
-        value={link}
+      <p
         aria-label={rotulo}
-        onFocus={(e) => e.currentTarget.select()}
-        className="w-full rounded-md border border-input bg-gray-50 px-3 py-2 text-xs text-gray-700 font-mono"
-      />
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" onClick={copiar} className="h-9 bg-brand hover:bg-brand-hover">
+        className="break-all select-all rounded-md border border-input bg-gray-50 px-3 py-2 font-mono text-xs text-gray-700"
+      >
+        {link}
+      </p>
+      <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
+        <Button type="button" size="sm" onClick={copiar} className="h-11 sm:h-9 w-full sm:w-auto bg-brand hover:bg-brand-hover">
           {copiado ? <Check className="h-4 w-4 mr-1.5" /> : <Copy className="h-4 w-4 mr-1.5" />}
           {copiado ? 'Link copiado' : 'Copiar link'}
         </Button>
-        <Button asChild type="button" size="sm" variant="outline" className="h-9">
+        <Button asChild type="button" size="sm" variant="outline" className="h-11 sm:h-9 w-full sm:w-auto">
           <a href={linkAssinarNoGoogle(link)} target="_blank" rel="noopener noreferrer">
             <CalendarPlus className="h-4 w-4 mr-1.5" />
-            Abrir no Google Agenda
+            Assinar no Google Agenda
           </a>
         </Button>
-        <Button asChild type="button" size="sm" variant="outline" className="h-9">
+        <Button asChild type="button" size="sm" variant="outline" className="h-11 sm:h-9 w-full sm:w-auto">
           <a href={linkWebcal(link)}>iPhone, Mac ou Outlook</a>
         </Button>
       </div>
 
       <details className="rounded-lg border bg-white px-3 py-2 text-sm text-gray-700">
-        <summary className="cursor-pointer font-medium text-gray-800">Como assinar</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center font-medium text-gray-800 sm:min-h-0 sm:py-1">
+          Como assinar
+        </summary>
         <ol className="mt-2 list-decimal space-y-1.5 pl-5">
           <li>
-            <strong>Google Agenda:</strong> pelo computador, toque em &quot;Abrir no Google Agenda&quot; e confirme. Ou,
-            no Google Agenda, vá em Outras agendas, &quot;+&quot;, &quot;Do URL&quot; e cole o link. Depois ela aparece
-            também no celular.
+            <strong>Google Agenda:</strong> no computador, clique em &quot;Assinar no Google Agenda&quot; e confirme. Ou,
+            no Google Agenda, vá em Outras agendas, &quot;+&quot;, &quot;Do URL&quot; e cole o link. Depois, a agenda
+            aparece também no celular.
           </li>
           <li>
             <strong>iPhone, Mac ou Outlook:</strong> toque em &quot;iPhone, Mac ou Outlook&quot; e confirme a
             assinatura.
           </li>
           <li>
-            Os horários novos aparecem sozinhos. O Google costuma atualizar em algumas horas (pode levar até cerca de
-            12 horas); o iPhone e o Outlook, em geral, mais rápido.
+            Os horários novos aparecem sozinhos. O Google costuma atualizar em algumas horas (pode levar até 12
+            horas); o iPhone e o Outlook, em geral, mais rápido.
           </li>
           <li>
-            Quem tiver este link vê a agenda. Não compartilhe.{' '}
+            Quem tiver este link vê a agenda. Não compartilhe com mais ninguém.{' '}
             {gerarNovo
               ? 'Se ele vazar, gere um novo: o antigo para de funcionar.'
               : 'Se ele vazar, peça um novo a quem administra a agenda: o antigo para de funcionar.'}
@@ -100,7 +101,9 @@ export function LinkDaAgenda({ link, rotulo, gerarNovo }: Props) {
       {gerarNovo ? (
         confirmando ? (
           <div role="group" aria-label="Confirmar novo link" className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-gray-700">O link atual vai parar de funcionar. Gerar outro?</span>
+            <span className="text-gray-700">
+              O link atual vai parar de funcionar, e quem já assinou vai precisar assinar de novo. Gerar novo link?
+            </span>
             <Button type="button" size="sm" disabled={gerando} onClick={trocar} className="h-9 bg-brand hover:bg-brand-hover">
               {gerando ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : null}
               Sim, gerar
@@ -113,7 +116,7 @@ export function LinkDaAgenda({ link, rotulo, gerarNovo }: Props) {
           <button
             type="button"
             onClick={() => setConfirmando(true)}
-            className="flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-brand"
+            className="-mx-2 inline-flex min-h-11 items-center gap-1.5 px-2 text-xs font-medium text-gray-500 hover:text-brand sm:min-h-0"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Gerar novo link

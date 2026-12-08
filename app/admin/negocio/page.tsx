@@ -64,9 +64,10 @@ export default async function CasaPage() {
           <AdminCard>
             <AdminCardBody>
               <p className="text-sm text-gray-600 mb-3">
-                Assine este link para ver todos os atendimentos e eventos do negócio na agenda que você já usa. Cada{' '}
-                {info.identidade.termos.profissional} tem o próprio link, só com os próprios atendimentos, na página de{' '}
-                {info.identidade.termos.profissionais}.
+                Com este link, todos os atendimentos e eventos do negócio aparecem na agenda que você já usa. Cada{' '}
+                {info.identidade.termos.profissional} tem um link separado, só com a própria agenda, na página de{' '}
+                {info.identidade.termos.profissionais}. Para mostrar mais ou menos detalhes, use a opção &quot;Agenda no
+                Google ou no celular&quot; acima.
               </p>
               <LinkDaAgenda
                 link={linkDaAgenda(endereco, codigoAgenda)}

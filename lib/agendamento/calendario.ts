@@ -119,6 +119,17 @@ export function agendaIcs(nome: string, compromissos: CompromissoAgenda[], agora
     'X-WR-TIMEZONE:America/Sao_Paulo',
     'REFRESH-INTERVAL;VALUE=DURATION:PT1H',
     'X-PUBLISHED-TTL:PT1H',
+    // Fuso de Brasília (sem horário de verão desde 2019). Também garante um componente
+    // quando a agenda ainda está vazia, como pede a RFC 5545.
+    'BEGIN:VTIMEZONE',
+    'TZID:America/Sao_Paulo',
+    'BEGIN:STANDARD',
+    'DTSTART:19700101T000000',
+    'TZOFFSETFROM:-0300',
+    'TZOFFSETTO:-0300',
+    'TZNAME:-03',
+    'END:STANDARD',
+    'END:VTIMEZONE',
     ...compromissos.flatMap((c) => linhasDoEvento(c, carimbo)),
     'END:VCALENDAR',
   ]

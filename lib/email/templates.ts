@@ -588,7 +588,7 @@ export function emailAtribuicaoMedium(info: InfoAtribuicaoMedium): EmailMontado 
     ...(info.linkGoogleAgenda
       ? {
           observacoes: [
-            'Se você já assina a sua agenda pelo link da sua área, o atendimento aparece lá sozinho e você não precisa deste botão.',
+            'Se você já recebe os atendimentos na sua agenda pelo link da sua área pessoal, este atendimento aparece lá sozinho e você não precisa deste botão.',
           ],
           botao: { texto: 'Adicionar ao Google Agenda', url: info.linkGoogleAgenda },
         }

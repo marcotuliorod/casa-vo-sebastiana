@@ -7,7 +7,7 @@
 // Os compromissos saem discretos, a menos que o negócio peça os detalhes
 // (lib/agendamento/compromisso-equipe.ts).
 
-import { and, asc, eq, gte, inArray, isNull, lte } from 'drizzle-orm'
+import { and, asc, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm'
 import { addDays, format, parseISO } from 'date-fns'
 import { db } from '@/lib/db'
 import { agendamentos, eventos, mediuns, negocios } from '@/lib/db/schema'
@@ -36,13 +36,14 @@ export async function donoDaAgenda(codigo: string): Promise<DonoDaAgenda | null>
 
   const [negocio] = await comoOperacaoGeral(() =>
     db
-      .select({ ativo: negocios.ativo, tokenAgenda: negocios.tokenAgenda })
+      .select({ ativo: negocios.ativo, ehDoNegocio: sql<boolean>`${negocios.tokenAgenda} = ${codigo}` })
       .from(negocios)
       .where(eq(negocios.id, negocioId))
       .limit(1)
   )
   if (!negocio?.ativo) return null
-  if (negocio.tokenAgenda === codigo) return { tipo: 'negocio' }
+  // A comparação fica no banco, como a busca do profissional pelo código
+  if (negocio.ehDoNegocio) return { tipo: 'negocio' }
 
   const [prof] = await db
     .select({ id: mediuns.id, nome: mediuns.nome })

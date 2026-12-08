@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { criarAgendamento, type EstadoFormAgendamento } from '@/lib/actions/booking'
 import { formatarDataExtensoTitulo } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
-import { Loader2 } from 'lucide-react'
+import { Loader2, MapPin, Video } from 'lucide-react'
 import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
 import { referencias } from '@/lib/negocio/identidade'
@@ -96,8 +96,9 @@ export function BookingForm({ data, horaInicio, horaFim, profissional, whatsapp,
       <AppointmentSummary data={data} horaInicio={horaInicio} horaFim={horaFim} profissional={profissional} />
 
       {modalidade === 'online' && (
-        <p className="rounded-lg border border-brand-muted/40 bg-white p-3 text-sm text-gray-700">
-          O atendimento é online, por vídeo. O link da sala chega por e-mail junto com a confirmação.
+        <p className="flex items-start gap-2 rounded-xl border border-brand-muted/30 bg-brand-suave/40 p-3 text-sm text-brand-dark">
+          <Video className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
+          <span>O atendimento é online, por vídeo. O link da sala chega por e-mail junto com a confirmação.</span>
         </p>
       )}
 
@@ -108,23 +109,27 @@ export function BookingForm({ data, horaInicio, horaFim, profissional, whatsapp,
         >
           <legend className="text-sm font-medium">Formato do atendimento *</legend>
           {[
-            { valor: 'presencial', rotulo: 'Presencial' },
-            { valor: 'online', rotulo: 'Online, por vídeo (o link chega com a confirmação)' },
-          ].map((opcao) => (
-            <div key={opcao.valor} className="flex items-start gap-3">
+            { valor: 'presencial', rotulo: 'Presencial', Icone: MapPin },
+            { valor: 'online', rotulo: 'Online, por vídeo', Icone: Video },
+          ].map(({ valor, rotulo, Icone }) => (
+            <label
+              key={valor}
+              htmlFor={`formato-${valor}`}
+              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-gray-200 bg-white p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-light"
+            >
               <input
-                id={`formato-${opcao.valor}`}
+                id={`formato-${valor}`}
                 name="formato"
                 type="radio"
-                value={opcao.valor}
+                value={valor}
                 required
-                className="mt-0.5 h-5 w-5 flex-shrink-0 accent-brand-dark"
+                className="h-5 w-5 flex-shrink-0 accent-brand-dark"
               />
-              <Label htmlFor={`formato-${opcao.valor}`} className="font-normal leading-relaxed">
-                {opcao.rotulo}
-              </Label>
-            </div>
+              <Icone className="h-4 w-4 flex-shrink-0 text-brand" aria-hidden="true" />
+              <span>{rotulo}</span>
+            </label>
           ))}
+          <p className="text-xs text-gray-600">No online, o link da sala chega por e-mail junto com a confirmação.</p>
           {erroDo('formato') && (
             <p id="formato-erro" role="alert" className="text-xs text-brand-error">{erroDo('formato')}</p>
           )}

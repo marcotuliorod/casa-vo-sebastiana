@@ -41,7 +41,7 @@ describe('compromissoDaEquipe', () => {
   it('online: a sala no lugar do endereço', () => {
     const c = compromissoDaEquipe({ ...AG, online: true }, { ...OP, linkSala: 'https://meet.google.com/x' })
     expect(c.local).toBe('https://meet.google.com/x')
-    expect(c.detalhes).toContain('Atendimento online: https://meet.google.com/x')
+    expect(c.detalhes).toContain('Link da sala: https://meet.google.com/x')
     expect(compromissoDaEquipe({ ...AG, online: true }, OP).local).toBe('Online')
   })
 
