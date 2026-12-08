@@ -59,7 +59,7 @@ export default async function CasaPage() {
       {codigoAgenda ? (
         <section className="space-y-3" aria-labelledby="titulo-agenda">
           <h2 id="titulo-agenda" className="text-lg font-semibold text-gray-900">
-            Sua agenda no Google ou no celular
+            Agenda no Google ou no celular
           </h2>
           <AdminCard>
             <AdminCardBody>

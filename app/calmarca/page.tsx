@@ -7,7 +7,7 @@
 import type { Metadata } from 'next'
 import {
   BellRing,
-  CalendarCheck,
+  CalendarClock,
   Check,
   CalendarRange,
   Clock,
@@ -119,9 +119,9 @@ const RECURSOS = [
     texto: 'Atende por vídeo? Cadastre o link da sua sala no Google Meet ou no Zoom. Ele chega ao cliente com a confirmação e no lembrete. Se atende dos dois jeitos, o cliente escolhe ao agendar.',
   },
   {
-    icone: CalendarCheck,
+    icone: CalendarClock,
     titulo: 'Na agenda que você já usa',
-    texto: 'Assine sua agenda no Google Agenda ou no celular e os atendimentos aparecem lá sozinhos. Cada profissional tem o próprio link, discreto por padrão.',
+    texto: 'Assine sua agenda no Google ou no celular, e os atendimentos aparecem lá sozinhos. Cada profissional tem o próprio link, discreto por padrão.',
   },
   {
     icone: CalendarRange,
@@ -156,7 +156,7 @@ const PERGUNTAS = [
   },
   {
     p: 'Funciona com o Google Agenda, o Google Meet e o Zoom?',
-    r: 'Sim. Os atendimentos aparecem no seu Google Agenda ou na agenda do celular por um link de assinatura, e o link fixo da sua sala no Meet ou no Zoom vai para o cliente junto com a confirmação. A ligação direta com a conta do Google, com o link do Meet criado sozinho, está nos próximos passos.',
+    r: 'Sim. Os atendimentos aparecem no seu Google Agenda ou na agenda do celular por um link de assinatura, e o link fixo da sua sala no Meet ou no Zoom vai para o cliente junto com a confirmação. A ligação direta com a conta do Google, com o link do Meet criado automaticamente, está nos próximos passos.',
   },
   {
     p: 'Preciso instalar alguma coisa?',
@@ -266,7 +266,7 @@ export default function CalmarcaPage() {
             <h2 className="max-w-2xl font-serif text-3xl sm:text-4xl">
               Menos tempo organizando a agenda, mais tempo com quem você atende
             </h2>
-            <ul className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
+            <ul className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {RECURSOS.map((r) => (
                 <li key={r.titulo}>
                   <r.icone className="h-6 w-6 text-[#A9CBBE]" aria-hidden />

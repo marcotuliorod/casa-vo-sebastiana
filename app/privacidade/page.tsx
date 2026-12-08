@@ -160,12 +160,12 @@ export default async function PrivacidadePage() {
               <li>
                 o serviço de agenda que a equipe usa (como o Google Agenda ou a agenda do celular), se ela
                 acompanhar os atendimentos por lá: recebe a data, o horário e o seu primeiro nome, e só recebe
-                o telefone e as observações se {r.oCurto} ligar essa opção;
+                o nome completo, o telefone e as observações se {r.oCurto} escolher mostrar esses detalhes;
               </li>
               {atendeOnline && (
                 <li>
                   no atendimento online, o serviço de vídeo escolhido {r.pelaCurto} (como Google Meet ou Zoom),
-                  com as regras desse serviço;
+                  onde acontece a conversa e que segue as próprias regras;
                 </li>
               )}
               <li>o Google Drive, onde ficam as cópias de segurança.</li>
@@ -177,11 +177,12 @@ export default async function PrivacidadePage() {
               Alguns serviços que usamos ficam em outros países: o servidor do site (Hostinger, com
               servidor nos Estados Unidos), o envio de e-mails (Resend, nos Estados Unidos) e as
               cópias de segurança (Google Drive, nos Estados Unidos)
-              {avisosWhatsApp ? '; quem pede os avisos pelo WhatsApp usa também o serviço da Meta, fora do Brasil' : ''}.
-              Os serviços de agenda e de vídeo citados acima também costumam guardar dados fora do Brasil. Esses serviços só guardam ou
+              {avisosWhatsApp ? '; quem pede os avisos pelo WhatsApp usa também o serviço da Meta, fora do Brasil' : ''}. Esses serviços só guardam ou
               entregam os dados para {r.oCurto} e para a Calmarca e não podem usá-los para outros fins. Escolhemos empresas
               que se comprometem, em contrato, a proteger dados pessoais. Ao autorizar o uso dos seus
-              dados, você também concorda com esse envio.
+              dados, você também concorda com esse envio.{' '}
+              Os serviços de agenda e de vídeo citados acima são escolhidos {r.pelaCurto} ou pela equipe, seguem
+              as próprias regras e também costumam guardar dados fora do Brasil.
             </p>
           </Secao>
 

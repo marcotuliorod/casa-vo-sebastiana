@@ -171,7 +171,7 @@ function LinhaMedium({
                 )}
               >
                 <CalendarDays className="h-3.5 w-3.5" />
-                Agenda no celular
+                Link da agenda
               </button>
             )}
 
@@ -179,7 +179,7 @@ function LinhaMedium({
             <button
               onClick={() => setEditando(!editando)}
               title={`Editar ${termos.profissional}`}
-              className="flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-brand"
+              className="-mx-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-xs font-medium text-gray-500 hover:text-brand sm:min-h-0"
             >
               {editando ? <X className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}
               {editando ? 'Fechar' : 'Editar'}
@@ -195,7 +195,7 @@ function LinhaMedium({
                   : `${medium.ativo ? 'Desativar' : 'Reativar'} ${termos.profissional}`
               }
               className={cn(
-                'flex items-center gap-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50',
+                '-mx-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0',
                 medium.ativo ? 'text-red-600 hover:text-red-700' : 'text-green-700 hover:text-green-800'
               )}
             >
@@ -233,7 +233,7 @@ function LinhaMedium({
               <button
                 onClick={() => setConfirmandoExcluir(true)}
                 title={`Excluir ${termos.profissional}`}
-                className="flex items-center gap-1.5 text-xs font-medium text-red-400 hover:text-red-600"
+                className="-mx-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-xs font-medium text-red-400 hover:text-red-600 sm:min-h-0"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Excluir
@@ -278,8 +278,8 @@ function LinhaMedium({
       {vendoAgenda && medium.ativo && (
         <AdminCardSub>
           <p className="text-sm text-gray-600 mb-3">
-            Envie este link para {medium.nome}. Na agenda do Google ou do celular, ele mostra só os atendimentos de{' '}
-            {medium.nome}. O mesmo link também fica na área pessoal, aberta pelo &quot;Copiar acesso&quot;.
+            Envie este link para {medium.nome}. Na agenda do Google ou do celular, ele mostra só os atendimentos dessa pessoa. O mesmo link também aparece na área pessoal (o endereço que você
+            copia em &quot;Copiar acesso&quot;).
           </p>
           <LinkDaAgenda
             link={linkDaAgenda(enderecoDoNegocio, medium.token_agenda)}
@@ -357,7 +357,7 @@ function LinhaMedium({
                   className="h-8 text-sm"
                 />
                 <p id={`sala-ajuda-${medium.id}`} className="text-xs text-gray-500">
-                  Se ficar em branco, usamos o link do negócio.
+                  Se ficar em branco, vale o link do negócio.
                 </p>
               </div>
             </div>
@@ -368,7 +368,7 @@ function LinhaMedium({
             )}
             <div className="flex gap-2">
               <SubmitButton label="Salvar" />
-              <Button type="button" variant="outline" size="sm" onClick={() => setEditando(false)}>
+              <Button type="button" variant="outline" className="h-10" onClick={() => setEditando(false)}>
                 Cancelar
               </Button>
             </div>
@@ -449,7 +449,7 @@ export function MediunsManager({ mediuns, enderecoDoNegocio, limite }: MediunsMa
                   aria-describedby="link_sala-ajuda"
                 />
                 <p id="link_sala-ajuda" className="text-xs text-gray-500">
-                  Se ficar em branco, usamos o link do negócio.
+                  Se ficar em branco, vale o link do negócio.
                 </p>
               </div>
             </div>

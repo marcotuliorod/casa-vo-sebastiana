@@ -182,10 +182,10 @@ export default function PrivacidadeCalmarcaPage() {
         </p>
         <p>
           <strong>Agenda no Google ou no celular e salas de vídeo, por escolha do negócio.</strong> Quando o negócio ou
-          {' '}um profissional assina a própria agenda pelo link do painel, o serviço de agenda escolhido por ele (Google,
-          Apple ou Microsoft, por exemplo) passa a copiar os atendimentos e a guardar essa cópia, com as regras dele e
-          fora do Brasil. Por padrão, cada compromisso leva só o horário e o primeiro nome do cliente; telefone e
-          observações só entram se o negócio ligar essa opção. No atendimento online, a conversa acontece no serviço de
+          {' '}um profissional assina a própria agenda pelo link que recebe na Calmarca, o serviço de agenda que essa pessoa escolheu
+          (Google, Apple ou Microsoft, por exemplo) passa a copiar os atendimentos e a guardar essa cópia, com as regras
+          desse serviço e fora do Brasil. Por padrão, cada compromisso leva só o horário e o primeiro nome do cliente; nome completo,
+          telefone e observações só entram se o negócio ligar essa opção. No atendimento online, a conversa acontece no serviço de
           vídeo escolhido pelo negócio (Google Meet, Zoom ou outro); a Calmarca só guarda e envia o link da sala. Esses
           serviços não são fornecedores da Calmarca: quem decide usá-los é o negócio. O link da agenda é secreto e pode
           ser trocado a qualquer momento no painel.

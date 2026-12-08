@@ -116,9 +116,9 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
             </div>
 
             {sala.online && (
-              <div className="flex items-start gap-2 text-sm text-gray-700">
-                <Video className="h-4 w-4 mt-0.5 text-brand flex-shrink-0" aria-hidden="true" />
-                <div className="flex-1 space-y-2">
+              <div className="space-y-2 text-sm text-gray-700">
+                <div className="flex items-start gap-2">
+                  <Video className="h-4 w-4 mt-0.5 text-brand flex-shrink-0" aria-hidden="true" />
                   <p>
                     <span className="font-medium text-gray-900">Atendimento online, por vídeo.</span>{' '}
                     {agendamento.status === 'pendente'
@@ -127,15 +127,15 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
                         ? 'O link da sala será enviado antes do horário.'
                         : null}
                   </p>
-                  {agendamento.status === 'confirmado' && sala.linkSala && (
+                </div>
+                {agendamento.status === 'confirmado' && sala.linkSala && (
                     <Button asChild className="h-11 w-full sm:w-auto bg-brand hover:bg-brand-hover">
                       <a href={sala.linkSala} target="_blank" rel="noopener noreferrer">
                         <Video className="h-4 w-4 mr-1.5" aria-hidden="true" />
-                        Entrar na sessão ↗
+                        Entrar na sessão
                       </a>
                     </Button>
                   )}
-                </div>
               </div>
             )}
 
@@ -170,7 +170,15 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
               Adicionar à minha agenda
             </h2>
             <div className="grid grid-cols-2 gap-2">
-              <Button asChild className="w-full h-12 bg-brand hover:bg-brand-hover">
+              <Button
+                asChild
+                variant={sala.online ? 'outline' : 'default'}
+                className={
+                  sala.online
+                    ? 'w-full h-12 border-brand text-brand hover:bg-brand-light'
+                    : 'w-full h-12 bg-brand hover:bg-brand-hover'
+                }
+              >
                 <a href={linkGoogleAgenda(compromisso)} target="_blank" rel="noopener noreferrer">
                   <CalendarPlus className="h-4 w-4 mr-1.5" aria-hidden="true" />
                   Google Agenda

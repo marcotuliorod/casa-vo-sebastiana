@@ -5,7 +5,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { CalendarPlus, Check, Copy, Loader2, RefreshCw } from 'lucide-react'
+import { CalendarPlus, Check, ChevronDown, Copy, Loader2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { linkAssinarNoGoogle, linkWebcal } from '@/lib/agendamento/link-agenda'
 
@@ -71,23 +71,24 @@ export function LinkDaAgenda({ link, rotulo, gerarNovo }: Props) {
         </Button>
       </div>
 
-      <details className="rounded-lg border bg-white px-3 py-2 text-sm text-gray-700">
-        <summary className="flex min-h-11 cursor-pointer items-center font-medium text-gray-800 sm:min-h-0 sm:py-1">
+      <details className="group rounded-lg border bg-white px-3 py-2 text-sm text-gray-700">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-medium text-gray-800 sm:min-h-0 sm:py-1 [&::-webkit-details-marker]:hidden">
           Como assinar
+          <ChevronDown className="h-4 w-4 text-gray-500 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
         <ol className="mt-2 list-decimal space-y-1.5 pl-5">
           <li>
             <strong>Google Agenda:</strong> no computador, clique em &quot;Assinar no Google Agenda&quot; e confirme. Ou,
-            no Google Agenda, vá em Outras agendas, &quot;+&quot;, &quot;Do URL&quot; e cole o link. Depois, a agenda
+            no Google Agenda, vá em &quot;Outras agendas&quot;, &quot;+&quot;, &quot;Do URL&quot; e cole o link. Depois, a agenda
             aparece também no celular.
           </li>
           <li>
-            <strong>iPhone, Mac ou Outlook:</strong> toque em &quot;iPhone, Mac ou Outlook&quot; e confirme a
+            <strong>iPhone, Mac ou Outlook:</strong> toque ou clique em &quot;iPhone, Mac ou Outlook&quot; e confirme a
             assinatura.
           </li>
           <li>
-            Os horários novos aparecem sozinhos. O Google costuma atualizar em algumas horas (pode levar até 12
-            horas); o iPhone e o Outlook, em geral, mais rápido.
+            Os horários novos aparecem sozinhos. O Google costuma atualizar em algumas horas (às vezes leva até um
+            dia); o iPhone e o Outlook, em geral, mais rápido.
           </li>
           <li>
             Quem tiver este link vê a agenda. Não compartilhe com mais ninguém.{' '}
@@ -100,15 +101,19 @@ export function LinkDaAgenda({ link, rotulo, gerarNovo }: Props) {
 
       {gerarNovo ? (
         confirmando ? (
-          <div role="group" aria-label="Confirmar novo link" className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-gray-700">
+          <div
+            role="group"
+            aria-label="Confirmar novo link"
+            className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm"
+          >
+            <span className="w-full text-amber-900">
               O link atual vai parar de funcionar, e quem já assinou vai precisar assinar de novo. Gerar novo link?
             </span>
-            <Button type="button" size="sm" disabled={gerando} onClick={trocar} className="h-9 bg-brand hover:bg-brand-hover">
+            <Button type="button" size="sm" variant="outline" disabled={gerando} onClick={trocar} className="h-11 sm:h-9 border-amber-400 bg-white text-amber-900 hover:bg-amber-100">
               {gerando ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : null}
               Sim, gerar
             </Button>
-            <Button type="button" size="sm" variant="outline" className="h-9" onClick={() => setConfirmando(false)}>
+            <Button type="button" size="sm" variant="outline" className="h-11 sm:h-9 bg-white" onClick={() => setConfirmando(false)}>
               Não
             </Button>
           </div>

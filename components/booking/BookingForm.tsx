@@ -96,7 +96,7 @@ export function BookingForm({ data, horaInicio, horaFim, profissional, whatsapp,
       <AppointmentSummary data={data} horaInicio={horaInicio} horaFim={horaFim} profissional={profissional} />
 
       {modalidade === 'online' && (
-        <p className="flex items-start gap-2 rounded-xl border border-brand-muted/30 bg-brand-suave/40 p-3 text-sm text-brand-dark">
+        <p className="flex items-start gap-2 rounded-xl border border-brand-muted/50 p-3 text-sm text-brand-dark">
           <Video className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
           <span>O atendimento é online, por vídeo. O link da sala chega por e-mail junto com a confirmação.</span>
         </p>
@@ -129,7 +129,7 @@ export function BookingForm({ data, horaInicio, horaFim, profissional, whatsapp,
               <span>{rotulo}</span>
             </label>
           ))}
-          <p className="text-xs text-gray-600">No online, o link da sala chega por e-mail junto com a confirmação.</p>
+          <p className="text-xs text-gray-600">Se escolher online, o link da sala chega por e-mail junto com a confirmação.</p>
           {erroDo('formato') && (
             <p id="formato-erro" role="alert" className="text-xs text-brand-error">{erroDo('formato')}</p>
           )}

@@ -132,7 +132,7 @@ export function CasaForm({ info, whatsappDisponivel = false }: { info: InfoCasa;
             {/* Só presencial: o campo some, mas o link fica guardado para quando voltar a atender online */}
             <div className={cn(modalidade === 'presencial' && 'hidden')}>
               <Campo nome="link_sala" rotulo="Link da sala online" valor={info.linkSala} estado={estado}
-                maxLength={500} tipo="url" placeholder="https://meet.google.com/..."
+                maxLength={500} tipo={modalidade === 'presencial' ? 'text' : 'url'} placeholder="https://meet.google.com/..."
                 ajuda={`O link fixo da sua sala no Google Meet, no Zoom ou em outro serviço. Vai no e-mail de confirmação e no lembrete de quem marcou online. Cada ${termos.profissional} pode ter o próprio link na página de ${termos.profissionais}.`} />
             </div>
           </fieldset>
@@ -153,7 +153,7 @@ export function CasaForm({ info, whatsappDisponivel = false }: { info: InfoCasa;
               </Label>
             </div>
             <p className="text-xs text-gray-500 -mt-2">
-              {`Desmarcado, cada compromisso mostra só o horário e o primeiro nome de quem marcou. É o mais discreto, porque a agenda do celular costuma aparecer na tela de bloqueio e fica à vista de quem tem acesso ao aparelho. Os links para assinar estão no fim desta página.`}
+              {`Com a opção desmarcada, cada compromisso mostra só o horário e o primeiro nome de quem marcou. É o mais discreto, porque a agenda do celular costuma aparecer na tela de bloqueio e fica à vista de quem tem acesso ao aparelho. Os links para assinar estão no fim desta página.`}
             </p>
           </fieldset>
 

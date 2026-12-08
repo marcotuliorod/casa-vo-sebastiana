@@ -59,7 +59,7 @@ function CardAgendamento({
                 href={linkSala}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-2 font-medium text-brand underline-offset-2 hover:underline"
+                className="ml-2 inline-flex min-h-11 items-center font-medium text-brand underline-offset-2 hover:underline"
               >
                 Entrar na sessão ↗
               </a>
@@ -199,11 +199,10 @@ export default async function MediumPage({ params }: Props) {
         {/* Link de assinatura: os atendimentos assumidos aparecem na agenda do celular */}
         <section aria-labelledby="titulo-agenda">
           <h2 id="titulo-agenda" className="text-base font-semibold text-gray-800 mb-1">
-            Na sua agenda do celular
+            Agenda no Google ou no celular
           </h2>
           <p className="text-sm text-gray-600 mb-3">
-            Assine uma vez no Google Agenda ou no celular, e os atendimentos que você assumir passam a aparecer sozinhos
-            na agenda que você já usa.
+            Assine uma vez e os seus atendimentos passam a aparecer sozinhos na agenda que você já usa.
           </p>
           <div className="bg-white rounded-xl border p-4">
             <LinkDaAgenda link={linkDaAgenda(endereco, medium.token_agenda)} rotulo="Link da minha agenda" />
