@@ -74,6 +74,38 @@ describe('salvarInfoCasa', () => {
     )
   })
 
+  it('sem os campos novos, fica presencial, sem sala e com a agenda discreta', async () => {
+    expect(await salvarInfoCasa(null, form())).toEqual({ ok: true })
+    expect(values).toHaveBeenCalledWith(
+      expect.objectContaining({ modalidade: 'presencial', linkSala: null, agendaDetalhada: false })
+    )
+  })
+
+  it('grava atendimento online, link da sala e agenda detalhada', async () => {
+    const r = await salvarInfoCasa(
+      null,
+      form({ modalidade: 'ambos', link_sala: 'https://meet.google.com/abc-defg-hij', agenda_detalhada: 'sim' })
+    )
+    expect(r).toEqual({ ok: true })
+    expect(values).toHaveBeenCalledWith(
+      expect.objectContaining({
+        modalidade: 'ambos',
+        linkSala: 'https://meet.google.com/abc-defg-hij',
+        agendaDetalhada: true,
+      })
+    )
+  })
+
+  it('recusa modalidade desconhecida e link de sala sem https', async () => {
+    expect(await salvarInfoCasa(null, form({ modalidade: 'hibrido' }))).toEqual(
+      expect.objectContaining({ campo: 'modalidade' })
+    )
+    expect(await salvarInfoCasa(null, form({ link_sala: 'meet.google.com/x' }))).toEqual(
+      expect.objectContaining({ campo: 'link_sala' })
+    )
+    expect(values).not.toHaveBeenCalled()
+  })
+
   it('aceita tudo em branco (apaga as informações)', async () => {
     const vazio = Object.fromEntries(
       ['endereco', 'link_mapa', 'email_contato', 'telefone_contato', 'orientacoes', 'politica_cancelamento', 'responsavel_dados'].map((c) => [c, ''])

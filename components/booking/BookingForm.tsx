@@ -13,10 +13,11 @@ import { Textarea } from '@/components/ui/textarea'
 import { criarAgendamento, type EstadoFormAgendamento } from '@/lib/actions/booking'
 import { formatarDataExtensoTitulo } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
-import { Loader2 } from 'lucide-react'
+import { Loader2, MapPin, Video } from 'lucide-react'
 import { LinkNegocio as Link } from '@/components/negocio/LinkNegocio'
 import { useIdentidade } from '@/components/negocio/PrefixoNegocio'
 import { referencias } from '@/lib/negocio/identidade'
+import type { Modalidade } from '@/lib/agendamento/sala'
 
 interface BookingFormProps {
   data: string
@@ -26,6 +27,8 @@ interface BookingFormProps {
   profissional?: { id: string; nome: string }
   /** Oferece os avisos pelo WhatsApp (negócio com os avisos ligados) */
   whatsapp?: boolean
+  /** Presencial, online ou os dois (quem agenda escolhe) */
+  modalidade?: Modalidade
 }
 
 
@@ -63,7 +66,7 @@ function SubmitButton() {
   )
 }
 
-export function BookingForm({ data, horaInicio, horaFim, profissional, whatsapp }: BookingFormProps) {
+export function BookingForm({ data, horaInicio, horaFim, profissional, whatsapp, modalidade = 'presencial' }: BookingFormProps) {
   const identidade = useIdentidade()
   const [estado, action] = useActionState<EstadoFormAgendamento, FormData>(
     criarAgendamento,
@@ -76,7 +79,7 @@ export function BookingForm({ data, horaInicio, horaFim, profissional, whatsapp 
   const NOTAS_MAX = 500
 
   // Campos que mostram o próprio erro; os demais (data, horário) vão para a caixa geral
-  const CAMPOS_COM_ERRO = ['nome', 'telefone', 'email', 'notas', 'consentimento']
+  const CAMPOS_COM_ERRO = ['formato', 'nome', 'telefone', 'email', 'notas', 'consentimento']
   const erroGeral = estado?.erro && !CAMPOS_COM_ERRO.includes(estado.campo ?? '') ? estado.erro : null
   const erroDo = (campo: string) => (estado?.campo === campo ? estado.erro : undefined)
   const acessivel = (campo: string) =>
@@ -91,6 +94,47 @@ export function BookingForm({ data, horaInicio, horaFim, profissional, whatsapp 
       <CampoIsca />
 
       <AppointmentSummary data={data} horaInicio={horaInicio} horaFim={horaFim} profissional={profissional} />
+
+      {modalidade === 'online' && (
+        <p className="flex items-start gap-2 rounded-xl border border-brand-muted/50 p-3 text-sm text-brand-dark">
+          <Video className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
+          <span>O atendimento é online, por vídeo. O link da sala chega por e-mail junto com a confirmação.</span>
+        </p>
+      )}
+
+      {modalidade === 'ambos' && (
+        <fieldset
+          className="space-y-2"
+          aria-describedby={erroDo('formato') ? 'formato-erro' : undefined}
+        >
+          <legend className="text-sm font-medium">Formato do atendimento *</legend>
+          {[
+            { valor: 'presencial', rotulo: 'Presencial', Icone: MapPin },
+            { valor: 'online', rotulo: 'Online, por vídeo', Icone: Video },
+          ].map(({ valor, rotulo, Icone }) => (
+            <label
+              key={valor}
+              htmlFor={`formato-${valor}`}
+              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-gray-200 bg-white p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-light"
+            >
+              <input
+                id={`formato-${valor}`}
+                name="formato"
+                type="radio"
+                value={valor}
+                required
+                className="h-5 w-5 flex-shrink-0 accent-brand-dark"
+              />
+              <Icone className="h-4 w-4 flex-shrink-0 text-brand" aria-hidden="true" />
+              <span>{rotulo}</span>
+            </label>
+          ))}
+          <p className="text-xs text-gray-600">Se escolher online, o link da sala chega por e-mail junto com a confirmação.</p>
+          {erroDo('formato') && (
+            <p id="formato-erro" role="alert" className="text-xs text-brand-error">{erroDo('formato')}</p>
+          )}
+        </fieldset>
+      )}
 
       {erroGeral && (
         <div role="alert" className="rounded-lg bg-brand-error/10 border border-brand-error/30 p-3 text-sm text-brand-error space-y-2">

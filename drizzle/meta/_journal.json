@@ -176,6 +176,13 @@
       "when": 1796433795410,
       "tag": "0024_chamados_e_erros",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796738791843,
+      "tag": "0025_atendimento_online_agenda",
+      "breakpoints": true
     }
   ]
 }

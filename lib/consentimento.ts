@@ -8,8 +8,8 @@ export const MENSAGEM_CONSENTIMENTO = 'Para continuar, marque a autorização de
  * data sempre que o texto mudar: cada cadastro guarda a versão que a pessoa aceitou
  * (prova do consentimento, LGPD art. 8º §2º).
  */
-export const VERSAO_TEXTOS_LGPD = '1.5'
-export const DATA_TEXTOS_LGPD = '2026-12-05'
+export const VERSAO_TEXTOS_LGPD = '1.6'
+export const DATA_TEXTOS_LGPD = '2026-12-08'
 
 /** Prazo de guarda do cadastro depois do último atendimento (apagado pelo cron). */
 export const RETENCAO_CADASTRO_ANOS = 2

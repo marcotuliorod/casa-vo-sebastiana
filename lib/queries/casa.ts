@@ -9,6 +9,7 @@ import { negocioAtual } from '@/lib/negocio/atual'
 import { negocioPadraoId } from '@/lib/negocio/contexto'
 import { identidadeDoNegocio } from '@/lib/negocio/identidade-servidor'
 import { IDENTIDADE_NEUTRA, type Identidade } from '@/lib/negocio/identidade'
+import { modalidadeValida, type Modalidade } from '@/lib/agendamento/sala'
 
 export interface InfoCasa {
   endereco: string | null
@@ -24,6 +25,12 @@ export interface InfoCasa {
   whatsappAvisos: boolean
   /** Celular do negócio que recebe os avisos pelo WhatsApp. Não aparece no site. */
   whatsappDono: string | null
+  /** Atendimento presencial, online ou os dois (lib/agendamento/sala.ts). */
+  modalidade: Modalidade
+  /** Link fixo da sala online do negócio; cada profissional pode ter o seu. */
+  linkSala: string | null
+  /** Links de assinatura da agenda com nome completo, telefone e observações (padrão: discreto). */
+  agendaDetalhada: boolean
   /** Nome, artigo, logo e textos do negócio (lib/negocio/identidade). */
   identidade: Identidade
   /** É o negócio padrão do servidor (a Casa): os e-mails saem do endereço dele, e não do da Calmarca. */
@@ -41,6 +48,9 @@ export const INFO_CASA_VAZIA: InfoCasa = {
   emailRepasse: null,
   whatsappAvisos: false,
   whatsappDono: null,
+  modalidade: 'presencial',
+  linkSala: null,
+  agendaDetalhada: false,
   identidade: IDENTIDADE_NEUTRA,
 }
 
@@ -73,6 +83,9 @@ const infoDoNegocio = cache(async (negocioId: string): Promise<Omit<InfoCasa, 'i
       emailRepasse: linha.emailRepasse,
       whatsappAvisos: linha.whatsappAvisos,
       whatsappDono: linha.whatsappDono,
+      modalidade: modalidadeValida(linha.modalidade),
+      linkSala: linha.linkSala,
+      agendaDetalhada: linha.agendaDetalhada,
     }
   } catch (erro) {
     console.error('[Casa] Falha ao ler as informações da Casa:', erro instanceof Error ? erro.message : erro)

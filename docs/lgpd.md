@@ -45,6 +45,7 @@ advogado**; os pontos do fim deste documento devem ser validados por um profissi
 | Base legal | Consentimento específico e destacado (art. 11, I), registrado com data e versão do texto |
 | Quem acessa | Equipe da Casa (painel com login); médiuns (primeiro nome até assumir; nome, telefone e observações do próprio atendimento) |
 | Operadores | Hostinger (servidor, EUA); Resend (e-mail, EUA); Google Drive (cópias de segurança criptografadas, EUA) |
+| Agenda assinada e vídeo (desde 08/12/2026) | Escolha do negócio, não operadores da Calmarca: quem assina o link da agenda faz o serviço de agenda (Google, Apple, Microsoft) copiar os atendimentos; padrão discreto (horário e primeiro nome); nome completo, telefone e observações só se o negócio ligar. O atendimento online acontece no serviço de vídeo do negócio (Meet, Zoom); a Calmarca só guarda e envia o link da sala. Citado nas duas políticas (Calmarca 0.9, negócios 1.6) |
 | Transferência internacional | Sim (art. 33): informada na política e incluída na autorização; contratos (DPA) dos fornecedores a guardar |
 | Prazos | Cadastro: 2 anos após o último atendimento (apagado pelo cron). Registros de e-mail: 90 dias. Cópias: 15 dias no servidor, 30 dias no Google Drive |
 | Segurança | Painel só por link no e-mail de pessoas autorizadas; acesso ao servidor só por chave; banco não exposto à internet; cópias criptografadas antes de ir para o Drive; HTTPS; cabeçalhos de segurança |

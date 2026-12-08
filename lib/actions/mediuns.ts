@@ -8,6 +8,7 @@ import { db } from '@/lib/db'
 import { agendamentos, mediuns } from '@/lib/db/schema'
 import { mensagemErro } from '@/lib/db/errors'
 import { doNegocio } from '@/lib/negocio/contexto'
+import { avisarSeSalaMudou, salaAtual } from '@/lib/agendamento/aviso-sala'
 
 // Médium assume um agendamento disponível
 export async function assumirAgendamento(
@@ -40,6 +41,8 @@ export async function assumirAgendamento(
     return { erro: 'Este agendamento já foi assumido por outra pessoa da equipe.' }
   }
 
+  const salaAntes = await salaAtual(agendamentoId).catch(() => null)
+
   // Atribui o médium só se o atendimento ainda estiver livre e ativo, na mesma
   // operação: se dois médiuns clicarem juntos, só o primeiro fica com ele.
   try {
@@ -62,6 +65,8 @@ export async function assumirAgendamento(
   } catch (erro) {
     return { erro: mensagemErro(erro) }
   }
+
+  await avisarSeSalaMudou(agendamentoId, salaAntes)
 
   revalidatePath(`/portal/${mediumToken}`)
   revalidatePath('/admin/agendamentos') // GAP-05: sincroniza admin quando médium assume

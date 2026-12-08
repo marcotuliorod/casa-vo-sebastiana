@@ -67,7 +67,8 @@ vi.mock('@/lib/email/templates', () => {
 import { db } from '@/lib/db'
 import { enviarEmail } from '@/lib/email/cliente'
 import { emailNovoAgendamentoAdmin, emailCancelamentoAdmin } from '@/lib/email/templates'
-import { clientes, emailQueue, logsEmail } from '@/lib/db/schema'
+import { agendamentos, clientes, emailQueue, logsEmail } from '@/lib/db/schema'
+import { getInfoCasa, INFO_CASA_VAZIA } from '@/lib/queries/casa'
 import { getSlotsDisponiveis } from '@/lib/queries/availability'
 import { getEvento, contarInscritosOcorrencia } from '@/lib/queries/eventos'
 import type { Evento } from '@/types/database'
@@ -343,6 +344,7 @@ describe('criarAgendamento — agenda por profissional', () => {
       id: PROF,
       nome: 'Ana',
       especialidade: null,
+      linkSala: null,
       email: 'ana@exemplo.com',
     })
     const inseridos = capturarInserts()
@@ -429,6 +431,41 @@ describe('criarAgendamento — validação no servidor', () => {
     const resultado = await criarAgendamento(null, formAgendamento({ nome: 'A'.repeat(121) }))
 
     expect(resultado).toEqual({ erro: 'Nome muito longo', campo: 'nome' })
+  })
+})
+
+describe('criarAgendamento — presencial ou online', () => {
+  afterEach(() => {
+    vi.mocked(getInfoCasa).mockResolvedValue(INFO_CASA_VAZIA)
+  })
+
+  it('negócio só presencial grava como presencial', async () => {
+    const inseridos = capturarInserts()
+    mkEnvio()
+    await criarAgendamento(null, formAgendamento({ formato: 'online' }))
+    expect(inseridos.get(agendamentos)).toEqual([expect.objectContaining({ online: false })])
+  })
+
+  it('negócio só online grava como online, sem perguntar', async () => {
+    vi.mocked(getInfoCasa).mockResolvedValue({ ...INFO_CASA_VAZIA, modalidade: 'online' })
+    const inseridos = capturarInserts()
+    mkEnvio()
+    await criarAgendamento(null, formAgendamento())
+    expect(inseridos.get(agendamentos)).toEqual([expect.objectContaining({ online: true })])
+  })
+
+  it('nos dois formatos, exige a escolha e grava a escolhida', async () => {
+    vi.mocked(getInfoCasa).mockResolvedValue({ ...INFO_CASA_VAZIA, modalidade: 'ambos' })
+    expect(await criarAgendamento(null, formAgendamento())).toEqual({
+      erro: 'Escolha se o atendimento vai ser presencial ou online.',
+      campo: 'formato',
+    })
+    expect(mockDb.insert).not.toHaveBeenCalled()
+
+    const inseridos = capturarInserts()
+    mkEnvio()
+    await criarAgendamento(null, formAgendamento({ formato: 'online' }))
+    expect(inseridos.get(agendamentos)).toEqual([expect.objectContaining({ online: true })])
   })
 })
 
@@ -645,6 +682,7 @@ describe('avisos à Casa por e-mail', () => {
         dataAgendada: '2025-04-01',
         horaInicio: '09:00',
         horaFim: '10:00',
+        online: false,
       },
     },
     {

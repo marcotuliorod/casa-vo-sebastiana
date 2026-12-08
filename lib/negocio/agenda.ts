@@ -51,10 +51,16 @@ export async function profissionaisComAgenda(): Promise<ProfissionalDaAgenda[]> 
 /** Profissional ativo do negócio atual, pelo id (null se não existir ou estiver inativo). */
 export async function profissionalAtivo(
   id: string | null | undefined
-): Promise<(ProfissionalDaAgenda & { email: string | null }) | null> {
+): Promise<(ProfissionalDaAgenda & { email: string | null; linkSala: string | null }) | null> {
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return null
   const [linha] = await db
-    .select({ id: mediuns.id, nome: mediuns.nome, especialidade: mediuns.especialidade, email: mediuns.email })
+    .select({
+      id: mediuns.id,
+      nome: mediuns.nome,
+      especialidade: mediuns.especialidade,
+      email: mediuns.email,
+      linkSala: mediuns.linkSala,
+    })
     .from(mediuns)
     .where(and(doNegocio(mediuns), eq(mediuns.id, id), eq(mediuns.ativo, true)))
     .limit(1)

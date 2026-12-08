@@ -6,13 +6,25 @@ import { CasaForm } from './CasaForm'
 import { whatsappConfigurado } from '@/lib/whatsapp/cliente'
 import { IdentidadeForm, ImagemForm, LogoForm } from './IdentidadeForm'
 import { TesteEmailContato } from './TesteEmailContato'
+import { codigoAgendaDoNegocio } from '@/lib/queries/agenda-assinada'
+import { urlDoNegocio } from '@/lib/negocio/atual'
+import { linkDaAgenda } from '@/lib/agendamento/link-agenda'
+import { LinkDaAgenda } from '@/components/agenda/LinkDaAgenda'
+import { gerarNovoLinkAgenda } from '@/lib/actions/admin'
+import { AdminCard, AdminCardBody } from '@/components/admin/AdminCard'
 
 export const metadata = {
   title: 'Informações do negócio',
 }
 
 export default async function CasaPage() {
-  const [info, dados] = await Promise.all([getInfoCasa(), getDadosDoNegocio()])
+  const [info, dados, codigoAgenda, endereco] = await Promise.all([
+    getInfoCasa(),
+    getDadosDoNegocio(),
+    codigoAgendaDoNegocio(),
+    urlDoNegocio(),
+  ])
+
 
   return (
     <div className="space-y-5 max-w-2xl">
@@ -43,6 +55,29 @@ export default async function CasaPage() {
         <CasaForm info={info} whatsappDisponivel={whatsappConfigurado()} />
         <TesteEmailContato destino={emailDeContato(info)} />
       </section>
+
+      {codigoAgenda ? (
+        <section className="space-y-3" aria-labelledby="titulo-agenda">
+          <h2 id="titulo-agenda" className="text-lg font-semibold text-gray-900">
+            Agenda no Google ou no celular
+          </h2>
+          <AdminCard>
+            <AdminCardBody>
+              <p className="text-sm text-gray-600 mb-3">
+                Com este link, todos os atendimentos e eventos do negócio aparecem na agenda que você já usa. Cada{' '}
+                {info.identidade.termos.profissional} tem um link separado, só com a própria agenda, na página de{' '}
+                {info.identidade.termos.profissionais}. Para mostrar mais ou menos detalhes, use a opção &quot;Agenda no
+                Google ou no celular&quot; acima.
+              </p>
+              <LinkDaAgenda
+                link={linkDaAgenda(endereco, codigoAgenda)}
+                rotulo="Link da agenda do negócio"
+                gerarNovo={gerarNovoLinkAgenda}
+              />
+            </AdminCardBody>
+          </AdminCard>
+        </section>
+      ) : null}
     </div>
   )
 }

@@ -3,6 +3,7 @@
 // cuja assinatura cancelada chegou ao fim e exclusão dos desligados há 90 dias.
 // Disparado pelo container `cron` do Docker Compose (ver docker/cron/)
 
+import { salaDoAgendamento } from '@/lib/agendamento/sala-servidor'
 import { NextRequest, NextResponse } from 'next/server'
 import { and, eq, gte, isNotNull, lt, lte, ne } from 'drizzle-orm'
 import { db } from '@/lib/db'
@@ -258,6 +259,7 @@ async function processarNegocio({
       tokenPublico: ag.token_publico,
       baseUrl,
       casa: infoCasa,
+      ...(await salaDoAgendamento(ag, infoCasa)),
     })
 
     if (await enviarLembrete(ag.id, ag.clientes.email, email)) {

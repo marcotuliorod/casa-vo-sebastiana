@@ -129,6 +129,14 @@ export const negocios = pgTable(
      * grade de horários e o cliente escolhe com quem quer ser atendido.
      */
     agendaPorProfissional: boolean("agenda_por_profissional").notNull().default(false),
+    /**
+     * Código secreto do link de assinatura da agenda do negócio inteiro (Google Agenda,
+     * iPhone, Outlook): /portal/agenda/<código>.ics. Gerar outro invalida o antigo.
+     */
+    tokenAgenda: text("token_agenda")
+      .notNull()
+      .unique("negocios_token_agenda_unique")
+      .default(sql`encode(gen_random_bytes(24), 'hex')`),
   },
   (t) => [check("negocios_genero_valido", sql`${t.genero} in ('f', 'm', 'n')`)],
 );
@@ -355,6 +363,16 @@ export const mediuns = pgTable("mediuns", {
     .notNull()
     .unique("mediuns_token_acesso_unique")
     .default(sql`encode(gen_random_bytes(24), 'hex')`),
+  /** Link fixo da sala de atendimento online (Zoom, Meet...); vazio = o do negócio. */
+  linkSala: text("link_sala"),
+  /**
+   * Código secreto do link de assinatura da agenda deste profissional (separado do
+   * acesso ao portal): /portal/agenda/<código>.ics. Gerar outro invalida o antigo.
+   */
+  tokenAgenda: text("token_agenda")
+    .notNull()
+    .unique("mediuns_token_agenda_unique")
+    .default(sql`encode(gen_random_bytes(24), 'hex')`),
   ativo: boolean("ativo").notNull().default(true),
   criadoEm: timestamp("criado_em", { withTimezone: true })
     .notNull()
@@ -432,6 +450,8 @@ export const agendamentos = pgTable(
      * "um atendimento por horário" passa a valer por profissional (ver 0015).
      */
     porProfissional: boolean("por_profissional").notNull().default(false),
+    /** Atendimento online: o cliente recebe o link da sala (lib/agendamento/sala.ts). */
+    online: boolean("online").notNull().default(false),
     tokenPublico: text("token_publico")
       .notNull()
       .unique("agendamentos_token_publico_unique")
@@ -560,10 +580,18 @@ export const configuracoesCasa = pgTable("configuracoes_casa", {
   whatsappAvisos: boolean("whatsapp_avisos").notNull().default(false),
   // Celular que recebe pelo WhatsApp os avisos de novo pedido, remarcação e cancelamento
   whatsappDono: text("whatsapp_dono"),
+  // Atendimento online (lib/agendamento/sala.ts): presencial, online ou os dois
+  modalidade: text("modalidade").notNull().default("presencial"),
+  // Link fixo da sala online do negócio (Zoom, Meet...); cada profissional pode ter o seu
+  linkSala: text("link_sala"),
+  // Links de assinatura da agenda: mostrar nome completo, telefone e observações (padrão: só o primeiro nome)
+  agendaDetalhada: boolean("agenda_detalhada").notNull().default(false),
   atualizadoEm: timestamp("atualizado_em", { withTimezone: true })
     .notNull()
     .defaultNow(),
-});
+}, (t) => [
+  check("configuracoes_casa_modalidade_valida", sql`${t.modalidade} in ('presencial', 'online', 'ambos')`),
+]);
 
 // ─── recados ─────────────────────────────────────────────────
 

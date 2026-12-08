@@ -8,6 +8,10 @@ import { formatarDataExtensoTitulo } from '@/lib/utils/date'
 import { formatarTelefone } from '@/lib/utils/phone'
 import type { AgendamentoComCliente } from '@/types/database'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
+import { getInfoCasa } from '@/lib/queries/casa'
+import { urlDoNegocio } from '@/lib/negocio/atual'
+import { linkDaAgenda } from '@/lib/agendamento/link-agenda'
+import { LinkDaAgenda } from '@/components/agenda/LinkDaAgenda'
 
 interface Props {
   params: Promise<{ token: string }>
@@ -25,10 +29,13 @@ function CardAgendamento({
   ag,
   acao,
   completo,
+  linkSala = null,
 }: {
   ag: AgendamentoComCliente
   acao: React.ReactNode
   completo: boolean
+  /** Sala de quem assumiu, para os atendimentos online */
+  linkSala?: string | null
 }) {
   return (
     <div className="bg-white rounded-xl border p-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
@@ -42,6 +49,23 @@ function CardAgendamento({
         <p className="text-sm text-gray-600">
           {completo ? ag.clientes.nome : primeiroNome(ag.clientes.nome)}
         </p>
+        {ag.online && (
+          <p className="text-sm text-gray-700">
+            <span className="inline-flex items-center rounded-full border border-brand-muted bg-brand-light px-2 py-0.5 text-xs font-medium text-brand-dark">
+              Online
+            </span>
+            {completo && linkSala ? (
+              <a
+                href={linkSala}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-2 inline-flex min-h-11 items-center font-medium text-brand underline-offset-2 hover:underline"
+              >
+                Entrar na sessão ↗
+              </a>
+            ) : null}
+          </p>
+        )}
         {completo && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <p className="text-sm text-gray-600 whitespace-nowrap">{formatarTelefone(ag.clientes.telefone)}</p>
@@ -70,12 +94,15 @@ export default async function MediumPage({ params }: Props) {
 
   if (!medium) notFound()
 
-  const [meus, disponiveis, recados, identidade] = await Promise.all([
+  const [meus, disponiveis, recados, identidade, info, endereco] = await Promise.all([
     getAgendamentosDoMedium(medium.id),
     getAgendamentosDisponiveisMedium(),
     listarRecados(),
     getIdentidade(),
+    getInfoCasa(),
+    urlDoNegocio(),
   ])
+  const minhaSala = medium.link_sala || info.linkSala
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -120,6 +147,7 @@ export default async function MediumPage({ params }: Props) {
                   key={ag.id}
                   ag={ag}
                   completo
+                  linkSala={minhaSala}
                   acao={
                     <MediumActions
                       agendamentoId={ag.id}
@@ -166,6 +194,19 @@ export default async function MediumPage({ params }: Props) {
               ))}
             </div>
           )}
+        </section>
+
+        {/* Link de assinatura: os atendimentos assumidos aparecem na agenda do celular */}
+        <section aria-labelledby="titulo-agenda">
+          <h2 id="titulo-agenda" className="text-base font-semibold text-gray-800 mb-1">
+            Agenda no Google ou no celular
+          </h2>
+          <p className="text-sm text-gray-600 mb-3">
+            Assine uma vez e os seus atendimentos passam a aparecer sozinhos na agenda que você já usa.
+          </p>
+          <div className="bg-white rounded-xl border p-4">
+            <LinkDaAgenda link={linkDaAgenda(endereco, medium.token_agenda)} rotulo="Link da minha agenda" />
+          </div>
         </section>
       </main>
 

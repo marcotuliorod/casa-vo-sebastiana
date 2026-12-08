@@ -12,9 +12,10 @@ import { getInfoCasa } from '@/lib/queries/casa'
 import { InfoCasaBloco } from '@/components/shared/InfoCasaBloco'
 import { formatarDataExtensoTitulo } from '@/lib/utils/date'
 import { formatarTelefone } from '@/lib/utils/phone'
-import { Clock, Phone, CheckCircle2, CalendarPlus, Download } from 'lucide-react'
+import { Clock, Phone, CheckCircle2, CalendarPlus, Download, Video } from 'lucide-react'
 import { linkGoogleAgenda } from '@/lib/agendamento/calendario'
 import { compromissoDoAgendamento } from '@/lib/agendamento/compromisso'
+import { salaDoAgendamento } from '@/lib/agendamento/sala-servidor'
 import { caminhoDoNegocio } from '@/lib/negocio/atual'
 import { getIdentidade } from '@/lib/negocio/identidade-servidor'
 import { referencias } from '@/lib/negocio/identidade'
@@ -46,6 +47,7 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
     eventoId: agendamento.evento_id,
   })
   const infoCasa = await getInfoCasa()
+  const sala = await salaDoAgendamento(agendamento, infoCasa)
   const mostrarRemarcado = Boolean(remarcado) && podeCancel
   const compromisso =
     agendamento.status === 'confirmado' ? await compromissoDoAgendamento(agendamento, infoCasa) : null
@@ -113,6 +115,30 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
               </p>
             </div>
 
+            {sala.online && (
+              <div className="space-y-2 text-sm text-gray-700">
+                <div className="flex items-start gap-2">
+                  <Video className="h-4 w-4 mt-0.5 text-brand flex-shrink-0" aria-hidden="true" />
+                  <p>
+                    <span className="font-medium text-gray-900">Atendimento online, por vídeo.</span>{' '}
+                    {agendamento.status === 'pendente'
+                      ? 'O link da sala chega por e-mail junto com a confirmação.'
+                      : agendamento.status === 'confirmado' && !sala.linkSala
+                        ? 'O link da sala será enviado antes do horário.'
+                        : null}
+                  </p>
+                </div>
+                {agendamento.status === 'confirmado' && sala.linkSala && (
+                    <Button asChild className="h-11 w-full sm:w-auto bg-brand hover:bg-brand-hover">
+                      <a href={sala.linkSala} target="_blank" rel="noopener noreferrer">
+                        <Video className="h-4 w-4 mr-1.5" aria-hidden="true" />
+                        Entrar na sessão
+                      </a>
+                    </Button>
+                  )}
+              </div>
+            )}
+
             <p className="flex items-center gap-2 text-sm text-gray-600">
               <Phone className="h-4 w-4 text-brand flex-shrink-0" aria-hidden="true" />
               <span>
@@ -144,7 +170,15 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
               Adicionar à minha agenda
             </h2>
             <div className="grid grid-cols-2 gap-2">
-              <Button asChild className="w-full h-12 bg-brand hover:bg-brand-hover">
+              <Button
+                asChild
+                variant={sala.online ? 'outline' : 'default'}
+                className={
+                  sala.online
+                    ? 'w-full h-12 border-brand text-brand hover:bg-brand-light'
+                    : 'w-full h-12 bg-brand hover:bg-brand-hover'
+                }
+              >
                 <a href={linkGoogleAgenda(compromisso)} target="_blank" rel="noopener noreferrer">
                   <CalendarPlus className="h-4 w-4 mr-1.5" aria-hidden="true" />
                   Google Agenda
@@ -160,7 +194,7 @@ export default async function AgendamentoPage({ params, searchParams }: Props) {
           </section>
         )}
 
-        {podeCancel && <InfoCasaBloco info={infoCasa} comOrientacoes className="mt-4" />}
+        {podeCancel && <InfoCasaBloco info={infoCasa} comOrientacoes semLocal={sala.online} className="mt-4" />}
 
         {/* Ações */}
         <div className="mt-4 space-y-3">

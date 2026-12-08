@@ -25,6 +25,10 @@ export interface Medium {
   telefone: string | null
   email: string | null
   token_acesso: string
+  /** Link fixo da sala online deste profissional; vazio = o do negócio */
+  link_sala: string | null
+  /** Código do link de assinatura da agenda deste profissional */
+  token_agenda: string
   ativo: boolean
   criado_em: string
 }
@@ -61,6 +65,8 @@ export interface Agendamento {
   evento_id: string | null
   /** Marcado na agenda do profissional (agenda por profissional) */
   por_profissional?: boolean
+  /** Atendimento online (recebe o link da sala) */
+  online?: boolean
   token_publico: string
   lembrete_enviado: boolean
   criado_em: string

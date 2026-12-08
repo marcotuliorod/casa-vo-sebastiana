@@ -81,6 +81,9 @@ describe('templates de e-mail', () => {
       emailRepasse: null,
       whatsappAvisos: false,
       whatsappDono: null,
+      modalidade: 'presencial' as const,
+      linkSala: null,
+      agendaDetalhada: false,
       identidade: IDENTIDADE_CASA,
     }
 

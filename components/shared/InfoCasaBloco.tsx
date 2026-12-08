@@ -10,13 +10,16 @@ interface Props {
   info: InfoCasa
   /** Mostrar as orientações e a política de cancelamento (página do agendamento) */
   comOrientacoes?: boolean
+  /** Atendimento online: sem endereço nem mapa */
+  semLocal?: boolean
   className?: string
 }
 
-export function InfoCasaBloco({ info, comOrientacoes = false, className }: Props) {
+export function InfoCasaBloco({ info, comOrientacoes = false, semLocal = false, className }: Props) {
   const email = emailDeContato(info)
   const telefone = info.telefoneContato
-  const temLocal = Boolean(info.endereco || info.linkMapa)
+  // Negócio só online não mostra endereço em lugar nenhum
+  const temLocal = !semLocal && info.modalidade !== 'online' && Boolean(info.endereco || info.linkMapa)
   const temContato = Boolean(email || telefone)
   const temOrientacoes = comOrientacoes && Boolean(info.orientacoes || info.politicaCancelamento)
   if (!temLocal && !temContato && !temOrientacoes) return null

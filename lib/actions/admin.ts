@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { and, count, eq, gt, inArray, isNull, lt, notInArray, or, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { agendamentos, clientes, datasBloqueadas, eventos, gradeHorarios, mediuns } from '@/lib/db/schema'
+import { agendamentos, clientes, datasBloqueadas, eventos, gradeHorarios, mediuns, negocios } from '@/lib/db/schema'
 import { mensagemErro, codigoPg } from '@/lib/db/errors'
 import { verificarAdmin } from '@/lib/auth/admin'
 import {
@@ -21,10 +21,15 @@ import { listaDeEmails } from '@/lib/email/cliente'
 import { getInfoCasa } from '@/lib/queries/casa'
 import { apagarClienteComHistorico } from '@/lib/db/clientes'
 import type { AppointmentStatus } from '@/types/database'
-import { doNegocio, negocioDaConsulta } from '@/lib/negocio/contexto'
-import { urlDoNegocio } from '@/lib/negocio/atual'
+import { comoOperacaoGeral, doNegocio, negocioDaConsulta } from '@/lib/negocio/contexto'
+import { negocioAtual, urlDoNegocio } from '@/lib/negocio/atual'
 import { mudarProfissionaisAtivas } from '@/lib/negocio/limites'
 import { erroDasFaixas, FORMATO_HORA, horariosDasFaixas, NOMES_DIAS, type Faixa } from '@/lib/agendamento/faixas'
+import { linkSalaValido } from '@/lib/agendamento/sala'
+import { salaDoAgendamento } from '@/lib/agendamento/sala-servidor'
+import { avisarSeSalaMudou, salaAtual } from '@/lib/agendamento/aviso-sala'
+import { linkGoogleAgenda } from '@/lib/agendamento/calendario'
+import { compromissoDaEquipe } from '@/lib/agendamento/compromisso-equipe'
 
 
 /** Dados do agendamento usados nos e-mails ao consulente. */
@@ -93,7 +98,11 @@ export async function atualizarStatusAgendamento(
       await enviarEmailComFila({
         agendamentoId: antes.id,
         para: listaDeEmails(antes.cliente.email),
-        email: emailAgendamentoConfirmado({ ...info, tituloEvento: antes.evento?.titulo }),
+        email: emailAgendamentoConfirmado({
+          ...info,
+          ...(await salaDoAgendamento(antes, info.casa)),
+          tituloEvento: antes.evento?.titulo,
+        }),
         evento: 'confirmacao_casa',
         tipo: 'confirmacao_casa',
       })
@@ -379,6 +388,13 @@ const schemaMedium = z.object({
   especialidade: z.string().optional(),
   telefone: z.string().optional(),
   email: z.string().trim().toLowerCase().email('E-mail inválido').optional().or(z.literal('')),
+  // Sala do atendimento online (Zoom, Meet...): endereço completo, começando com https://
+  link_sala: z
+    .string()
+    .trim()
+    .max(500, 'Link da sala muito longo')
+    .refine((v) => v === '' || linkSalaValido(v), 'Link da sala: cole o endereço completo, começando com https://')
+    .optional(),
 })
 
 export async function criarMedium(
@@ -395,7 +411,7 @@ export async function criarMedium(
     return { erro: resultado.error.issues[0].message }
   }
 
-  const { nome, especialidade, telefone, email } = resultado.data
+  const { nome, especialidade, telefone, email, link_sala } = resultado.data
   // Profissional acima das incluídas no plano Espaço: o dono confirma o acréscimo
   const confirmouExtra = formData.get('confirmar_extra') === 'sim'
 
@@ -409,6 +425,7 @@ export async function criarMedium(
           especialidade: especialidade || null,
           telefone: telefone || null,
           email: email || null,
+          linkSala: link_sala || null,
         })
       },
       confirmouExtra
@@ -464,6 +481,7 @@ export async function atribuirMedium(
   const erroAuth = await verificarAdmin()
   if (erroAuth) return { erro: erroAuth }
 
+  const salaAntes = await salaAtual(agendamentoId).catch(() => null)
   try {
     await db
       .update(agendamentos)
@@ -490,6 +508,8 @@ export async function atribuirMedium(
       ])
 
       if (ag && medium?.email) {
+        const casa = await getInfoCasa()
+        const sala = await salaDoAgendamento(ag, casa)
         await enviarEmailComFila({
           agendamentoId: ag.id,
           para: [medium.email],
@@ -499,7 +519,25 @@ export async function atribuirMedium(
             dataAgendada: ag.dataAgendada,
             horaInicio: ag.horaInicio.slice(0, 5),
             horaFim: ag.horaFim.slice(0, 5),
-            casa: await getInfoCasa(),
+            casa,
+            ...sala,
+            linkGoogleAgenda: linkGoogleAgenda(
+              compromissoDaEquipe(
+                {
+                  tokenPublico: ag.tokenPublico,
+                  dataAgendada: ag.dataAgendada,
+                  horaInicio: ag.horaInicio,
+                  horaFim: ag.horaFim,
+                  // Link fixo: o compromisso não muda depois, então sai sem o "A confirmar"
+                  status: 'confirmado',
+                  online: ag.online,
+                  notas: ag.notas,
+                  nomeCliente: ag.cliente.nome,
+                  telefoneCliente: ag.cliente.telefone,
+                },
+                { detalhada: casa.agendaDetalhada, linkSala: sala.linkSala, endereco: casa.endereco }
+              )
+            ),
           }),
           evento: null,
           tipo: 'medium',
@@ -509,6 +547,8 @@ export async function atribuirMedium(
       console.error('[E-mail] Falha ao avisar médium:', err)
     }
   }
+
+  await avisarSeSalaMudou(agendamentoId, salaAntes)
 
   revalidatePath('/admin/agendamentos')
   revalidatePath('/admin') // BUG-07: sincroniza Dashboard após atribuição de médium
@@ -784,6 +824,8 @@ export async function editarAgendamento(
           tokenPublico: antes.tokenPublico,
           baseUrl: await urlDoNegocio(),
           casa: await getInfoCasa(),
+          ...(await salaDoAgendamento(antes, await getInfoCasa())),
+          confirmado: antes.status === 'confirmado',
         }),
         evento: 'alteracao',
         tipo: 'alteracao',
@@ -902,7 +944,7 @@ export async function editarMedium(
   const resultado = schemaMedium.safeParse(dados)
   if (!resultado.success) return { erro: resultado.error.issues[0].message }
 
-  const { nome, especialidade, telefone, email } = resultado.data
+  const { nome, especialidade, telefone, email, link_sala } = resultado.data
 
   try {
     await db
@@ -912,6 +954,7 @@ export async function editarMedium(
         especialidade: especialidade || null,
         telefone: telefone || null,
         email: email || null,
+        linkSala: link_sala || null,
       })
       .where(and(doNegocio(mediuns), eq(mediuns.id, id)))
   } catch (erro) {
@@ -950,5 +993,37 @@ export async function excluirMedium(id: string): Promise<{ erro?: string }> {
   revalidatePath('/admin/profissionais')
   revalidatePath('/admin/agendamentos')
   revalidatePath('/admin/assinatura')
+  return {}
+}
+
+// ─── Link de assinatura da agenda ────────────────────────────
+
+/**
+ * Gera um novo código para o link de assinatura da agenda (do negócio inteiro, ou de
+ * um profissional). O link antigo para de funcionar na hora: quem assinava precisa
+ * assinar de novo com o novo link.
+ */
+export async function gerarNovoLinkAgenda(mediumId?: string | null): Promise<{ erro?: string }> {
+  const erroAuth = await verificarAdmin()
+  if (erroAuth) return { erro: erroAuth }
+
+  const novo = sql`encode(gen_random_bytes(24), 'hex')`
+  try {
+    if (mediumId) {
+      const prof = await profissionalDaAcao(mediumId)
+      if ('erro' in prof) return prof
+      await db.update(mediuns).set({ tokenAgenda: novo }).where(and(doNegocio(mediuns), eq(mediuns.id, mediumId)))
+    } else {
+      const negocioId = await negocioAtual()
+      await comoOperacaoGeral(() =>
+        db.update(negocios).set({ tokenAgenda: novo }).where(eq(negocios.id, negocioId))
+      )
+    }
+  } catch (erro) {
+    return { erro: mensagemErro(erro) }
+  }
+
+  revalidatePath('/admin/profissionais')
+  revalidatePath('/admin/negocio')
   return {}
 }
