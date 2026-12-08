@@ -36,6 +36,7 @@ export default async function PrivacidadePage() {
   const [infoCasa, identidade] = await Promise.all([getInfoCasa(), getIdentidade()])
   // Avisos pelo WhatsApp: a Meta só entra na lista quando o negócio usa (lib/whatsapp)
   const avisosWhatsApp = infoCasa.whatsappAvisos && whatsappConfigurado()
+  const atendeOnline = infoCasa.modalidade !== 'presencial'
   const r = referencias(identidade)
   const t = identidade.termos
   // Quem decide sobre os dados (LGPD, art. 5º, VI) é o negócio; a Calmarca opera o sistema
@@ -156,6 +157,17 @@ export default async function PrivacidadePage() {
                   de cada aviso, só para entregá-lo;
                 </li>
               )}
+              <li>
+                o serviço de agenda que a equipe usa (como o Google Agenda ou a agenda do celular), se ela
+                acompanhar os atendimentos por lá: recebe a data, o horário e o seu primeiro nome, e só recebe
+                o telefone e as observações se {r.oCurto} ligar essa opção;
+              </li>
+              {atendeOnline && (
+                <li>
+                  no atendimento online, o serviço de vídeo escolhido {r.pelaCurto} (como Google Meet ou Zoom),
+                  com as regras desse serviço;
+                </li>
+              )}
               <li>o Google Drive, onde ficam as cópias de segurança.</li>
             </Lista>
           </Secao>
@@ -165,7 +177,8 @@ export default async function PrivacidadePage() {
               Alguns serviços que usamos ficam em outros países: o servidor do site (Hostinger, com
               servidor nos Estados Unidos), o envio de e-mails (Resend, nos Estados Unidos) e as
               cópias de segurança (Google Drive, nos Estados Unidos)
-              {avisosWhatsApp ? '; quem pede os avisos pelo WhatsApp usa também o serviço da Meta, fora do Brasil' : ''}. Esses serviços só guardam ou
+              {avisosWhatsApp ? '; quem pede os avisos pelo WhatsApp usa também o serviço da Meta, fora do Brasil' : ''}.
+              Os serviços de agenda e de vídeo citados acima também costumam guardar dados fora do Brasil. Esses serviços só guardam ou
               entregam os dados para {r.oCurto} e para a Calmarca e não podem usá-los para outros fins. Escolhemos empresas
               que se comprometem, em contrato, a proteger dados pessoais. Ao autorizar o uso dos seus
               dados, você também concorda com esse envio.
