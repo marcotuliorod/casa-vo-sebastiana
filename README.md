@@ -334,8 +334,8 @@ e os dados que já existiam passaram a ser dela.
   com o papel `app_negocio` e `app.negocio_id` = negócio atual, e esse papel só lê e só grava
   linhas desse negócio. Se um filtro for esquecido no código, o banco barra. Sem negócio definido,
   nada aparece.
-- **Operação geral:** manutenção que vale para todos os negócios de uma vez (hoje, só apagar
-  registros de e-mail antigos no cron) roda dentro de `comoOperacaoGeral(...)`, sem a barreira.
+- **Operação geral:** leituras e manutenção que valem para a plataforma toda (cron, lista de
+  negócios, logo e ícone, membros, limites, chamados) rodam dentro de `comoOperacaoGeral(...)`, sem a barreira.
   Use só para isso.
 - `__tests__/db/isolamento-negocios.integration.test.ts` cria um segundo negócio e confere que
   nenhum dado de um aparece no outro.
@@ -409,12 +409,14 @@ Histórico dos e-mails enviados ao cliente (avisos ao negócio e a quem atende n
 #### `email_queue`
 E-mails que falharam, reenviados pelo cron: `destinatarios` (vírgula), `assunto`, `texto`, `html`, `tipo` (`confirmacao`, `lembrete_24h`, `cancelamento`, `admin`, `medium`), `tentativas`/`max_tentativas`, `status` (`pendente`, `enviado`, `falhou`) e `proximo_retry`.
 
-### Autorização — camada de aplicação, não RLS
+### Autorização — aplicação e banco (RLS)
 
-Diferente do Supabase, este Postgres não usa Row Level Security. Toda autorização é feita na camada de aplicação:
+A autorização tem duas camadas. No banco, o Row Level Security (migração 0009 e seguintes) separa os dados por negócio
+(ver "Segunda barreira no banco (RLS)" acima): cada negócio só lê e só grava as próprias linhas. Quem pode
+fazer o quê é decidido na camada de aplicação:
 - `proxy.ts` protege `/admin/*` (sessão Auth.js válida + `ADMIN_EMAILS`).
 - Cada Server Action de mutação em `lib/actions/*` chama `verificarAdmin()` (`lib/auth/admin.ts`) antes de tocar o banco.
-- Rotas públicas (agendamento, cancelamento, portal de quem atende via token) não exigem sessão — a validação é o token em si (`token_publico`/`token_acesso`), não uma policy de banco.
+- Rotas públicas (agendamento, cancelamento, portal de quem atende via token) não exigem sessão: quem pode agir é decidido pelo token (`token_publico`/`token_acesso`). A busca roda dentro do negócio do endereço, com o RLS valendo como nas demais consultas.
 
 ---
 
@@ -734,7 +736,7 @@ por e-mail. Voltar versão, restaurar backup, trocar segredos e alertas: [`docs/
 
 ### 5. Backups
 
-O container `backup` (`docker/backup/backup.sh`) roda `pg_dump --format=custom` **todo dia às 03:00 (America/Sao_Paulo; 06:00 UTC)** e mantém os dumps dos últimos 14 dias no volume `backup_data`. Detalhes:
+O container `backup` (`docker/backup/backup.sh`) roda `pg_dump --format=custom` **todo dia às 03:00 (America/Sao_Paulo; 06:00 UTC)** e mantém os dumps dos últimos 14 dias no volume `backup_data` (`RETENTION_DAYS=14`: cada dump é apagado no primeiro ciclo depois de passar de 15 dias completos). Detalhes:
 
 - Ao subir o container, faz um dump imediato só se não houver nenhum das últimas 24h (deploys e restarts não geram dumps extras).
 - O dump é gravado como `.tmp` e só vira `backup_AAAAMMDD_HHMMSS.dump` se o `pg_dump` terminar com sucesso; em falha o parcial é apagado e o erro aparece em `docker compose logs backup`.
@@ -826,7 +828,7 @@ Acesse `/admin/disponibilidade` → seção "Bloquear Data" → selecione a data
 | Telefone | E.164 normalizado | Chave única do cliente; links `wa.me` para contato manual |
 | Timezone | `America/Sao_Paulo` via date-fns-tz | Evita bugs de horário de verão e UTC offset |
 | `useFormStatus` | Extraído em componente filho | Deve ser chamado dentro do form, não no componente que contém `<form>` |
-| RLS não recriada no Postgres novo | Autorização só na camada de aplicação | Todo acesso a dados já passava por um client privilegiado (equivalente ao `service_role`); RLS nunca foi o mecanismo real de enforcement — ver seção "Autorização" acima |
+| Separação por negócio no banco | RLS do Postgres (migração 0009 e seguintes), além dos filtros no código | Toda consulta, exceto as operações gerais (`comoOperacaoGeral`), roda com o papel `app_negocio` e com o negócio atual definido (`lib/db/isolamento.ts`); se um filtro for esquecido no código, o banco bloqueia o acesso. As permissões (quem é admin, tokens públicos) continuam na camada de aplicação — ver seção "Autorização" acima |
 | Config do Auth.js dividida (edge/full) | `config.edge.ts` sem adapter + `config.ts` completa | O adapter Drizzle carrega o driver `postgres` (Node/TCP), incompatível com o Edge Runtime onde `proxy.ts` roda — mesmo com sessão JWT, só o *import* do adapter já quebraria o proxy |
 | Erros do driver Postgres | `.cause.code`, não `.code` | drizzle-orm envolve o erro original num `DrizzleQueryError` — `lib/db/errors.ts` centraliza a extração |
 | Postgres sem porta exposta | Só a rede interna do Compose | App e banco no mesmo Compose — nenhuma porta do Postgres é publicada, reduzindo a superfície de ataque |

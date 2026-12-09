@@ -55,7 +55,9 @@ Só existe **uma** versão anterior guardada (a do deploy imediatamente anterior
 
 ## Restaurar um backup
 
-Os backups diários ficam no volume `backup_data` (15 dias) e são copiados para o Google Drive
+Os backups diários ficam no volume `backup_data` por 14 dias (`RETENTION_DAYS=14` em
+`docker/backup/backup.sh`: cada dump é apagado no primeiro ciclo depois de passar de 15 dias
+completos) e são copiados para o Google Drive
 às 04:00 (horário de Brasília), **criptografados**, onde ficam por 30 dias
 (`~/bin/backup-offsite.sh` no servidor, fora do repositório; log em `~/backup-offsite.log`).
 

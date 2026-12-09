@@ -120,8 +120,9 @@ export default function TermosPage() {
           <li>Não há fidelidade nem multa de cancelamento.</li>
           <li>
             Com mais de {PRAZO_SUSPENSAO_DIAS} dias de atraso, a conta fica suspensa até o pagamento: a página de
-            agendamento sai do ar e o painel mostra só a assinatura e a exportação de dados. Os dados não são apagados
-            durante a suspensão, e tudo volta a funcionar assim que o pagamento é confirmado.
+            agendamento sai do ar e o painel mostra só a assinatura, a exportação de dados e o canal para relatar
+            problemas ao suporte. Os dados não são apagados durante a suspensão, e tudo volta a funcionar assim que o
+            pagamento é confirmado.
           </li>
           <li>
             Podemos reajustar os preços avisando com pelo menos 30 dias de antecedência. O novo valor vale a partir da

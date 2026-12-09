@@ -40,8 +40,8 @@ export function AvisoCobranca({
             A mensalidade que venceu em {formatarData(cobranca.vencidaEm)} ainda
             não foi paga. Se o pagamento não for feito, a partir de{" "}
             {formatarData(cobranca.suspendeEm)} a página de agendamento sai do
-            ar e o painel fica limitado à assinatura e à exportação de dados até
-            que ele seja confirmado. {linkAssinatura}
+            ar e o painel fica limitado à assinatura, à exportação de dados e ao
+            canal para relatar problemas até que o pagamento seja confirmado. {linkAssinatura}
           </p>
         </div>
       </div>
@@ -64,7 +64,7 @@ export function AvisoCobranca({
           A mensalidade que venceu em {formatarData(cobranca.vencidaEm)} está
           com mais de {PRAZO_SUSPENSAO_DIAS} dias de atraso. Até o pagamento, a
           página de agendamento fica fora do ar e o painel mostra só a
-          assinatura e a exportação de dados. {linkAssinatura}
+          assinatura, a exportação de dados e o canal para relatar problemas. {linkAssinatura}
         </p>
       </div>
     </div>

@@ -23,7 +23,7 @@ export type UsuarioDoPainel = AdminUser & {
   soExportacao: boolean
   /**
    * O negócio aberto no painel está suspenso por atraso na mensalidade: só entra em
-   * Assinatura e Exportar dados até o pagamento (lib/negocio/suspensao.ts). Nunca
+   * Assinatura, Exportar dados e Relatar problema até o pagamento (lib/negocio/suspensao.ts). Nunca
    * vale para a plataforma.
    */
   suspenso: boolean
