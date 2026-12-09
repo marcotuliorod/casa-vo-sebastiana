@@ -168,7 +168,7 @@ const DIFERENCIAIS = [
     icone: Link2,
     titulo: 'Seu endereço, só seu',
     texto:
-      'Em calmarca.com/seu-nome, o cliente vê só você ou o seu espaço, sem outros profissionais disputando a atenção na mesma página.',
+      'Em calmarca.com/seu-nome, o cliente vê só você ou o seu espaço, sem profissionais de fora disputando a atenção na mesma página.',
   },
 ]
 
