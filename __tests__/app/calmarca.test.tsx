@@ -58,7 +58,7 @@ describe('página da Calmarca', () => {
     render(<CalmarcaPage />)
     expect(screen.getByRole('heading', { name: 'Grátis' })).toBeInTheDocument()
     expect(screen.getByText(/Até 40 agendamentos confirmados por mês/)).toBeInTheDocument()
-    expect(screen.getByText('Teste grátis por 14 dias')).toBeInTheDocument()
+    expect(screen.getByText('Teste grátis de 14 dias')).toBeInTheDocument()
     expect(screen.queryByText(/Preço de fundador/)).not.toBeInTheDocument()
   })
 })

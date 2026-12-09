@@ -215,7 +215,7 @@ const PERGUNTAS = [
   },
   {
     p: 'Como funciona o pagamento?',
-    r: 'Assinatura mensal por Pix, cartão ou boleto, sem fidelidade e sem multa. Você pode cancelar quando quiser.',
+    r: 'Nos planos pagos, a assinatura é mensal, por Pix, cartão ou boleto, sem fidelidade e sem multa. Você pode cancelar quando quiser.',
   },
   {
     p: 'E se eu precisar de ajuda?',
@@ -403,10 +403,10 @@ export default function CalmarcaPage() {
             <Plano
               nome={solo.nome}
               valor={reais(solo.valorCentavos)}
-              para="Para quem atende sozinho."
+              para="Para quem atende sem equipe."
               itens={[
                 'Agendamentos sem limite',
-                'Grupos e vivências com vagas, sem limite de grupos abertos',
+                'Grupos e vivências com vagas',
                 'Confirmação e lembrete por e-mail',
                 `Painel no celular e no computador, com acesso para até ${LIMITES.solo.acessosPainel} pessoas`,
                 'Sua página sem a marca da Calmarca',
@@ -414,10 +414,10 @@ export default function CalmarcaPage() {
             />
             <Plano
               destaque
-              selo={`Teste grátis por ${TESTE_ESPACO_DIAS} dias`}
+              selo={`Teste grátis de ${TESTE_ESPACO_DIAS} dias`}
               nome={espaco.nome}
               valor={reais(espaco.valorCentavos)}
-              para="Para espaços com mais de uma pessoa atendendo."
+              para="Para espaços com equipe."
               itens={[
                 'Tudo do Solo',
                 `${LIMITES.espaco.profissionaisIncluidas} profissionais incluídas, cada uma com a própria agenda`,
@@ -531,10 +531,10 @@ function Plano({
 }) {
   return (
     <div
-      className={`relative rounded-2xl bg-white p-7 shadow-sm ${destaque ? 'ring-2 ring-[#2F5D55]' : 'ring-1 ring-[#E3E9E4]'}`}
+      className={`relative rounded-2xl p-7 shadow-sm ${destaque ? 'bg-[#EEF4F1] ring-2 ring-[#2F5D55]' : 'bg-white ring-1 ring-[#E3E9E4]'}`}
     >
       {selo && (
-        <p className="absolute -top-3 right-6 rounded-full bg-[#2F5D55] px-3 py-1 text-xs font-semibold text-white">
+        <p className="absolute -top-3 right-6 rounded-full bg-[#2F5D55] px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-white">
           {selo}
         </p>
       )}
