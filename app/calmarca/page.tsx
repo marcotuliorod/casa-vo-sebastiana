@@ -13,8 +13,13 @@ import {
   Clock,
   Link2,
   MailCheck,
+  MessageSquareOff,
   Palette,
+  Repeat,
   ShieldCheck,
+  Ticket,
+  Unlock,
+  UserCheck,
   Users,
   Video,
 } from 'lucide-react'
@@ -145,6 +150,44 @@ const RECURSOS = [
   },
 ]
 
+// Diferenciais aprovados no estudo de benchmark (09/12/2026): comparar por categoria, sem citar marcas
+const DIFERENCIAIS = [
+  {
+    icone: Unlock,
+    titulo: 'Sem fidelidade',
+    texto:
+      'Há plataformas que prendem você num contrato de 12 meses. Aqui a assinatura é mensal, e você cancela quando quiser, sem multa.',
+  },
+  {
+    icone: MessageSquareOff,
+    titulo: 'Sem taxa por mensagem',
+    texto:
+      'Há agendas que cobram à parte por lembrete enviado. Na Calmarca, a confirmação e o lembrete por e-mail já estão no preço.',
+  },
+  {
+    icone: Link2,
+    titulo: 'Seu endereço, só seu',
+    texto:
+      'Em calmarca.com/seu-nome, o cliente vê só você ou o seu espaço, sem outros profissionais disputando a atenção na mesma página.',
+  },
+]
+
+const GRUPOS = [
+  { icone: Users, texto: 'Rodas, vivências, workshops e aulas em grupo' },
+  {
+    icone: Repeat,
+    texto: 'Datas únicas ou que se repetem toda semana, a cada quinze dias ou todo mês',
+  },
+  {
+    icone: Ticket,
+    texto: 'Número de vagas por data: quando acabam, a inscrição se encerra',
+  },
+  {
+    icone: UserCheck,
+    texto: 'Inscrição pela mesma página da sua agenda, sem o cliente precisar criar conta',
+  },
+]
+
 const PERGUNTAS = [
   {
     p: 'Quando posso começar a usar?',
@@ -164,7 +207,7 @@ const PERGUNTAS = [
   },
   {
     p: 'Como funciona o pagamento?',
-    r: 'Assinatura mensal por Pix, cartão ou boleto. Você pode cancelar quando quiser.',
+    r: 'Assinatura mensal por Pix, cartão ou boleto, sem fidelidade e sem multa. Você pode cancelar quando quiser.',
   },
   {
     p: 'E se eu precisar de ajuda?',
@@ -222,6 +265,14 @@ export default function CalmarcaPage() {
                 Ver como funciona
               </a>
             </div>
+            <ul aria-label="Diferenciais" className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
+              {DIFERENCIAIS.map((d) => (
+                <li key={d.titulo} className="flex items-center gap-1.5 text-sm font-medium text-[#2F5D55]">
+                  <Check className="h-4 w-4 shrink-0 text-[#5E8A7E]" aria-hidden />
+                  {d.titulo}
+                </li>
+              ))}
+            </ul>
             <p className="mt-4 text-sm text-[#4F6B64]">
               Lançamento em março de 2027. Até lá, a entrada é por convite.
             </p>
@@ -278,11 +329,56 @@ export default function CalmarcaPage() {
           </div>
         </section>
 
+        {/* Grupos e vivências */}
+        <section
+          id="grupos"
+          className="mx-auto grid max-w-6xl scroll-mt-6 items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.1fr]"
+        >
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#3F6B60]">Grupos e vivências</p>
+            <h2 className="mt-3 text-balance font-serif text-3xl sm:text-4xl">
+              Sua roda de sexta com as vagas contadas
+            </h2>
+            <p className="mt-4 leading-relaxed text-[#4A6660]">
+              Rodas, workshops e aulas em grupo são parte do dia a dia do bem-estar, e muitas agendas de consultório
+              deixam isso de fora. Na Calmarca, elas ficam na mesma página das sessões individuais.
+            </p>
+          </div>
+          <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-[#E3E9E4] sm:p-8">
+            <ExemploEvento />
+            <ul className="mt-6 space-y-3 border-t border-[#E3E9E4] pt-6">
+              {GRUPOS.map((item) => (
+                <li key={item.texto} className="flex gap-3 text-sm leading-relaxed text-[#2F5D55]">
+                  <item.icone className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
+                  {item.texto}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Diferenciais */}
+        <section className="border-y border-[#E3E9E4] bg-white/60">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+            <h2 className="max-w-2xl text-balance font-serif text-3xl sm:text-4xl">Sem letra miúda</h2>
+            <ul className="mt-10 grid gap-6 md:grid-cols-3">
+              {DIFERENCIAIS.map((d) => (
+                <li key={d.titulo} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-[#E3E9E4]">
+                  <d.icone className="h-6 w-6 text-[#2F5D55]" aria-hidden />
+                  <h3 className="mt-3 text-lg font-semibold">{d.titulo}</h3>
+                  <p className="mt-2 leading-relaxed text-[#4A6660]">{d.texto}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         {/* Planos */}
         <section id="planos" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-20 sm:px-6">
           <h2 className="font-serif text-3xl sm:text-4xl">Planos</h2>
           <p className="mt-3 max-w-2xl text-[#4A6660]">
-            Preço fixo por mês, sem taxa por agendamento. Pix, cartão ou boleto, e você cancela quando quiser.
+            Preço fixo por mês, sem fidelidade e sem taxa por agendamento ou por mensagem. Pix, cartão ou boleto, e você
+            cancela quando quiser.
           </p>
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             <Plano
@@ -441,6 +537,29 @@ function Plano({
 }
 
 /** Ilustração de como o cliente vê a página de agendamento (dados de exemplo). */
+// Cartão ilustrativo de um evento com vagas, no estilo da página que o cliente vê
+function ExemploEvento() {
+  return (
+    <figure aria-label="Exemplo de evento com vagas na página do cliente" className="rounded-xl bg-[#F7F4EE] p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="font-semibold text-[#1E3833]">Roda de sexta · 19h</p>
+          <p className="mt-0.5 text-sm text-[#4A6660]">Toda sexta-feira · presencial</p>
+        </div>
+        <span className="shrink-0 rounded-full bg-[#EEF4F1] px-2.5 py-1 text-xs font-semibold text-[#2F5D55]">
+          3 vagas disponíveis
+        </span>
+      </div>
+      <div className="mt-4 h-1.5 rounded-full bg-[#E3E9E4]" aria-hidden>
+        <div className="h-full w-3/4 rounded-full bg-[#2F5D55]" />
+      </div>
+      <p className="mt-4 rounded-xl bg-[#2F5D55] py-3 text-center font-semibold text-white" aria-hidden>
+        Confirmar inscrição
+      </p>
+    </figure>
+  )
+}
+
 function ExemploAgenda() {
   const dias = [
     { semana: 'seg', dia: 8 },
