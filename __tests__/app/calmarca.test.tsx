@@ -53,4 +53,12 @@ describe('página da Calmarca', () => {
     expect(screen.getAllByText('Sem taxa por mensagem').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Seu endereço, só seu').length).toBeGreaterThan(0)
   })
+
+  it('mostra o plano Grátis e o teste do Espaço (lançamento de março de 2027)', () => {
+    render(<CalmarcaPage />)
+    expect(screen.getByRole('heading', { name: 'Grátis' })).toBeInTheDocument()
+    expect(screen.getByText(/Até 40 agendamentos confirmados por mês/)).toBeInTheDocument()
+    expect(screen.getByText('Teste grátis de 14 dias')).toBeInTheDocument()
+    expect(screen.queryByText(/Preço de fundador/)).not.toBeInTheDocument()
+  })
 })
