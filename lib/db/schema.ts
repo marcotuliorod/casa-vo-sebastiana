@@ -7,7 +7,8 @@
 //   - agendamentos_sem_sobreposicao (EXCLUDE USING GIST ... WHERE ...)
 //   - set_atualizado_em() + triggers BEFORE UPDATE
 //
-// RLS não foi recriada — autorização é só na camada de aplicação (ver Contexto do plano).
+// Separação por negócio: RLS do Postgres desde a migração 0009 (lib/db/isolamento.ts);
+// permissões (quem é admin, tokens públicos) ficam na camada de aplicação.
 
 import { randomUUID } from "crypto";
 import { sql, relations } from "drizzle-orm";

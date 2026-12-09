@@ -1,7 +1,7 @@
 // Suspensão por falta de pagamento (termos de uso, item 4): com mais de
 // PRAZO_SUSPENSAO_DIAS dias de atraso na mensalidade, o negócio fica suspenso.
 // Durante a suspensão, a página de agendamento sai do ar e o dono só entra nas
-// telas Assinatura e Exportar dados; nada é apagado. Quando o Asaas avisa que o
+// telas Assinatura, Exportar dados e Relatar problema; nada é apagado. Quando o Asaas avisa que o
 // pagamento entrou (app/api/webhooks/asaas), a assinatura volta a "ativa" e tudo
 // volta a funcionar na hora, sem ninguém precisar fazer nada.
 //
@@ -20,7 +20,7 @@ export type SituacaoDaCobranca =
   | { tipo: 'em-dia' }
   /** Pagamento atrasado, ainda dentro do prazo: o sistema funciona, com aviso no painel */
   | { tipo: 'atrasada'; vencidaEm: string; suspendeEm: string }
-  /** Atraso maior que o prazo: agenda fora do ar e painel só com Assinatura e Exportar dados */
+  /** Atraso maior que o prazo: agenda fora do ar e painel só com Assinatura, Exportar dados e Relatar problema */
   | { tipo: 'suspensa'; vencidaEm: string; suspensaDesde: string }
 
 /** Dia em que o negócio é suspenso, se a cobrança vencida em `vencidaEm` não for paga. */
