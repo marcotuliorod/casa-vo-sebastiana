@@ -43,4 +43,14 @@ describe('página da Calmarca', () => {
     expect(contato.querySelector('a[href="https://www.instagram.com/calmarca/"]')).not.toBeNull()
     expect(contato.querySelector('a[href="https://wa.me/5531998847215"]')).toHaveTextContent('WhatsApp (31) 99884-7215')
   })
+
+  it('destaca os diferenciais e os grupos com vagas', () => {
+    render(<CalmarcaPage />)
+    expect(screen.getByRole('heading', { name: 'Sem letra miúda' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Sua roda de sexta com as vagas contadas' })).toBeInTheDocument()
+    expect(screen.getByText('3 vagas disponíveis')).toBeInTheDocument()
+    expect(screen.getAllByText('Sem fidelidade').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Sem taxa por mensagem').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Seu endereço, só seu').length).toBeGreaterThan(0)
+  })
 })
