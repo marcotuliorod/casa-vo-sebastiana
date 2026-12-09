@@ -188,6 +188,10 @@ const GRUPOS = [
   },
 ]
 
+// Plano Grátis e teste do Espaço (estudo aprovado em 09/12/2026; no ar em 01/03/2027)
+const GRATIS_AGENDAMENTOS_MES = 40
+const TESTE_ESPACO_DIAS = 14
+
 const PERGUNTAS = [
   {
     p: 'Quando posso começar a usar?',
@@ -206,6 +210,10 @@ const PERGUNTAS = [
     r: 'Não. Você entra no painel pelo navegador, com um link de acesso enviado ao seu e-mail, sem senha para lembrar.',
   },
   {
+    p: 'Tem plano grátis?',
+    r: `Sim. O plano Grátis não tem prazo para acabar e inclui até ${GRATIS_AGENDAMENTOS_MES} agendamentos confirmados por mês, com 1 profissional. Se o seu espaço tem mais gente atendendo, teste o plano Espaço por ${TESTE_ESPACO_DIAS} dias, sem cartão. No fim do teste, você assina ou volta para o Grátis, e nada é apagado.`,
+  },
+  {
     p: 'Como funciona o pagamento?',
     r: 'Assinatura mensal por Pix, cartão ou boleto, sem fidelidade e sem multa. Você pode cancelar quando quiser.',
   },
@@ -222,7 +230,6 @@ const PERGUNTAS = [
 export default function CalmarcaPage() {
   const solo = PLANOS.solo
   const espaco = PLANOS.espaco
-  const fundador = PLANOS.fundador
 
   return (
     <div className="min-h-screen bg-[#F7F4EE] text-[#1E3833]">
@@ -373,27 +380,41 @@ export default function CalmarcaPage() {
           </div>
         </section>
 
-        {/* Planos */}
+        {/* Planos (a partir do lançamento de 01/03/2027: Grátis e teste do Espaço, estudo aprovado em 09/12/2026) */}
         <section id="planos" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-20 sm:px-6">
           <h2 className="font-serif text-3xl sm:text-4xl">Planos</h2>
           <p className="mt-3 max-w-2xl text-[#4A6660]">
-            Preço fixo por mês, sem fidelidade e sem taxa por agendamento ou por mensagem. Pix, cartão ou boleto, e você
-            cancela quando quiser.
+            Comece grátis e mude de plano quando precisar. Sem fidelidade e sem taxa por agendamento ou por mensagem.
+            Pix, cartão ou boleto, e você cancela quando quiser.
           </p>
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+            <Plano
+              nome="Grátis"
+              valor="R$ 0"
+              para="Para começar, sem prazo para acabar."
+              itens={[
+                `Até ${GRATIS_AGENDAMENTOS_MES} agendamentos confirmados por mês, contando as inscrições em grupos`,
+                '1 profissional e 1 acesso ao painel',
+                '1 grupo ou vivência com inscrições abertas por vez',
+                'Confirmação e lembrete por e-mail',
+                'Marca da Calmarca no rodapé da sua página',
+              ]}
+            />
             <Plano
               nome={solo.nome}
               valor={reais(solo.valorCentavos)}
               para="Para quem atende sozinho."
               itens={[
-                'Seu link de agendamento, sem limite de agendamentos',
+                'Agendamentos sem limite',
+                'Grupos e vivências com vagas, sem limite de grupos abertos',
                 'Confirmação e lembrete por e-mail',
-                'Grupos e vivências com vagas',
                 `Painel no celular e no computador, com acesso para até ${LIMITES.solo.acessosPainel} pessoas`,
+                'Sua página sem a marca da Calmarca',
               ]}
             />
             <Plano
               destaque
+              selo={`Teste grátis por ${TESTE_ESPACO_DIAS} dias`}
               nome={espaco.nome}
               valor={reais(espaco.valorCentavos)}
               para="Para espaços com mais de uma pessoa atendendo."
@@ -406,20 +427,12 @@ export default function CalmarcaPage() {
               ]}
             />
           </div>
-          <div className="mt-6 rounded-2xl border border-dashed border-[#5E8A7E] bg-[#EEF4F1] p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
-            <div>
-              <p className="font-semibold">Preço de fundador: {reais(fundador.valorCentavos)} por mês</p>
-              <p className="mt-1 text-sm text-[#4A6660]">
-                O plano Solo com preço especial para os 30 primeiros negócios, enquanto a assinatura estiver em dia.
-                Quem está na lista de espera tem prioridade.
-              </p>
-            </div>
-            <a
-              href="#lista"
-              className="mt-4 inline-flex shrink-0 items-center justify-center rounded-xl bg-[#2F5D55] px-5 py-3 font-semibold text-white hover:bg-[#244A43] sm:mt-0"
-            >
-              Entrar na lista
-            </a>
+          <div className="mt-6 rounded-2xl border border-dashed border-[#5E8A7E] bg-[#EEF4F1] p-6">
+            <p className="font-semibold">Teste o Espaço por {TESTE_ESPACO_DIAS} dias, sem cartão</p>
+            <p className="mt-1 text-sm text-[#4A6660]">
+              Cadastre a sua equipe e veja cada profissional com a própria agenda. No fim do teste, você assina ou volta
+              para o Grátis, e nada é apagado.
+            </p>
           </div>
         </section>
 
@@ -434,7 +447,7 @@ export default function CalmarcaPage() {
               </p>
               <ul className="mt-6 space-y-3 text-[#2F5D55]">
                 <li className="flex gap-3"><Check className="h-5 w-5 shrink-0" aria-hidden /> Ajuda para montar a primeira agenda</li>
-                <li className="flex gap-3"><Check className="h-5 w-5 shrink-0" aria-hidden /> Prioridade no preço de fundador</li>
+                <li className="flex gap-3"><Check className="h-5 w-5 shrink-0" aria-hidden /> Ajuda para escolher o plano certo</li>
                 <li className="flex gap-3"><Check className="h-5 w-5 shrink-0" aria-hidden /> Sua opinião entra no que vem a seguir</li>
               </ul>
             </div>
@@ -507,7 +520,9 @@ function Plano({
   para,
   itens,
   destaque = false,
+  selo,
 }: {
+  selo?: string
   nome: string
   valor: string
   para: string
@@ -516,8 +531,13 @@ function Plano({
 }) {
   return (
     <div
-      className={`rounded-2xl bg-white p-7 shadow-sm ${destaque ? 'ring-2 ring-[#2F5D55]' : 'ring-1 ring-[#E3E9E4]'}`}
+      className={`relative rounded-2xl bg-white p-7 shadow-sm ${destaque ? 'ring-2 ring-[#2F5D55]' : 'ring-1 ring-[#E3E9E4]'}`}
     >
+      {selo && (
+        <p className="absolute -top-3 right-6 rounded-full bg-[#2F5D55] px-3 py-1 text-xs font-semibold text-white">
+          {selo}
+        </p>
+      )}
       <h3 className="text-lg font-semibold">{nome}</h3>
       <p className="mt-1 text-sm text-[#4F6B64]">{para}</p>
       <p className="mt-5">
