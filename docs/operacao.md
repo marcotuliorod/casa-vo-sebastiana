@@ -185,7 +185,9 @@ Os volumes (`pgdata`, `backup_data`) **nunca** devem ser apagados.
 
 ## Alertas por e-mail
 
-O servidor manda e-mail para `ADMIN_EMAIL_NOTIFICACOES` quando:
+O servidor manda e-mail para o e-mail oficial da Calmarca (calmarca.agenda@gmail.com), como
+"Monitoramento Calmarca <contato@calmarca.com>", quando (`ALERTA_PARA` e `ALERTA_DE` no `.env`
+trocam destino e remetente):
 
 - um deploy falha (com o motivo);
 - o CI do `main` falha;
@@ -199,7 +201,7 @@ O servidor manda e-mail para `ADMIN_EMAIL_NOTIFICACOES` quando:
   7 dias e quantas vezes o monitor encontrou problema). Quando algo precisa de atenção, o
   assunto começa com "ATENÇÃO".
 
-O site também avisa por e-mail (remetente "Monitoramento Calmarca") quando um **erro novo**
+O site também avisa por e-mail (remetente "Monitoramento Calmarca", para calmarca.agenda@gmail.com) quando um **erro novo**
 aparece, ou quando um erro volta depois de um dia sem aviso: no máximo um aviso por dia para o
 mesmo erro e dez por hora no total. A lista fica no painel, em **Saúde do sistema**
 (calmarca.com/admin/saude, só para a plataforma), onde cada erro pode ser marcado como resolvido.
@@ -247,7 +249,7 @@ Calmarca e dos negócios (não aparece nas páginas da Casa, na raiz de agenda.m
 chamado recebe um número (nº 0001, nº 0002...), e:
 
 - quem abriu recebe a confirmação por e-mail, se deixou o endereço (no painel, sempre);
-- a plataforma (`ADMIN_EMAIL_NOTIFICACOES`) recebe o aviso; responder a esse e-mail responde a
+- a plataforma recebe o aviso no e-mail oficial da Calmarca (calmarca.agenda@gmail.com); responder a esse e-mail responde a
   quem abriu (quando a pessoa deixou e-mail). Nas páginas públicas a confirmação não repete o
   nome nem o texto digitados, e cada e-mail recebe no máximo 3 confirmações por dia;
 - em calmarca.com/admin/suporte a plataforma vê todos os chamados e muda a situação (aberto, em
@@ -363,6 +365,11 @@ O que sai da própria Calmarca (`@calmarca.com`) não é repassado, para a mensa
 | Negócios da Calmarca: confirmação, lembrete, remarcação, cancelamento, histórico, teste de contato | `contato@calmarca.com`, com o nome do negócio | contato do negócio no painel; sem ele, o e-mail da Calmarca |
 | Avisos ao negócio (novo agendamento, remarcação, cancelamento, pedido de dados) | o mesmo remetente dos e-mails do negócio | o e-mail do cliente, quando houver |
 | Calmarca: link de acesso ao painel, aviso da lista de espera, repasse do lgpd@calmarca.com e do contato@calmarca.com | `contato@calmarca.com`, como "Calmarca" | e-mail da Calmarca (ou quem escreveu, no repasse e na lista de espera) |
+| Alertas do servidor e avisos de erro | `contato@calmarca.com`, como "Monitoramento Calmarca" | (não se responde) |
+
+Todo aviso da Calmarca para a própria Calmarca (lista de espera, chamados, erros, alertas e resumo
+do servidor, repasses do lgpd@ e do contato@) chega em calmarca.agenda@gmail.com, o e-mail oficial.
+`ADMIN_EMAILS` só diz quem entra no painel e `ADMIN_EMAIL_NOTIFICACOES` só vale para a Casa.
 
 O remetente da Calmarca pode ser trocado por `EMAIL_FROM_CALMARCA` no `.env` (sem ele, vale
 `REMETENTE_CALMARCA` em `lib/termos/versao.ts`). A Casa é reconhecida pelo `NEGOCIO_PADRAO_ID`.

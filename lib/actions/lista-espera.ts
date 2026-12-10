@@ -10,7 +10,8 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import { listaEspera } from '@/lib/db/schema'
 import { mensagemErro } from '@/lib/db/errors'
-import { enviarEmail, emailConfigurado, listaDeEmails } from '@/lib/email/cliente'
+import { enviarEmail, emailConfigurado } from '@/lib/email/cliente'
+import { destinatariosDaPlataforma } from '@/lib/erros/aviso'
 import { escapeHtml } from '@/lib/email/templates'
 import { comoOperacaoGeral } from '@/lib/negocio/contexto'
 import { LIMITES, MENSAGEM_LIMITE, consumirLimite, ipDaRequisicao } from '@/lib/rate-limit'
@@ -103,7 +104,7 @@ export async function entrarNaListaDeEspera(
 }
 
 async function avisarPlataforma(dados: Omit<z.infer<typeof schemaListaEspera>, 'consentimento'>) {
-  const para = listaDeEmails(process.env.ADMIN_EMAILS)
+  const para = destinatariosDaPlataforma()
   if (para.length === 0 || !emailConfigurado()) return
   const linhas: [string, string | null][] = [
     ['Nome', dados.nome],

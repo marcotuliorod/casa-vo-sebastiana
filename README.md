@@ -134,6 +134,9 @@ não conhece a Casa: nada de nome, cor ou imagem dela fica fixo fora do banco.
 - Registros de e-mail (`logs_email` e fila resolvida) são apagados depois de 90 dias
 - `lgpd@calmarca.com` e `contato@calmarca.com` não têm caixa: o Resend recebe e repassa ao e-mail da
   Calmarca (`calmarca.agenda@gmail.com`).
+- **Avisos da plataforma** — lista de espera, chamados, erros do sistema e alertas do servidor vão
+  sempre para o e-mail oficial da Calmarca (`calmarca.agenda@gmail.com`, `EMAIL_CALMARCA` em
+  `lib/termos/versao.ts`), nunca para `ADMIN_EMAILS` ou `ADMIN_EMAIL_NOTIFICACOES`.
 - Novidades por e-mail só para quem aceitou, pelos Broadcasts do Resend (com descadastro).
 
 > WhatsApp: os avisos pela API oficial da Meta estão prontos no código, mas desligados até a Calmarca
@@ -191,7 +194,7 @@ EMAIL_FROM=Casa <contato@seudominio.com.br>   # só a Casa; o nome é trocado pe
 EMAIL_FROM_CALMARCA=            # opcional: vazio = Calmarca <contato@calmarca.com>
 #   # vazio = usa AUTH_EMAIL_FROM
 EMAIL_REPLY_TO=                 # opcional
-ADMIN_EMAIL_NOTIFICACOES=       # quem recebe avisos de agendamentos/cancelamentos (vírgula)
+ADMIN_EMAIL_NOTIFICACOES=       # só a Casa: quem recebe os avisos de agendamentos/cancelamentos dela (vírgula)
 
 # ─── Cron / Admin ───────────────────────────────────────────────
 CRON_SECRET=                    # gere com: openssl rand -hex 32
@@ -269,7 +272,8 @@ Acesse: https://localhost (certificado local automático do Caddy)
 | `EMAIL_REPLY_TO` | Não | Endereço que recebe as respostas dos clientes da Casa. Nos outros negócios, as respostas vão para o contato do negócio ou, sem ele, para o e-mail da Calmarca |
 | `CRON_SECRET` | Sim | Token para autenticar chamadas do cron (mínimo 32 caracteres) |
 | `ADMIN_EMAILS` | Não | Lista de e-mails autorizados no `/admin`, separados por vírgula. Vazio = só os e-mails de `ADMIN_EMAIL_NOTIFICACOES`; os dois vazios = ninguém entra |
-| `ADMIN_EMAIL_NOTIFICACOES` | Não | E-mails (separados por vírgula) que recebem avisos de novos agendamentos, inscrições e cancelamentos |
+| `ADMIN_EMAIL_NOTIFICACOES` | Não | Só da Casa: e-mails (separados por vírgula) que recebem os avisos de novos agendamentos, inscrições e cancelamentos dela. Os avisos da Calmarca vão para o e-mail oficial dela |
+| `ALERTA_PARA` / `ALERTA_DE` | Não | Só para os alertas do servidor (`scripts/alerta.sh`): destino e remetente. Vazios = `calmarca.agenda@gmail.com` e `Monitoramento Calmarca <contato@calmarca.com>` |
 | `NEXT_PUBLIC_BASE_URL` | Sim | Endereço da Calmarca (`https://calmarca.com`): login, painel, termos, páginas dos negócios e links nos e-mails |
 | `URL_NEGOCIO_PADRAO` | Não | Endereço do negócio padrão, que abre na raiz dele (`https://agenda.mtrm.tech`, a Casa). Com ele, a raiz de `NEXT_PUBLIC_BASE_URL` abre a página da Calmarca. Vazio = um endereço só |
 | `DOMINIO_CALMARCA` | Não | Domínio do router da Calmarca no Traefik. Vazio = `calmarca.com` |

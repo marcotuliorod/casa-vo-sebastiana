@@ -1,8 +1,9 @@
 // E-mail de aviso à plataforma quando um erro novo aparece (lib/erros/registro.ts).
 
-import { emailConfigurado, enviarEmail, listaDeEmails } from '@/lib/email/cliente'
+import { emailConfigurado, enviarEmail } from '@/lib/email/cliente'
 import { escapeHtml } from '@/lib/email/templates'
 import { urlDaCalmarca } from '@/lib/negocio/dominios'
+import { EMAIL_CALMARCA } from '@/lib/termos/versao'
 import type { OrigemErro } from './registro'
 
 const ONDE: Record<OrigemErro, string> = {
@@ -11,10 +12,13 @@ const ONDE: Record<OrigemErro, string> = {
   registro: 'nos registros do servidor',
 }
 
-/** Quem recebe os avisos técnicos: ADMIN_EMAIL_NOTIFICACOES, ou ADMIN_EMAILS. */
+/**
+ * Quem recebe os avisos da plataforma (erros, chamados, lista de espera): o e-mail oficial da
+ * Calmarca. Não usa ADMIN_EMAILS (quem entra no painel) nem ADMIN_EMAIL_NOTIFICACOES (avisos da
+ * Casa), para que nenhum aviso da Calmarca caia num e-mail pessoal ou no da Casa.
+ */
 export function destinatariosDaPlataforma(): string[] {
-  const avisos = listaDeEmails(process.env.ADMIN_EMAIL_NOTIFICACOES)
-  return avisos.length ? avisos : listaDeEmails(process.env.ADMIN_EMAILS)
+  return [EMAIL_CALMARCA]
 }
 
 export async function avisarErro(info: {
