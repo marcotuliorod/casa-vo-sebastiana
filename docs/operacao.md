@@ -365,11 +365,12 @@ O que sai da própria Calmarca (`@calmarca.com`) não é repassado, para a mensa
 | Negócios da Calmarca: confirmação, lembrete, remarcação, cancelamento, histórico, teste de contato | `contato@calmarca.com`, com o nome do negócio | contato do negócio no painel; sem ele, o e-mail da Calmarca |
 | Avisos ao negócio (novo agendamento, remarcação, cancelamento, pedido de dados) | o mesmo remetente dos e-mails do negócio | o e-mail do cliente, quando houver |
 | Calmarca: link de acesso ao painel, aviso da lista de espera, repasse do lgpd@calmarca.com e do contato@calmarca.com | `contato@calmarca.com`, como "Calmarca" | e-mail da Calmarca (ou quem escreveu, no repasse e na lista de espera) |
-| Alertas do servidor e avisos de erro | `contato@calmarca.com`, como "Monitoramento Calmarca" | (não se responde) |
+| Alertas do servidor e avisos de erro | `contato@calmarca.com`, como "Monitoramento Calmarca" | e-mail da Calmarca (nos avisos de erro do site) |
 
 Todo aviso da Calmarca para a própria Calmarca (lista de espera, chamados, erros, alertas e resumo
 do servidor, repasses do lgpd@ e do contato@) chega em calmarca.agenda@gmail.com, o e-mail oficial.
-`ADMIN_EMAILS` só diz quem entra no painel e `ADMIN_EMAIL_NOTIFICACOES` só vale para a Casa.
+`ADMIN_EMAILS` só diz quem entra no painel e, para avisos, `ADMIN_EMAIL_NOTIFICACOES` só vale para a
+Casa (com `ADMIN_EMAILS` vazio, ele também decide quem entra no painel).
 
 O remetente da Calmarca pode ser trocado por `EMAIL_FROM_CALMARCA` no `.env` (sem ele, vale
 `REMETENTE_CALMARCA` em `lib/termos/versao.ts`). A Casa é reconhecida pelo `NEGOCIO_PADRAO_ID`.

@@ -82,8 +82,9 @@ Para voltar manualmente para a versão anterior, use `./scripts/rollback.sh` —
 ## Requisitos no servidor
 
 `git`, `docker`, `curl`, `flock`, `crontab`, `python3` e `timeout` (o instalador confere e avisa
-se faltar algum). Os alertas usam `RESEND_API_KEY`, `EMAIL_FROM` e `ADMIN_EMAIL_NOTIFICACOES`
-do `.env`.
+se faltar algum). Os alertas usam a `RESEND_API_KEY` do `.env` e
+chegam em calmarca.agenda@gmail.com, saindo de "Monitoramento Calmarca <contato@calmarca.com>"
+(`ALERTA_PARA` e `ALERTA_DE`, opcionais, trocam destino e remetente).
 O usuário precisa conseguir rodar `git fetch` e `docker compose` sem senha nem `sudo`.
 
 ## Conferir depois de uma atualização
