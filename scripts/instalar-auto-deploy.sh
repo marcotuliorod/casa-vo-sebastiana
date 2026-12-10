@@ -17,7 +17,7 @@ for cmd in git docker curl flock crontab python3 timeout; do
 done
 
 source "$pasta/scripts/comum.sh"
-for var in RESEND_API_KEY EMAIL_FROM ADMIN_EMAIL_NOTIFICACOES; do
+for var in RESEND_API_KEY; do
   [ -n "$(ler_env "$var")" ] || echo "Aviso: $var está vazio no .env; os alertas por e-mail não serão enviados."
 done
 
@@ -28,4 +28,4 @@ atual=$(crontab -l 2>/dev/null || true)
 echo "Pronto. A cada 5 minutos o servidor confere se há versão nova com CI verde."
 echo "Histórico das atualizações: $log"
 echo "Monitor de saúde a cada 15 minutos e resumo diário às 08:00 (Brasília)."
-echo "Alertas e resumo chegam por e-mail para ADMIN_EMAIL_NOTIFICACOES."
+echo "Alertas e resumo chegam por e-mail para calmarca.agenda@gmail.com (ou ALERTA_PARA do .env)."

@@ -95,7 +95,8 @@ describe('entrarNaListaDeEspera', () => {
     await rodarPendentes()
     expect(mockEnviar).toHaveBeenCalledTimes(1)
     const [para, email, opcoes] = mockEnviar.mock.calls[0]
-    expect(para).toEqual(['plataforma@exemplo.com'])
+    // Vai para o e-mail oficial da Calmarca, nunca para quem entra no painel (ADMIN_EMAILS)
+    expect(para).toEqual(['calmarca.agenda@gmail.com'])
     expect(email.assunto).toContain('Ana Ribeiro')
     expect(email.texto).toContain('ana@exemplo.com')
     expect(opcoes).toEqual({ responderPara: 'ana@exemplo.com' })

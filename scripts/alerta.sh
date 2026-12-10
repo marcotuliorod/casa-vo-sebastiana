@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Envia um e-mail de alerta para quem administra o servidor usando o Resend já configurado no .env
-# (RESEND_API_KEY, EMAIL_FROM e ADMIN_EMAIL_NOTIFICACOES).
+# Envia um e-mail de alerta para o e-mail oficial da Calmarca usando o Resend já configurado no .env
+# (RESEND_API_KEY). Sai de contato@calmarca.com, como "Monitoramento Calmarca".
+# ALERTA_PARA (vírgulas) e ALERTA_DE no .env trocam o destino e o remetente, se um dia precisar.
 #
 # Uso: ./scripts/alerta.sh "Assunto" <<< "texto do alerta"
 #      (o corpo vem da entrada padrão; se não vier nada, usa só o assunto)
@@ -18,11 +19,13 @@ corpo="$corpo
 Servidor: $(hostname) · $(agora)"
 
 chave=$(ler_env RESEND_API_KEY)
-de=$(ler_env EMAIL_FROM)
-para=$(ler_env ADMIN_EMAIL_NOTIFICACOES)
+de=$(ler_env ALERTA_DE)
+[ -n "$de" ] || de="Monitoramento Calmarca <contato@calmarca.com>"
+para=$(ler_env ALERTA_PARA)
+[ -n "$para" ] || para="calmarca.agenda@gmail.com"
 
-if [ -z "$chave" ] || [ -z "$de" ] || [ -z "$para" ]; then
-  echo "$(agora) alerta não enviado (falta RESEND_API_KEY, EMAIL_FROM ou ADMIN_EMAIL_NOTIFICACOES): $assunto" >&2
+if [ -z "$chave" ]; then
+  echo "$(agora) alerta não enviado (falta RESEND_API_KEY): $assunto" >&2
   exit 0
 fi
 
