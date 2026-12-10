@@ -185,9 +185,8 @@ Os volumes (`pgdata`, `backup_data`) **nunca** devem ser apagados.
 
 ## Alertas por e-mail
 
-O servidor manda e-mail para o e-mail oficial da Calmarca (calmarca.agenda@gmail.com), como
-"Monitoramento Calmarca <contato@calmarca.com>", quando (`ALERTA_PARA` e `ALERTA_DE` no `.env`
-trocam destino e remetente):
+O servidor manda um aviso para o e-mail oficial da Calmarca (calmarca.agenda@gmail.com), como
+"Monitoramento Calmarca <contato@calmarca.com>", quando:
 
 - um deploy falha (com o motivo);
 - o CI do `main` falha;
@@ -200,6 +199,8 @@ trocam destino e remetente):
   e chamados de suporte. Às sextas ele vira o **resumo semanal** (os mesmos números dos últimos
   7 dias e quantas vezes o monitor encontrou problema). Quando algo precisa de atenção, o
   assunto começa com "ATENÇÃO".
+
+Para trocar o destino ou o remetente, use `ALERTA_PARA` e `ALERTA_DE` no `.env`.
 
 O site também avisa por e-mail (remetente "Monitoramento Calmarca", para calmarca.agenda@gmail.com) quando um **erro novo**
 aparece, ou quando um erro volta depois de um dia sem aviso: no máximo um aviso por dia para o
@@ -365,12 +366,12 @@ O que sai da própria Calmarca (`@calmarca.com`) não é repassado, para a mensa
 | Negócios da Calmarca: confirmação, lembrete, remarcação, cancelamento, histórico, teste de contato | `contato@calmarca.com`, com o nome do negócio | contato do negócio no painel; sem ele, o e-mail da Calmarca |
 | Avisos ao negócio (novo agendamento, remarcação, cancelamento, pedido de dados) | o mesmo remetente dos e-mails do negócio | o e-mail do cliente, quando houver |
 | Calmarca: link de acesso ao painel, aviso da lista de espera, repasse do lgpd@calmarca.com e do contato@calmarca.com | `contato@calmarca.com`, como "Calmarca" | e-mail da Calmarca (ou quem escreveu, no repasse e na lista de espera) |
-| Alertas do servidor e avisos de erro | `contato@calmarca.com`, como "Monitoramento Calmarca" | e-mail da Calmarca (nos avisos de erro do site) |
+| Alertas do servidor e avisos de erro | `contato@calmarca.com`, como "Monitoramento Calmarca" | e-mail da Calmarca nos avisos de erro do site; os alertas do servidor não têm endereço para resposta |
 
 Todo aviso da Calmarca para a própria Calmarca (lista de espera, chamados, erros, alertas e resumo
 do servidor, repasses do lgpd@ e do contato@) chega em calmarca.agenda@gmail.com, o e-mail oficial.
-`ADMIN_EMAILS` só diz quem entra no painel e, para avisos, `ADMIN_EMAIL_NOTIFICACOES` só vale para a
-Casa (com `ADMIN_EMAILS` vazio, ele também decide quem entra no painel).
+`ADMIN_EMAILS` só define quem entra no painel. `ADMIN_EMAIL_NOTIFICACOES` só vale para os avisos da
+Casa; se `ADMIN_EMAILS` estiver vazio, ele também define quem entra no painel.
 
 O remetente da Calmarca pode ser trocado por `EMAIL_FROM_CALMARCA` no `.env` (sem ele, vale
 `REMETENTE_CALMARCA` em `lib/termos/versao.ts`). A Casa é reconhecida pelo `NEGOCIO_PADRAO_ID`.
