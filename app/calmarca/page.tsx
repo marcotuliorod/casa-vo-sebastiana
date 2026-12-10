@@ -191,7 +191,7 @@ const GRUPOS = [
 const PERGUNTAS = [
   {
     p: 'Quando posso começar a usar?',
-    r: 'O lançamento é em março de 2027. Até lá estamos abrindo aos poucos, por convite, para quem está na lista de espera. Quem entra agora ajuda a decidir os próximos passos.',
+    r: 'O lançamento é em março de 2027. Até lá, abrimos por convite para quem está na lista de espera. Quem entra agora usa sem custo até o lançamento e tem prioridade no preço de fundador (30 vagas), mantido enquanto a assinatura estiver em dia. Avisamos em fevereiro, antes da primeira cobrança. Quem não quiser seguir exporta os dados e sai sem custo.',
   },
   {
     p: 'Meus clientes precisam baixar aplicativo ou criar conta?',
