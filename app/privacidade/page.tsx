@@ -174,9 +174,9 @@ export default async function PrivacidadePage() {
 
           <Secao titulo="Dados enviados para fora do Brasil">
             <p>
-              Alguns serviços que usamos ficam em outros países: o servidor do site (Hostinger, com
-              servidor nos Estados Unidos), o envio de e-mails (Resend, nos Estados Unidos) e as
-              cópias de segurança (Google Drive, nos Estados Unidos)
+              O servidor do site e o banco de dados ficam no Brasil (Hostinger, em Campinas, SP). Alguns
+              serviços que usamos ficam em outros países: o envio de e-mails (Resend, nos Estados Unidos) e
+              as cópias de segurança (Google Drive, nos Estados Unidos)
               {avisosWhatsApp ? '; quem pede os avisos pelo WhatsApp usa também o serviço da Meta, fora do Brasil' : ''}. Esses serviços só guardam ou
               entregam os dados para {r.oCurto} e para a Calmarca e não podem usá-los para outros fins. Escolhemos empresas
               que se comprometem, em contrato, a proteger dados pessoais. Ao autorizar o uso dos seus

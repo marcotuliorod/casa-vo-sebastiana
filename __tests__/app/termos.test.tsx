@@ -15,7 +15,7 @@ describe('páginas legais da Calmarca', () => {
   it('termos de uso: versão provisória, suspensão com 15 dias de atraso e prazos de saída', () => {
     render(<TermosPage />)
     expect(screen.getByRole('heading', { level: 1, name: 'Termos de uso da Calmarca' })).toBeInTheDocument()
-    expect(screen.getByText(new RegExp(`Versão ${VERSAO_TERMOS.replace('.', '\\.')}, de 08/12/2026`))).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(`Versão ${VERSAO_TERMOS.replace('.', '\\.')}, de 11/12/2026`))).toBeInTheDocument()
     expect(screen.getByText(/Versão provisória, em revisão jurídica/)).toBeInTheDocument()
     expect(screen.getByText(/Com mais de 15 dias de atraso, a conta fica suspensa até o pagamento/)).toBeInTheDocument()
     expect(screen.getByText(/30 dias para baixar seus dados/)).toBeInTheDocument()

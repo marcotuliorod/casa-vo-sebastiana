@@ -67,7 +67,7 @@ describe('página de privacidade', () => {
     expect(screen.getByText(/até 2 anos depois do seu último/)).toBeInTheDocument()
     expect(screen.getByText(/maiores de 18 anos/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'gov.br/anpd' })).toHaveAttribute('href', 'https://www.gov.br/anpd')
-    expect(screen.getByText(/Versão 1\.6, de 08\/12\/2026/)).toBeInTheDocument()
+    expect(screen.getByText(/Versão 1\.7, de 11\/12\/2026/)).toBeInTheDocument()
   })
 
   it('cita o WhatsApp (Meta) só quando o negócio usa os avisos por lá', async () => {
