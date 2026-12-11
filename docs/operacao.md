@@ -12,8 +12,8 @@ cd ~/casa-vo-sebastiana
 
 ## Onde fica o servidor
 
-VPS Hostinger KVM 2 (`srv1988953.hstgr.cloud`) no data center de **Campinas (SP)**, IP
-`189.12.125.252`, desde 11/12/2026 (antes ficava em Boston, EUA). Os endereços apontam para esse IP
+VPS Hostinger KVM 2 no data center de **Campinas (SP)**, desde 11/12/2026 (antes ficava em Boston,
+EUA). O IP aparece no painel da Hostinger (VPS → Visão geral). Os endereços apontam para esse IP
 em dois lugares: `calmarca.com` e `www` no DNS da Vercel (equipe MTRM) e `agenda.mtrm.tech` no DNS
 da Hostinger (Domínios → mtrm.tech → DNS). Se o IP mudar, troque os três e o `HostName` do
 `vps-deploy` no `~/.ssh/config` do Mac.
