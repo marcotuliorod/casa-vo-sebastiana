@@ -146,7 +146,7 @@ export default function PrivacidadeCalmarcaPage() {
         <Tabela
           colunas={['Fornecedor', 'O que faz', 'Onde guarda', 'Recebe dados de']}
           linhas={[
-            ['Hostinger', 'Servidor onde ficam o site e o banco de dados', 'Estados Unidos', 'Assinantes e clientes'],
+            ['Hostinger', 'Servidor onde ficam o site e o banco de dados', 'Brasil (Campinas, SP)', 'Assinantes e clientes'],
             [
               'Resend',
               'Envio e recebimento de e-mails',

@@ -32,7 +32,7 @@ export function ConsentimentoDados({ erro }: { erro?: string }) {
       {identidade.servicoSensivel
         ? `Sei que isso mostra que procuro ${identidade.servicoSensivel}, uma informação que a lei protege de forma especial, e que alguns serviços usados ${r.pelaCurto}`
         : `Sei que alguns serviços usados ${r.pelaCurto}`}{' '}
-      (servidor, e-mail e cópias de segurança) ficam fora do Brasil. Declaro ter 18 anos ou mais, ou ser o
+      (e-mail e cópias de segurança) ficam fora do Brasil. Declaro ter 18 anos ou mais, ou ser o
       responsável legal pela pessoa atendida.
     </>
   )
